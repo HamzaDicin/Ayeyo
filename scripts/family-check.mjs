@@ -13,7 +13,7 @@ const enter = async (p) => { const at = await scene(p, '(s) => s.edgeLeft() + 58
 const press = (p, label) => p.click(`#family button:has-text("${label}")`);
 const clips = (p) => p.evaluate(() => window.__app.clips.all().map((c) => `${c.voice}/${c.phrase}`).sort());
 /** Another app shares files: they wait in the inbox when the game opens. */
-const share = async (p, names) => { await p.evaluate(async (list) => { let i = 0; for (const b of list) await window.__app.files.write(`inbox/${i++}`, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }, names.map(sound)); await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('reerka'), null, { timeout: slow * 40000 }); await p.waitForSelector('#family .list, #family .note', { timeout: slow * 15000 }); await p.evaluate(() => window.__game.loop.sleep()); };
+const share = async (p, names) => { await p.evaluate(async (list) => { let i = 0; for (const b of list) await window.__app.files.write(`inbox/${i++}`, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }, names.map(sound)); await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('reerka') || window.__game?.scene.isPaused('reerka'), null, { timeout: slow * 40000 }); await p.waitForSelector('#family .list, #family .note', { timeout: slow * 15000 }); await p.evaluate(() => window.__game.loop.sleep()); };
 const pic = (p, n) => p.screenshot({ path: `shots/${n}.png` });
 /** Every button is big enough and nothing sticks out of the screen. */
 const layout = async (p, where) => { const bad = await p.evaluate(() => [...document.querySelectorAll('#family button')].filter((b) => { const r = b.getBoundingClientRect(); return r.height < 55.5 || r.width < 55.5 || r.left < -1 || r.right > innerWidth + 1; }).map((b) => b.textContent)); check(!bad.length, `${where}: too small or off screen: ${bad.join(', ')}`);
@@ -32,7 +32,7 @@ const runs = {
     const s = await p.evaluate(async () => { const w = await window.__app.clips.get('ayeeyo', 'kaalay'); return (w.length - 44) / 48000; }); check(s > 0.6 && s < 8, `recording is ${s} s long`);
     // The game now speaks with the family voice, and shows no words.
     await p.click('#family [aria-label=Close]'); const said = await p.evaluate(async () => { const a = window.__app; const src = a.speaker.source('kaalay'); const t = performance.now(); await a.speaker.say('kaalay', false, () => Promise.reject(new Error('placeholder'))); return [src, performance.now() - t, a.speaker.source('istaag')]; });
-    check(said[0] === 'family' && said[1] > 500 && said[1] < 4000 && said[2] === 'placeholder', `family voice did not play: ${said}`);
+    check(said[0] === 'family' && said[1] > 500 && said[1] < slow * 4000 && said[2] === 'placeholder', `family voice did not play: ${said}`);
     await goTo(p, 'reerka_1'); for (let i = 0; i < 40 && !(await scene(p, '(s) => s.waitingFor?.length')); i++) { await play(p, 1.5); await p.waitForTimeout(150); }
     check(await scene(p, "(s) => s.status.phrase === 'kaalay' && !s.bubble"), 'words are shown although there is a real voice');
     // Switch the voice, delete the recording.
