@@ -4,5 +4,6 @@
   "webDir": "dist",
   "backgroundColor": "#1E2B63",
   "android": { "allowMixedContent": false },
+  "plugins": { "SystemBars": { "hidden": true, "style": "DARK", "initialViewportFitValueHint": "cover" } },
   "loggingBehavior": "debug"
 }
