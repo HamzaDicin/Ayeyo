@@ -8,6 +8,8 @@ adb shell svc data disable || true
 adb shell cmd connectivity airplane-mode enable || true
 if adb shell ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; then echo "The phone still has a network, so the test would prove nothing"; exit 1; fi
 adb install -r out/*.apk
+# Android explains full screen once, on top of the game. Say it was already read.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
 alive() { adb shell pidof $APP >/dev/null || { echo "The app is not running: $1"; adb logcat -d | tail -200; exit 1; }; }
@@ -37,6 +39,9 @@ for f in sorted(glob.glob('phone/*.png')):
     spread = [round(sum(ImageStat.Stat(im.crop((x * w // 2, y * h // 3, (x + 1) * w // 2, (y + 1) * h // 3))).stddev) / 3, 1) for y in range(3) for x in range(2)]
     print(f, 'variation per area', spread)
     if min(spread) < 4: bad.append(f)
+light = {f: sum(ImageStat.Stat(Image.open(f).convert('RGB')).mean) / 3 for f in glob.glob('phone/*.png')}
+print('brightness', {k: round(v) for k, v in light.items()})
+if not light['phone/3_jidka.png'] < 0.7 * light['phone/2_xeebta.png']: sys.exit('The night scene did not open')
 if bad: sys.exit('Looks blank: ' + ', '.join(bad))
 P
 echo "Phone check passed"
