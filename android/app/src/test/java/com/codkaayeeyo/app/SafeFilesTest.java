@@ -44,5 +44,11 @@ public class SafeFilesTest {
     @Test public void neverLeavesItsOwnFolder() {
         for (String bad : Arrays.asList("../x", "a/../../x", "/etc/passwd", "", "a//b", "a\\b", "voices/../save.json")) assertThrows(bad, IOException.class, () -> files.write(bad, b("x")));
     }
+    /** On a full phone the app that shares the note can break too, with an error that says nothing about space. */
+    @Test public void namesTheRealReason() {
+        IOException odd = new IOException("disk I/O error (code 4874)");
+        assertEquals("full", SafeFiles.reason(odd, 16384)); assertEquals("damaged", SafeFiles.reason(odd, 500_000_000L));
+        assertEquals("full", SafeFiles.reason(new IOException("ENOSPC"), 500_000_000L)); assertEquals("long", SafeFiles.reason(new SafeFiles.TooLarge(), 0));
+    }
     @Test public void removes() throws IOException { files.write("a", b("x")); files.remove("a"); files.remove("a"); assertNull(files.read("a")); }
 }

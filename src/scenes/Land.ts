@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
+import { app } from '../app';
 import { sound } from '../audio';
+import { today } from '../learn/memory';
+import { finished, stage } from '../play/companion';
+import { tick } from '../play/time';
 import { Rig } from '../rig/Rig';
 import { PLAYFUL, type Mood } from '../rig/poses';
 import { color, css, font, motion, size } from '../style/tokens';
@@ -45,6 +49,8 @@ export abstract class Land extends Phaser.Scene {
     });
     // Overlap the bottom edge a little, so moving water and rounding never leave a gap.
     for (const l of file.layers) if (l.factor >= 1) this.layer[l.key.slice(this.id.length + 1)]!.scaleY *= 1.08;
+    // For children who see little: the land behind the characters turns pale, so they stand out.
+    if (app.store.data.settings.contrast) this.add.rectangle(0, 0, this.view.w, H, color.cream, 0.55).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.ground + 1);
     this.build();
     this.cameras.main.scrollX = Phaser.Math.Clamp(this.look - this.view.w / 2, 0, maxScroll(this.view));
     this.buttons();
@@ -63,7 +69,7 @@ export abstract class Land extends Phaser.Scene {
 
   override update(_t: number, ms: number): void {
     const dt = Math.min(0.05, ms / 1000);
-    this.clock += dt;
+    this.clock += dt; tick(app.store.child, Math.min(1, ms / 1000), today());
     this.tick(dt);
     for (const r of this.rigs) r.step(dt);
     const cam = this.cameras.main;
@@ -84,6 +90,7 @@ export abstract class Land extends Phaser.Scene {
     const r = new Rig(this, id, x, y, scale).setDepth(DEPTH.actors + y);
     shadow.setScale((r.width / 250) * scale * 0.62, scale * 0.5);
     r.on('moved', () => shadow.setPosition(r.x, r.y)); r.once('destroy', () => shadow.destroy()); r.setData('shadow', shadow);
+    if (id === 'nirig') r.grow(stage(finished(app.store.child)));
     this.rigs.push(r);
     return r;
   }
@@ -128,9 +135,9 @@ export abstract class Land extends Phaser.Scene {
   }
   private showTitle(): void {
     if (!this.title) return;
-    const t = this.add.text(this.view.w / 2, 210, this.title, { fontFamily: font.title, fontStyle: '800', fontSize: '92px', color: css.cream, stroke: css.ink, strokeThickness: 14, padding: { x: 20, y: 16 } })
+    const t = this.add.text(this.view.w / 2, 232, this.title, { fontFamily: font.title, fontStyle: '800', fontSize: '92px', color: css.cream, stroke: css.ink, strokeThickness: 14, padding: { x: 20, y: 16 } })
       .setOrigin(0.5).setResolution(this.view.res).setScrollFactor(0).setDepth(DEPTH.ui - 1).setAlpha(0);
-    this.tweens.chain({ targets: t, tweens: [{ alpha: 1, y: 190, duration: motion.titleIn, ease: 'Back.out' }, { alpha: 0, delay: motion.titleHold, duration: motion.titleIn }] });
+    this.tweens.chain({ targets: t, tweens: [{ alpha: 1, y: 212, duration: motion.titleIn, ease: 'Back.out' }, { alpha: 0, delay: motion.titleHold, duration: motion.titleIn }] });
   }
   protected clampX(x: number, m = 90): number { return Phaser.Math.Clamp(x, m, WORLD - m); }
   protected particles(frame: string, cfg: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig, depth: number, factor = 1): Phaser.GameObjects.Particles.ParticleEmitter {

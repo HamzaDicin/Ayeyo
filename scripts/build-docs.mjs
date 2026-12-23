@@ -7,9 +7,7 @@ const LAND = { reerka: 'Reerka (the camp)', ceelka: 'Ceelka (the well)', suuqa: 
 const ASK = {
   istaag: 'Used for both "stop" and "stand up". Is one meaning clearer for a child?',
   aad_u_fiican: 'The game says this as praise, so it is never a question.',
-  laxda_cas: 'Is "cas" what you say for a red-brown sheep, or "guduudan"?',
-  derinta_buluug: 'Is "derin" your word for this mat, and is "buluugga ah" natural?',
-  geedka_cagaaran: '"cagaaran" or "cagaarka ah"?',
+  derinta_buluug: 'You did not approve this one. How would you say "spread the blue mat"? Until then it is left out of the game.',
   hal_wadaan: 'The game counts "kow", but uses "hal" before a thing. Right for you?',
   xarigga_jiid: '"xarig" or "xadhig"?',
   afar_riyood: 'Please check the plural.', lix_laxood: 'Please check the plural.', sagaal_haamood: 'Please check the plural.',
@@ -38,6 +36,7 @@ for (const [land, title] of Object.entries(LAND)) {
 md += '# Story challenges to review ✏️\n\nEach sentence is one recording and one picture.\n\n';
 for (const s of stories) md += `## ${LAND[s.land]}: ${s.title}\n\n| | Somali | English | French |\n|---|---|---|---|\n${s.sentences.map((x, i) => `| ${i + 1} | **${cell(x.somali)}** | ${cell(x.english)} | ${cell(x.french)} |`).join('\n')}\n\n`;
 md += `# Spaces for you to fill\n\nI did not invent any of these. Send me the Somali, and the answer for each riddle.\n\n| Space | Where | What is needed | Your text |\n|---|---|---|---|\n${toFill.map((t) => `| \`${t.id}\` | ${LAND[t.land]} | ${t.note} | ${t.somali || '…'} |`).join('\n')}\n`;
+md += `\n# Somali menus for parents to review\n\nThe parents' area is in English and French now. These words are my proposals, and none is shown until you approve it. The longer explanations come after these.\n\n| | English | Somali | id |\n|---|---|---|---|\n${read('menu.json').words.map((w) => `| ${w.reviewed ? '✅' : '✏️'} | ${cell(w.english)} | **${cell(w.somali)}** | \`${w.id}\` |`).join('\n')}\n`;
 writeFileSync(new URL('../docs/PHRASES.md', import.meta.url), md);
 
 const name = (id) => { const p = phrases.find((x) => x.id === id); return p ? p.somali : '(the story)'; };

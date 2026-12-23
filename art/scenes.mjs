@@ -1,5 +1,6 @@
 // Landscapes. Each layer is a strip as wide as the world; `f` is how fast it scrolls (0 = fixed, 1 = with the ground).
 import { rng, curve, ridge, yAt, land, lin, rad, svg } from './lib.mjs';
+import { moreIcons, moreProps, storyCards } from './reerka-more.mjs';
 export const W = 2560, H = 720;
 const f1 = (v) => (+v).toFixed(1);
 const wrap = (body, filter = 'wash') => `<g filter="url(#${filter})">${body}</g>`;
@@ -78,17 +79,17 @@ function reerka() {
   ground = svg(W, H, wrap(ground), lin('g', [[0, '#A9B768'], [.18, '#D79A66'], [.5, '#CF8557'], [1, '#B86A47']]));
   const tree = svg(900, 470, wrap(acacia(rng(9), 450, 462, 400, g)));
   const fg = (seed, flower) => { const q = rng(seed); return svg(420, 260, wrap((flower ? aloe(q, 210, 262, 215, '#4E8069', '#2F5F55', '#E8583A') + aloe(q, 300, 264, 130, '#5A8C70', '#37685A', '#F0803F') : '') + [60, 110, 160, 250, 330, 370].map((x) => tuft(q, x, 262, q.range(90, 150), ['#2F5A46', '#3E6F4B', '#568551', '#7CA35A'], 11)).join(''), 'gouache')); };
-  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play() } };
+  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play(), ...moreProps({ acacia, rocks, tuft, aqal }) }, story: storyCards({ acacia, tuft, rocks, aqal, xero: xero() }) };
 }
 /** The aqal: bent poles, layered woven mats, ropes; carried by camel when the family moves. */
-function aqal() {
+function aqal(plain = false) {
   const r = rng(31); let s = '';
   const dome = 'M40,300C34,190 82,70 230,58C378,70 428,190 420,300Z';
   s += `<path d="${dome}" fill="#C9935C"/><clipPath id="d"><path d="${dome}"/></clipPath><g clip-path="url(#d)">`;
   const band = (y, h, c) => `<path d="M20,${y + 26}Q230,${y - 26} 440,${y + 26}V${y + h + 26}Q230,${y + h - 26} 20,${y + h + 26}Z" fill="${c}"/>`;
-  s += band(44, 60, '#B27A48') + band(96, 46, '#D9A868') + band(140, 14, '#8C2F2A') + band(154, 30, '#E6BE84') + band(184, 10, '#2F5D50') + band(194, 40, '#CB9558') + band(234, 14, '#8C2F2A') + band(248, 70, '#B98250');
+  s += band(44, 60, '#B27A48') + band(96, 46, '#D9A868') + (plain ? band(140, 52, '#C08A55') + band(186, 66, '#CB9558') : band(140, 14, '#8C2F2A') + band(154, 30, '#E6BE84') + band(184, 10, '#2F5D50') + band(194, 40, '#CB9558') + band(234, 14, '#8C2F2A')) + band(248, 70, '#B98250');
   for (let row = 0; row < 24; row++) for (let i = 0; i < 46; i++) { const x = 24 + i * 9.4 + (row % 2) * 4.7; const y0 = 60 + row * 11; const y = y0 + 26 * (((x - 230) / 210) ** 2) * 1; s += `<path d="M${f1(x)},${f1(y)}l4,${f1(4 + r.range(-1, 1))}" stroke="${r.pick(['#8A5830', '#F3D6A2', '#A36C3C'])}" stroke-width="1.7" opacity=".5"/>`; }
-  for (let i = 0; i < 15; i++) { const x = 40 + i * 27, y = 158 + 26 * (((x - 230) / 210) ** 2); s += `<path d="M${x},${y + 6}l9,-10l9,10l-9,10Z" fill="${i % 2 ? '#8C2F2A' : '#2F5D50'}"/>`; }
+  if (!plain) for (let i = 0; i < 15; i++) { const x = 40 + i * 27, y = 158 + 26 * (((x - 230) / 210) ** 2); s += `<path d="M${x},${y + 6}l9,-10l9,10l-9,10Z" fill="${i % 2 ? '#8C2F2A' : '#2F5D50'}"/>`; }
   s += '<path d="M300,40C400,90 440,200 430,310H350C376,220 360,110 300,40Z" fill="#5a2f2a" opacity=".28"/><path d="M60,220C80,130 140,80 210,66C150,110 110,170 100,300H40Z" fill="#fff0cc" opacity=".22"/></g>';
   for (const [a, b, c, d] of [[120, 98, 96, 300], [230, 58, 226, 180], [334, 94, 366, 300]]) s += `<path d="M${a},${b}Q${(a + c) / 2 + (a < 230 ? -20 : 20)},${(b + d) / 2} ${c},${d}" stroke="#6b452b" stroke-width="4" fill="none"/>`;
   s += '<path d="M168,302C166,226 190,184 230,182C270,184 294,226 292,302Z" fill="#3A2022"/><path d="M168,302C166,226 190,184 230,182C206,206 198,250 200,302Z" fill="#9C4A32"/><path d="M174,262q14,6 26,2M172,284q14,6 28,2M182,232q10,5 20,1" stroke="#F0B541" stroke-width="4" fill="none"/><path d="M165,302C163,222 188,178 230,177C272,178 297,222 295,302" stroke="#6b452b" stroke-width="6" fill="none"/>';
@@ -238,8 +239,10 @@ function shared() {
     ico_family: icon('<circle cx="32" cy="28" r="14" fill="#7A2E5D"/><path d="M8,86C8,58 18,46 32,46C46,46 56,58 56,86Z" fill="#7A2E5D"/><circle cx="70" cy="44" r="11" fill="#E8851C"/><path d="M52,86C52,66 60,58 70,58C81,58 90,66 90,86Z" fill="#E8851C"/>'),
     ico_mic: icon('<rect x="36" y="8" width="28" height="50" rx="14" fill="#7A2E5D"/><path d="M22,44C22,82 78,82 78,44M50,74V92M34,92H66" stroke="#7A2E5D" stroke-width="8" fill="none" stroke-linecap="round"/>'),
     ico_goat: icon('<path d="M40,24C32,8 20,4 10,8C22,12 28,22 32,32ZM52,20C50,6 40,-2 30,0C40,8 42,16 44,26Z" fill="#8a7768"/><path d="M34,34C36,18 58,14 70,26C82,36 96,48 94,60C92,72 78,74 66,70C46,66 32,52 34,34Z" fill="#F7F0E4" stroke="#7A2E5D" stroke-width="5"/><path d="M38,38C26,32 12,36 6,46C18,54 32,52 42,46Z" fill="#c98672" stroke="#7A2E5D" stroke-width="5" stroke-linejoin="round"/><circle cx="62" cy="38" r="5.5" fill="#3A1F33"/><path d="M80,60q6,1 9,-3M52,68C50,78 52,86 58,94C64,86 66,78 64,71Z" stroke="#7A2E5D" stroke-width="4" fill="#F7F0E4"/>'),
+    ...moreIcons,
     ico_novoice: icon('<path d="M10,38H26L46,20V80L26,62H10Z" fill="#7A2E5D"/><path d="M62,38l26,26M88,38l-26,26" stroke="#DE5239" stroke-width="9" stroke-linecap="round"/>'),
     bead: svg(56, 56, wrap('<circle cx="28" cy="29" r="23" fill="#A9500F"/><circle cx="28" cy="27" r="23" fill="#E8851C"/><path d="M6,33A23,23 0 0 0 50,33A26,21 0 0 1 6,33Z" fill="#A9500F" opacity=".6"/><ellipse cx="20" cy="17" rx="8" ry="5" fill="#FFE2A0" transform="rotate(-24 20 17)"/>', 'soft')),
+    bead_white: svg(56, 56, wrap('<circle cx="28" cy="29" r="23" fill="#8C8078"/><circle cx="28" cy="27" r="23" fill="#F2EDE8"/><path d="M6,33A23,23 0 0 0 50,33A26,21 0 0 1 6,33Z" fill="#8C8078" opacity=".6"/><ellipse cx="20" cy="17" rx="8" ry="5" fill="#FFFFFF" transform="rotate(-24 20 17)"/>', 'soft')),
     bead_empty: svg(56, 56, '<circle cx="28" cy="28" r="21" fill="#3A1F33" fill-opacity=".4" stroke="#FFF3DB" stroke-width="4"/>'),
     ico_sound: icon('<path d="M14,38H32L54,18V82L32,62H14Z" fill="#7A2E5D"/><path d="M64,36Q74,50 64,64M74,24Q92,50 74,76" stroke="#7A2E5D" stroke-width="7" fill="none" stroke-linecap="round"/>'),
   };

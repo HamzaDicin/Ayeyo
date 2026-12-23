@@ -11,11 +11,12 @@ const top = (x, y) => s.under(x, y);
     let free = null; let n = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = box.x + (i / 9) * box.w, y = box.y + (j / 9) * box.h; if (x > 6 && x < w - 6 && top(x, y) === t) { n++; if (!free || Math.hypot(i, j) < free.d) free = { x, y, d: Math.hypot(i, j) }; } }
     return { phrase: t.phrase, key: t.key, ...box, free, share: n / 81 }; }); }`);
 
-async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infinity }) {
+async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infinity, until }) {
   const asked = []; let taps = 0, helpSeen = 0;
   for (let round = 0; round < 60; round++) {
-    if (await play(p, 40, `(s) => s.status?.phase === 'over' || (s.waitingFor?.length > 0)`) < 0) { check(false, `${name}: nothing to tap for 40 seconds after ${asked.join(', ')}`); return asked; }
-    const s = await status(p); if (s.phase === 'over') return asked;
+    if (await play(p, 40, `(s) => s.status?.phase === 'over' || s.waitingFor?.length > 0 || s.task`) < 0) { check(false, `${name}: nothing to tap for 40 seconds after ${asked.join(', ')}`); return asked; }
+    const s = await status(p); if (until ? await p.evaluate(until) : s.phase === 'over') return asked; if (s.phase === 'over') { await play(p, 0.5); continue; }
+    const job = await scene(p, '(s) => s.task && { ...s.task, x: s.task.x - s.cameras.main.scrollX }'); if (job) { if (shots.task) { await shot(p, shots.task); delete shots.task; } await tap(p, job.x, job.y); await play(p, 0.4); round--; if (++taps > 400) { check(false, `${name}: the work never ends`); return asked; } continue; }
     if (s.free) { const t = (await scene(p, `(s) => s.places.filter((q) => q.full).map((q) => q.target.key)`))[0]; const it = (await targets(p)).find((q) => q.key === t); await tap(p, it.free.x, it.free.y); await play(p, 0.4); continue; }
     asked.push(s.phrase); if (asked.length > stopAfter) return asked;
     const list = await targets(p);
@@ -47,8 +48,25 @@ const runs = {
   async level2() {
     const p = await page('level 2', { scene: 'reerka_2' }); const asked = await finish(p, 'level 2', { shots: { 1: 'level2_hidden', 2: 'level2_white', 3: 'level2_black' } }); await play(p, 1); await shot(p, 'level2_end'); await p.close(); return `level 2: ${asked.length} questions`;
   },
+  async level3() { const p = await page('level 3', { scene: 'reerka_3' }); const asked = await finish(p, 'level 3', { shots: { 1: 'level3_ask', 6: 'level3_later', task: 'level3_milking' } }); await play(p, 1); await shot(p, 'level3_end'); await p.close(); return `level 3: ${asked.length} questions`; },
+  async level4() { const p = await page('level 4', { scene: 'reerka_4' }); const asked = await finish(p, 'level 4', { shots: { 1: 'level4_ask', 5: 'level4_later', task: 'level4_feeding' } }); await play(p, 1); await shot(p, 'level4_end'); await p.close(); return `level 4: ${asked.length} questions`; },
+  async level5() { const p = await page('level 5', { scene: 'reerka_5' }); const asked = await finish(p, 'level 5', { shots: { 1: 'level5_crossing', 5: 'level5_camp', task: 'level5_fire' } }); await shot(p, 'level5_end'); await p.close(); return `level 5: ${asked.length} questions`; },
+  async level6() { const p = await page('level 6', { scene: 'reerka_6' }); const asked = await finish(p, 'level 6', { shots: { 1: 'level6_ask', 3: 'level6_third', 6: 'level6_mixed' } }); await shot(p, 'level6_end'); const c = await child(p); check(c.beads === 5, `level 6: ${c.beads} beads instead of 5`); await tap(p, (await scene(p, '() => window.__game.registry.get("view").w')) / 2 + 70, 330); await play(p, 0.5); await p.waitForFunction(() => window.__game.scene.isActive('letter') || (window.__game.scene.update(0, 33), false), null, { timeout: slow * 20000 }); await p.close(); return `level 6: ${asked.length} questions`; },
+  async mistakes3() { const p = await page('level 3 with mistakes, small screen', { scene: 'reerka_3', size: [640, 480] }); const asked = await finish(p, 'level 3 with mistakes', { misses: (n) => (n % 2 ? 3 : 1), shots: { 2: 'level3_4x3', help3: 'level3_help3' } }); await p.close(); return `level 3 with mistakes: ${asked.length} questions`; },
+  async mistakes4() { const p = await page('level 4 with mistakes, small screen', { scene: 'reerka_4', size: [640, 480] }); const asked = await finish(p, 'level 4 with mistakes', { misses: (n) => (n % 2 ? 3 : 1), shots: { 2: 'level4_4x3', help3: 'level4_help3' } }); await p.close(); return `level 4 with mistakes: ${asked.length} questions`; },
+  async mistakes5() { const p = await page('level 5 with mistakes, small screen', { scene: 'reerka_5', size: [640, 480] }); const asked = await finish(p, 'level 5 with mistakes', { misses: (n) => (n % 2 ? 3 : 1), shots: { 2: 'level5_4x3', 6: 'level5_camp_4x3', help3: 'level5_help3' } }); await p.close(); return `level 5 with mistakes: ${asked.length} questions`; },
+  async mistakes6() { const p = await page('level 6 with mistakes, small screen', { scene: 'reerka_6', size: [640, 480] }); const asked = await finish(p, 'level 6 with mistakes', { misses: (n) => (n % 2 ? 3 : 1), shots: { 2: 'level6_4x3', help3: 'level6_help3' } }); await p.close(); return `level 6 with mistakes: ${asked.length} questions`; },
   async mistakes1() { const p = await page('level 1 with mistakes', { scene: 'reerka_1' }); const asked = await finish(p, 'level 1 with mistakes', { misses: (n) => (n % 3 === 1 ? 3 : n % 3), shots: { help2: 'help2', help3: 'help3' } }); check(asked.length > 10, 'level 1 with mistakes: nothing came back later in the level'); await p.close(); return `level 1 with mistakes: ${asked.length} questions`; },
   async mistakes2() { const p = await page('level 2 with mistakes, small screen', { scene: 'reerka_2', size: [640, 480] }); const asked = await finish(p, 'level 2 with mistakes, small screen', { misses: (n) => (n % 2 ? 3 : 1), shots: { 2: 'level2_4x3', help3: 'level2_help3' } }); await p.close(); return `level 2 with mistakes: ${asked.length} questions`; },
+  /** Three short challenges out of three levels, stopped after the first and continued. */
+  async quest() {
+    const p = await page('quest'); await p.evaluate(() => { const c = window.__app.store.child; for (let i = 1; i <= 6; i++) c.levels['reerka_' + i] = { done: 1, best: 3 }; c.beads = 9; c.intro = true; for (const id of ['kaalay', 'fadhiiso', 'istaag', 'riyaha_raadi', 'rida_lis', 'dabka_shid', 'caano_ii_keen', 'geela_eeg', 'midig_u_leexo', 'bidix_u_leexo', 'toos_u_soco']) c.memory[id] = { strength: 2, days: ['2026-01-01'], due: '2026-01-02', seen: 3 }; }); await goTo(p, 'reerka'); await play(p, 0.5);
+    const start = async () => { const at = await scene(p, "(s) => { const c = s.children.list.find((o) => o.type === 'Container' && o.list.some((k) => k.frame?.name === 'ico_quest')); return c && { x: c.x, y: c.y }; }"); check(at, 'no button for the daily task'); await tap(p, at.x, at.y); for (let i = 0; i < 100; i++) { await play(p, 0.2); if (await p.evaluate(() => window.__game.scene.getScenes(true)[0]?.scene.key.startsWith('reerka_'))) return; } check(false, 'the daily task did not start'); };
+    await start(); const plan = (await child(p)).quest.list.map((q) => q.level); check(new Set(plan).size === 3, `daily task: not three different places: ${plan}`); check(await p.evaluate((l) => window.__game.scene.isActive(l), plan[0]), 'daily task: does not begin with its first part');
+    let n = (await finish(p, 'daily task, first part', { until: () => window.__app.store.child.quest.done === 1 })).length; check((await child(p)).beads === 9, 'daily task: beads before the end'); await goTo(p, 'reerka'); await play(p, 0.4); await shot(p, 'quest_camp');
+    await start(); check(await p.evaluate((l) => window.__game.scene.isActive(l), plan[1]), 'daily task: does not go on with its second part'); n += (await finish(p, 'daily task, rest', { until: () => window.__app.store.child.quest.done === 3 })).length; await play(p, 2); await shot(p, 'quest_end');
+    const c = await child(p); check(c.beads === 12, `daily task: ${c.beads} beads instead of 12`); check(c.levels.reerka_1.done === 1, 'daily task: counted as a level'); await p.close(); return `daily task: ${plan.join(', ')}, ${n} questions`;
+  },
   async closing() {
     // Close the app in the middle of a level and open it again.
     const p = await page('closing', { scene: 'reerka_1', size: [640, 480] }); await finish(p, 'closing', { stopAfter: 4, shots: { 2: 'level1_4x3' } }); const before = await child(p); const ctx = p.context(); await p.waitForTimeout(200); await p.close();
@@ -60,5 +78,5 @@ const runs = {
   },
 };
 const queue = Object.entries(runs).filter(([k]) => !only || k === only); const said = [];
-await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const [k, f] = queue.shift(); try { said.push(await f()); } catch (e) { check(false, `${k}: ${e.message}`); } } }));
+await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) { const [k, f] = queue.shift(); try { said.push(await f()); } catch (e) { check(false, `${k}: ${e.message}`); } } }));
 await close(); console.log(said.join('\n')); report('Every level can be finished.');

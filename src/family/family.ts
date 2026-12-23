@@ -2,25 +2,32 @@ import './family.css';
 import { app, IS_STUDIO } from '../app';
 import { music, sound } from '../audio';
 import content from '../../content/phrases.json';
-import { learned } from '../learn/memory';
+import home from '../../content/home.json';
+import { phrases, sentences, type Saying } from '../content';
+import { learned, today } from '../learn/memory';
+import { letterPath, MAX_LETTER_SECONDS, messageId } from '../play/letter';
+import { isOver, more } from '../play/time';
+import { suggestion } from '../play/weekly';
 import { INBOX, shareFile, shareText } from '../native';
-import { LANGS, type Lang } from '../save/model';
+import { FACES, LANGS, LIMITS, MAX_CHILDREN, MAX_NAME, type Child, type Lang } from '../save/model';
 import { packBackup, readBackup } from '../voice/backup';
 import { prepare } from '../voice/decode';
-import { VoiceError, type Why } from '../voice/dsp';
+import { MAX_SECONDS, RATE, VoiceError, type Why } from '../voice/dsp';
 import { bytesOf } from '../voice/bytes';
 import { Recorder } from '../voice/recorder';
 import { DEFAULTS } from '../voice/speaker';
 import { STUDIO, VOICES, type AnyVoice } from '../voice/voices';
-import { add, button, el, fill, icon, type Icon } from './dom';
-import { TEXT, type Text } from './text';
+import { button, el, fill, icon, type Icon } from './dom';
+import { language, TEXT, type Text } from './text';
 
-type Phrase = (typeof content.phrases)[number];
+type Phrase = Saying;
 type Tab = 'voices' | 'progress' | 'settings';
 /** Only approved phrases. The studio lists all of them. */
-const USED: Phrase[] = [...content.starters.map((id) => content.phrases.find((p) => p.id === id)!), ...content.phrases.filter((p) => !content.starters.includes(p.id) && (p.reviewed || IS_STUDIO))];
+const USED: Phrase[] = [...content.starters.map((id) => phrases.find((p) => p.id === id)!), ...[...phrases, ...sentences].filter((p) => !content.starters.includes(p.id) && (p.reviewed || IS_STUDIO))];
 const ORDER = USED.map((p) => p.id);
 const MAX_RECORDING_MS = 15000;
+const MESSAGE = messageId('reerka'); const isMessage = (p: { id: string }): boolean => p.id === MESSAGE;
+const seconds = (wav: Uint8Array): number => (wav.length - 44) / 2 / RATE;
 const LANGUAGE: Record<Lang, string> = { en: 'English', fr: 'Français' };
 const why = (e: unknown): Why => (e instanceof VoiceError ? e.why : 'save');
 
@@ -34,8 +41,11 @@ export class Family {
 
   get isOpen(): boolean { return !!this.root; }
   private get t(): Text { return TEXT[this.lang]; }
-  private get lang(): Lang { return app.store.data.settings.lang ?? (navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'); }
+  private get lang(): Lang { return language(); }
   private get voice(): AnyVoice { return IS_STUDIO ? STUDIO : app.store.data.settings.voice; }
+  /** The personal message is recorded and stored like a phrase. */
+  private get message(): Phrase { const t = this.t; return { id: MESSAGE, somali: t.message, english: t.messageNote, french: t.messageNote, reviewed: true }; }
+  private who(c: Child): string { return c.name || this.t.child(app.store.data.profiles.indexOf(c) + 1); }
   private meaning(p: Phrase): string { return this.lang === 'fr' ? p.french : p.english; }
 
   open(): void { this.start(); if (IS_STUDIO) this.home(); else this.gate(); }
@@ -81,6 +91,7 @@ export class Family {
       el('h2', '', t.whose), el('div', 'row', ...choose), el('p', '', t.ready(n, goal.length)), bar, el('p', '', n === goal.length ? t.personal : DEFAULTS.length ? t.missing : t.missingNone),
       el('p', '', t.shareHow), el('div', 'row', button('send', t.share, () => void this.sendList(), 'main')),
       el('h2', '', t.starters), el('div', 'list', ...starters.map(phrase)), rest.length ? el('h2', '', t.more) : el('span'), el('div', 'list', ...rest.map(phrase)),
+      el('h2', '', t.messages), el('p', '', t.messageHow), el('div', 'list', phrase(this.message)),
       el('h2', '', t.backup), el('p', '', t.backupHow), el('div', 'row', button('box', t.backupMake, () => void this.backup()), button('file', t.backupLoad, () => pick.click()), pick),
     ];
   }
@@ -115,10 +126,10 @@ export class Family {
     if (!here()) { r.cancel(); return; }
     this.recorder = r; status.textContent = t.recording;
     const draw = () => { if (!here()) return; (meter.firstChild as HTMLElement).style.transform = `scaleX(${r.level()})`; requestAnimationFrame(draw); }; draw();
-    await new Promise<void>((ok) => { stop = ok; setTimeout(ok, MAX_RECORDING_MS); });
+    await new Promise<void>((ok) => { stop = ok; setTimeout(ok, isMessage(p) ? MAX_LETTER_SECONDS * 1000 - 1000 : MAX_RECORDING_MS); });
     if (!here()) return; // Left the page: the recording was cancelled.
     status.textContent = t.working;
-    try { const wav = await prepare(await r.stop()); if (here()) { this.recorder = undefined; this.edit(p, wav); } } catch (e) { if (here()) { this.recorder = undefined; this.edit(p, undefined, why(e)); } }
+    try { const wav = await prepare(await r.stop(), isMessage(p) ? MAX_LETTER_SECONDS : undefined); if (here()) { this.recorder = undefined; this.edit(p, wav); } } catch (e) { if (here()) { this.recorder = undefined; this.edit(p, undefined, why(e)); } }
   }
   private async keep(p: Phrase, wav: Uint8Array, then: () => void): Promise<void> {
     try { await app.clips.put(this.voice, p.id, wav); sound.bead(); then(); } catch (e) { this.main.prepend(this.note(this.t.why[why(e)], true)); this.main.scrollTop = 0; }
@@ -136,18 +147,21 @@ export class Family {
     const next = (done?: Node) => void app.files.remove(path).catch(() => undefined).then(() => (rest.length ? this.incoming(rest) : (this.tab = 'voices', this.home(done))));
     this.show(t.shared, undefined, [el('p', '', t.working)]); const page = this.page;
     let wav: Uint8Array;
-    try { const raw = await app.files.read(path); if (!raw) throw new VoiceError('damaged'); wav = await prepare(raw); } catch (e) {
+    try { const raw = await app.files.read(path); if (!raw) throw new VoiceError('damaged'); wav = await prepare(raw, MAX_LETTER_SECONDS); } catch (e) {
       if (this.page !== page) return;
       this.show(t.shared, undefined, [this.note(t.why[why(e)], true), el('div', 'row', button('close', t.skip, () => next(), 'main')), rest.length > 0 && el('p', '', t.left(rest.length))]); return;
     }
     if (this.page !== page) return;
-    let choice = app.clips.next(this.voice, ORDER) ?? ORDER[0]!; const suggestion = app.clips.next(this.voice, ORDER);
+    // Longer than any phrase: then it can only be the personal message.
+    const long = seconds(wav) > MAX_SECONDS; if (long && IS_STUDIO) { this.show(t.shared, undefined, [this.note(t.why.long, true), el('div', 'row', button('close', t.skip, () => next(), 'main'))]); return; }
+    const offer = long ? [this.message] : IS_STUDIO ? USED : [...USED, this.message];
+    let choice = long ? MESSAGE : app.clips.next(this.voice, ORDER) ?? ORDER[0]!; const suggested = app.clips.next(this.voice, ORDER);
     const warn = el('p', '', ''); const listen = () => { app.speaker.stop(); void app.speaker.play(new Blob([wav as BlobPart], { type: 'audio/wav' })); };
-    const items = USED.map((p) => { const b = el('button', '', el('span', '', p.somali, el('small', '', this.meaning(p) + (p.id === suggestion ? ` · ${t.suggested}` : ''))), app.clips.has(this.voice, p.id) && icon('check')); b.type = 'button'; b.dataset.phrase = p.id; b.onclick = () => { choice = p.id; mark(); }; return b; });
+    const items = offer.map((p) => { const b = el('button', '', el('span', '', p.somali, el('small', '', this.meaning(p) + (p.id === suggested ? ` · ${t.suggested}` : ''))), app.clips.has(this.voice, p.id) && icon('check')); b.type = 'button'; b.dataset.phrase = p.id; b.onclick = () => { choice = p.id; mark(); }; return b; });
     const mark = () => { items.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.phrase === choice))); warn.textContent = app.clips.has(this.voice, choice) ? t.replaces : ''; };
     const whose = IS_STUDIO ? [] : [el('div', 'row', ...VOICES.map((id) => { const b = button(undefined, t.names[id], () => { app.store.data.settings.voice = id; void app.store.save(); void this.incoming(waiting); }); b.setAttribute('aria-pressed', String(id === this.voice)); return b; }))];
-    const save = () => { const p = USED.find((q) => q.id === choice)!; void this.keep(p, wav, () => next(this.note(t.done(app.clips.count(this.voice, content.starters), content.starters.length)))); };
-    this.show(t.shared, undefined, [error && this.note(t.why[error], true), el('div', 'row', button('play', t.play, listen), button('check', t.keep, save, 'main'), button('trash', t.skip, () => next())), warn, rest.length > 0 && el('p', '', t.left(rest.length)), ...whose, el('h2', '', t.which), el('div', 'list', ...items)]);
+    const save = () => { const p = offer.find((q) => q.id === choice)!; void this.keep(p, wav, () => next(this.note(t.done(app.clips.count(this.voice, content.starters), content.starters.length)))); };
+    this.show(t.shared, undefined, [error && this.note(t.why[error], true), el('div', 'row', button('play', t.play, listen), button('check', t.keep, save, 'main'), button('trash', t.skip, () => next())), warn, rest.length > 0 && el('p', '', t.left(rest.length)), ...whose, el('h2', '', t.which), long && this.note(t.onlyMessage), el('div', 'list', ...items)]);
     mark(); listen();
   }
 
@@ -164,17 +178,58 @@ export class Family {
     this.show(t.backup, () => this.home(), [this.note(t.backupAsk(r.clips.length)), el('div', 'row', button('check', t.restore, () => void go(), 'main'), button(undefined, t.cancel, () => this.home()))]);
   }
 
-  // ---------- Progress and settings ----------
+  // ---------- Progress ----------
   private progress(): Node[] {
-    const t = this.t; const m = app.store.child.memory; const met = USED.filter((p) => m[p.id]?.seen); if (!met.length) return [el('p', '', t.nothing)];
-    const known = met.filter((p) => learned(m[p.id])); const weak = met.filter((p) => m[p.id]!.strength <= 1 && !learned(m[p.id])); const chips = (l: Phrase[]) => el('ul', '', ...l.map((p) => el('li', '', `${p.somali} (${this.meaning(p)})`)));
-    const out: Node[] = [el('div', 'big', t.understands(known.length), el('small', '', t.learning(met.length - known.length)))]; if (known.length) out.push(chips(known));
-    if (weak.length) out.push(el('h2', '', t.needs), chips(weak)); out.push(el('p', '', t.learnedNote)); return out;
+    const t = this.t; const c = app.store.child; const m = c.memory; const met = USED.filter((p) => m[p.id]?.seen); const out: Node[] = [];
+    if (app.store.data.profiles.length > 1) out.push(el('h2', '', this.who(c)));
+    const idea = suggestion(m, today()); const said = idea && USED.find((p) => p.id === idea);
+    if (said) out.push(el('div', 'week', el('h2', '', t.week), el('div', 'big', said.somali, el('small', '', this.meaning(said))), el('p', '', (home as Record<string, { english: string; french: string }>)[said.id]![this.lang === 'fr' ? 'french' : 'english'])));
+    if (!met.length) out.push(el('p', '', t.nothing));
+    else {
+      const known = met.filter((p) => learned(m[p.id])); const weak = met.filter((p) => m[p.id]!.strength <= 1 && !learned(m[p.id])); const chips = (l: Phrase[]) => el('ul', '', ...l.map((p) => el('li', '', `${p.somali} (${this.meaning(p)})`)));
+      out.push(el('div', 'big', t.understands(known.length), el('small', '', t.learning(met.length - known.length)))); if (known.length) out.push(chips(known));
+      if (weak.length) out.push(el('h2', '', t.needs), chips(weak)); out.push(el('p', '', t.learnedNote));
+    }
+    out.push(el('h2', '', t.letters)); const letters = el('div', '', el('p', '', t.letterNone)); out.push(letters); const page = this.page + 1;
+    void Promise.all(app.store.data.profiles.map(async (q) => ({ q, wav: await app.files.read(letterPath(q, 'reerka')).catch(() => undefined) }))).then((all) => {
+      const have = all.filter((a) => a.wav); if (this.page !== page || !have.length) return;
+      fill(letters, ...have.map(({ q, wav }) => el('div', '', el('p', '', t.letterHow(this.who(q))), el('div', 'row', button('play', t.play, () => { app.speaker.stop(); void app.speaker.play(new Blob([wav! as BlobPart], { type: 'audio/wav' })); }), button('send', t.letterSend, () => void this.sendLetter(wav!), 'main')))));
+    });
+    return out;
   }
+  private async sendLetter(wav: Uint8Array): Promise<void> { try { await shareFile(app.files, 'warqad.wav', wav, this.t.letterTitle, 'audio/wav'); } catch { this.home(this.note(this.t.why.full, true)); } }
+
+  // ---------- Settings ----------
   private settings(): Node[] {
     const t = this.t; const s = app.store.data.settings; const pressed = (b: HTMLButtonElement, on: boolean) => { b.setAttribute('aria-pressed', String(on)); return b; };
-    const row = el('div', 'row'); add(row, LANGS.map((l) => pressed(button(undefined, LANGUAGE[l], () => { s.lang = l; void app.store.save(); this.home(); }), l === this.lang)));
-    const tune = (on: boolean) => pressed(button(undefined, on ? t.on : t.off, () => { s.music = on; music.enable(on); void app.store.save(); this.home(); }), s.music === on);
-    return [el('h2', '', t.language), row, el('h2', '', t.music), el('div', 'row', tune(true), tune(false))];
+    /** A row of choices, of which one is on. */
+    const choice = <T>(all: readonly T[], now: T, label: (v: T) => string, set: (v: T) => void) => el('div', 'row', ...all.map((v) => pressed(button(undefined, label(v), () => { set(v); void app.store.save(); this.home(); }), v === now)));
+    const c = app.store.child; const day = today(); const sec = c.played?.day === day ? c.played.sec : 0; const yes = [true, false]; const word = (on: boolean) => (on ? t.on : t.off);
+    return [
+      el('h2', '', t.children), el('p', '', t.childrenHow), ...this.children(),
+      el('h2', '', t.limit), el('p', '', t.limitHow), choice(LIMITS, s.limit as (typeof LIMITS)[number], (n) => (n ? t.minutes(n) : t.off), (n) => { s.limit = n; }), el('p', '', t.played(Math.round(sec / 60))),
+      isOver(c, s.limit, day) ? el('div', 'row', button(undefined, t.moreTime, () => { more(c, s.limit, 15, day); void app.store.save(); this.home(); }, 'main')) : el('span'),
+      el('h2', '', t.language), choice(LANGS, this.lang, (l) => LANGUAGE[l], (l) => { s.lang = l; }),
+      el('h2', '', t.music), choice(yes, s.music, word, (on) => { s.music = on; music.enable(on); }),
+      el('h2', '', t.contrast), el('p', '', t.contrastHow), choice(yes, s.contrast, word, (on) => { s.contrast = on; }),
+      el('h2', '', t.erase), el('p', '', t.eraseHow), el('div', 'row', button('trash', t.erase, () => this.erase())),
+    ];
+  }
+  private children(): Node[] {
+    const t = this.t; const st = app.store; const all = st.data.profiles;
+    const rows = all.map((c, i) => {
+      const name = el('input'); name.type = 'text'; name.maxLength = MAX_NAME; name.value = c.name; name.placeholder = t.child(i + 1); name.setAttribute('aria-label', `${t.name}: ${t.child(i + 1)}`); name.autocomplete = 'off'; name.oninput = () => { c.name = name.value.trim(); }; name.onchange = () => void st.save();
+      const now = button(undefined, i === st.data.active ? t.playing : t.choose, () => { st.choose(i); void st.save(); this.home(); }); now.setAttribute('aria-pressed', String(i === st.data.active)); now.dataset.child = String(i);
+      const face = el('img', 'face'); face.alt = ''; face.src = `art/face_${FACES[c.face]}.webp`;
+      return el('div', 'row', face, name, now, all.length > 1 && button('trash', t.removeChild, () => this.show(t.children, () => this.home(), [this.note(t.removeChildSure(this.who(c)), true), el('div', 'row', button('trash', t.removeChild, () => void st.removeChild(i).then(() => st.save()).then(() => this.home()), 'stop'), button(undefined, t.cancel, () => this.home()))]), '', true));
+    });
+    if (all.length < MAX_CHILDREN) rows.push(el('div', 'row', button(undefined, t.add, () => { st.addChild(''); void st.save(); this.home(); })));
+    return rows;
+  }
+  /** Asked twice, because nothing brings a grandmother's recordings back. */
+  private erase(): void {
+    const t = this.t; const cancel = () => button(undefined, t.cancel, () => this.home(), 'main');
+    const really = () => this.show(t.erase, () => this.home(), [this.note(t.eraseReally, true), el('div', 'row', cancel(), button('trash', t.eraseYes, () => void app.store.erase().then(() => location.reload(), () => this.home(this.note(t.why.save, true))), 'stop'))]);
+    this.show(t.erase, () => this.home(), [this.note(t.eraseSure, true), el('div', 'row', cancel(), button('box', t.backupMake, () => void this.backup()), button('trash', t.erase, really, 'stop'))]);
   }
 }

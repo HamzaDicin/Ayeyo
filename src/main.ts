@@ -1,7 +1,7 @@
 import '@fontsource/andika/latin-700.css';
 import '@fontsource/grandstander/latin-800.css';
 import Phaser from 'phaser';
-import { app } from './app';
+import { app, IS_DEMO } from './app';
 import { music, sleep } from './audio';
 import { Family } from './family/family';
 import { leaveApp, onShared, openFiles } from './native';
@@ -11,6 +11,12 @@ import { DEFAULTS, Speaker } from './voice/speaker';
 import { Boot } from './scenes/Boot';
 import { Jidka } from './scenes/Jidka';
 import { Camp } from './scenes/Camp';
+import { HungryNirig } from './scenes/HungryNirig';
+import { Letter } from './scenes/Letter';
+import { MilkAndFire } from './scenes/MilkAndFire';
+import { Opening } from './scenes/Opening';
+import { RainIsComing } from './scenes/RainIsComing';
+import { StoryNight } from './scenes/StoryNight';
 import { LostGoats } from './scenes/LostGoats';
 import { MorningCalls } from './scenes/MorningCalls';
 import { Xeebta } from './scenes/Xeebta';
@@ -39,7 +45,7 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   // Sounds are played by src/audio.ts.
   audio: { noAudio: true },
-  scene: [Boot, Camp, MorningCalls, LostGoats, Xeebta, Jidka],
+  scene: [Boot, Opening, Camp, MorningCalls, LostGoats, MilkAndFire, HungryNirig, RainIsComing, StoryNight, Letter, ...(IS_DEMO ? [] : [Xeebta, Jidka])],
   callbacks: { preBoot: (g) => { g.registry.set('view', view); g.registry.set('insets', insets()); } },
 });
 
@@ -56,7 +62,7 @@ window.addEventListener('resize', () => {
 let paused: Phaser.Scene[] = [];
 const family = new Family((open) => {
   if (open) { app.speaker.stop(); paused = game.scene.getScenes(true); paused.forEach((s) => s.scene.pause()); music.duck(true); }
-  else { paused.forEach((s) => s.scene.resume()); music.duck(false); const camp = paused.find((s) => s.scene.key === 'reerka'); camp?.scene.restart(); paused = []; }
+  else { paused.forEach((s) => s.scene.resume()); music.duck(false); const camp = paused.find((s) => s.scene.key === 'reerka'); if (camp) camp.scene.start(app.store.child.intro ? 'reerka' : 'opening'); paused = []; }
 });
 app.openFamily = () => family.open();
 game.events.once('booted', () => { void family.received(); onShared((error) => void family.received(error)); });
@@ -65,7 +71,7 @@ window.addEventListener('goback', () => {
   const now = game.scene.getScenes(true)[0]?.scene.key;
   if (family.isOpen) family.back(); else if (now === 'reerka') leaveApp(); else if (now && now !== 'boot') game.scene.getScene(now).scene.start('reerka'); // Nothing while a scene is loading.
 });
-document.addEventListener('visibilitychange', () => { sleep(document.hidden); if (document.hidden) app.speaker.stop(); });
+document.addEventListener('visibilitychange', () => { sleep(document.hidden); if (document.hidden) { app.speaker.stop(); void app.store.save(); } });
 (window as unknown as { __game: Phaser.Game }).__game = game;
 (window as unknown as { __app: typeof app }).__app = app;
 }

@@ -2,20 +2,21 @@
 
 "Grandma's Voice": an Android game that teaches spoken Somali to children aged 5 to 11. Ayeeyo's voice is the map, and families can use their own grandmother's recordings.
 
-**Now: milestone 2, first playable.** The first two levels of Reerka, the learning engine, voice recording and WhatsApp import.
+**Now: milestone 3, complete Reerka and the demo.** All six levels of the first land, the camp that children build, the daily task, voice letters, up to three children and the parents' settings.
 
 | Read | What it is |
 |---|---|
 | [Style guide](docs/STYLE_GUIDE.md) | Look, colour, movement and sound |
-| [Phrases to review](docs/PHRASES.md) | All 80 phrases, 5 stories, and spaces to fill |
+| [Phrases to review](docs/PHRASES.md) | All 80 phrases, 5 stories, Somali menus, and spaces to fill |
 | [Levels](docs/LEVELS.md) | The 30 levels |
 | [Signing key](docs/SIGNING.md) | How to make the permanent key |
 
 ## Get the APK
 **Actions** → latest green run → **Artifacts** at the bottom. You must be signed in to GitHub. Unzip the download, then open the `.apk` on the phone.
 
-Two apps:
-- **codka-ayeeyo**: the game.
+Three apps, which can be installed next to each other:
+- **codka-ayeeyo**: the full game. Updates keep all recordings.
+- **codka-ayeeyo-demo**: the first land only, without anything for sale. To take family voices from the demo to the full game: save a backup in the demo and restore it in the full game.
 - **codka-studio**: only for recording the default voice. It installs next to the game.
 
 ## The default voice
@@ -31,10 +32,12 @@ These recordings become public with the project. Family recordings stay on the p
 npm ci
 npm run dev      # play in a browser
 npm test         # content, characters, screen sizes
-npm run build                    # needed before the next three
+npm run build                    # needed before the next four
 npm run shots    # look at every scene, pictures in shots/
 npm run play     # play every level like a child, with and without mistakes
+npm run world    # opening, building the camp, letters, daily time, brothers and sisters
 npm run family   # recording, voice notes, bad files, full storage, backup
+VITE_EDITION=demo npm run build  # the demo
 npm run art      # redraw all pictures from art/*.mjs
 npm run docs     # rebuild the review tables
 ```

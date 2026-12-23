@@ -1,4 +1,4 @@
-import content from '../../content/phrases.json';
+import { sayings } from '../content';
 import defaults from '../../content/default-voice.json';
 import { murmur, music } from '../audio';
 import type { Clips, Source } from './clips';
@@ -6,7 +6,7 @@ import { STUDIO, type AnyVoice } from './voices';
 
 type Wait = (ms: number) => Promise<unknown>;
 export const DEFAULTS = defaults as string[];
-const somali = new Map(content.phrases.map((p) => [p.id, p.somali]));
+const somali = new Map([...sayings.values()].map((p) => [p.id, p.somali]));
 
 /** Plays Ayeeyo's phrases: always one whole recording. */
 export class Speaker {

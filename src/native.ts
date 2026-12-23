@@ -34,8 +34,8 @@ export async function shareText(text: string, title: string): Promise<void> {
   if (onPhone) return plugin.shareText({ text, title });
   if (navigator.share) await navigator.share({ text, title }).catch(() => undefined); else await navigator.clipboard?.writeText(text).catch(() => undefined);
 }
-export async function shareFile(files: Files, name: string, data: Uint8Array, title: string): Promise<void> {
-  if (onPhone) { await files.write(`share/${name}`, data); return plugin.shareFile({ path: `share/${name}`, title, type: 'application/zip' }); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data as BlobPart], { type: 'application/zip' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+export async function shareFile(files: Files, name: string, data: Uint8Array, title: string, type = 'application/zip'): Promise<void> {
+  if (onPhone) { await files.write(`share/${name}`, data); return plugin.shareFile({ path: `share/${name}`, title, type }); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data as BlobPart], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 export const leaveApp = (): void => { if (onPhone) void plugin.leave(); };

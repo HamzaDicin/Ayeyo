@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import content from '../content/phrases.json';
 import { levels } from '../content/levels.json';
+import { approved, sayings } from '../src/content';
 import { fresh, record } from '../src/learn/memory';
 import { Session } from '../src/learn/session';
 import { BUILT, goatsFor, plan } from '../src/levels/plan';
 
+it('has all 6 levels of the first land', () => expect([...BUILT]).toEqual([1, 2, 3, 4, 5, 6].map((n) => `reerka_${n}`)));
+it('leaves out the blue mat until the owner has corrected it', () => { expect(approved('derinta_buluug')).toBe(false); expect(plan('reerka_5', {}, '2026-01-01').some((s) => s.phrase === 'derinta_buluug')).toBe(false); });
 const DAY = '2026-01-01'; const none = {};
 describe.each(BUILT)('%s', (id) => {
   const info = levels.find((l) => l.id === id)!;
-  it('teaches what the level list promises', () => {
-    const p = plan(id, none, DAY); const asked = new Set(p.map((s) => s.phrase));
-    for (const t of info.teaches) { expect(asked.has(t), t).toBe(true); expect(p.find((s) => s.phrase === t)!.intro, `${t} is shown before it is asked`).toBe(true); }
+  it('teaches what the level list promises, as far as the owner has approved it', () => {
+    const p = plan(id, none, DAY); const asked = new Set(p.map((s) => s.phrase)); const story = content.stories.find((s) => s.id === info.teaches[0]);
+    for (const t of story ? story.sentences.map((s) => s.id) : info.teaches.filter(approved)) { expect(asked.has(t), t).toBe(true); expect(!!p.find((s) => s.phrase === t)!.intro, `${t} is shown before it is asked`).toBe(!story); }
   });
   it('uses only phrases the owner has approved', () => {
-    for (const s of plan(id, none, DAY)) expect(content.phrases.find((p) => p.id === s.phrase)?.reviewed, s.phrase).toBe(true);
+    for (const s of plan(id, none, DAY)) expect(sayings.get(s.phrase)?.reviewed, s.phrase).toBe(true);
   });
   it('never asks the same thing twice in a row', () => {
     for (let i = 0; i < 50; i++) { const p = plan(id, i % 2 ? Object.fromEntries(info.teaches.map((t) => [t, { ...fresh(), seen: 4, strength: 3 }])) : none, DAY); p.forEach((s, k) => k && expect(s.phrase).not.toBe(p[k - 1]!.phrase)); }

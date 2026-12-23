@@ -11,7 +11,7 @@ export class MorningCalls extends Level {
   constructor() { super('reerka_1'); }
   protected build(): void {
     this.strolling = false; this.turns = 0; this.look = 1000;
-    this.camp(905);
+    this.camp({ hearth: 905 });
     this.prop('mat', MAT, 716, 1, 1.35, DEPTH.actors + 600);
     this.basket = this.prop('basket', BASKET, 690, 1, 1.2);
     this.ayeeyo = this.actor('ayeeyo', AYEEYO, 652, 0.92);

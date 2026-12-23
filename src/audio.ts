@@ -67,6 +67,12 @@ export const sound = {
   star: (i: number) => { const f = PENTA[i % PENTA.length]!; tone(f, 1.3, 0.45); tone(f * 2, 0.9, 0.16, 'sine', f * 2, 0.02); },
   bleat: (low = false) => { const f = low ? 330 : 440; for (let i = 0; i < 7; i++) tone(f + (i % 2) * 38, 0.07, 0.32, 'sawtooth', f - 12, i * 0.055); },
   rustle: () => { hiss(0.1, 0.4, 3200); setTimeout(() => hiss(0.14, 0.35, 2500), 110); },
+  wind: () => { hiss(1.3, 0.5, 700); hiss(0.9, 0.3, 1500); },
+  /** Milk in a wooden bowl. */
+  milk: () => { hiss(0.16, 0.3, 2600); tone(620, 0.12, 0.25, 'sine', 420, 0.09); },
+  camel: () => tone(150, 0.7, 0.4, 'sawtooth', 95),
+  gulp: () => [0, 0.17, 0.34].forEach((d) => tone(210, 0.12, 0.6, 'sine', 130, d)),
+  thunder: () => { hiss(1.6, 0.35, 160); tone(70, 1.1, 0.4, 'sine', 45); },
   /** A gentle "not that one": never a buzzer. */
   hmm: () => { tone(330, 0.16, 0.4, 'triangle', 311); tone(294, 0.24, 0.4, 'triangle', 277, 0.17); },
   yes: () => [523, 659, 784].forEach((f, i) => tone(f, 0.35, 0.45, 'triangle', f, i * 0.08)),

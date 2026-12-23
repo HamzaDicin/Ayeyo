@@ -34,7 +34,7 @@ def need(text, wait=40): return find(text, wait) or stop(f'Not on the screen: {t
 def press(text): _, b = need(text); sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
 def notes(): return sh(f'cd {DATA} && find voices -type f 2>/dev/null | sort | xargs -r sha1sum', ok=False)
 
-start(); time.sleep(25); alive('after start'); nodes(); first = pic('1_camp'); W, H = first.size
+start(); time.sleep(12); alive('after start'); nodes(); pic('0_opening'); time.sleep(28); alive('after the opening'); first = pic('1_camp'); W, H = first.size
 if W <= H: stop('Not landscape')
 def tap(x, y): sh(f'input tap {round(x * H / 720)} {round(y * H / 720)}')
 for name, at in {'top': (W // 2, 6), 'right': (W - 6, H // 2), 'bottom': (W // 2, H - 6)}.items():
@@ -94,7 +94,9 @@ if notes() != two: stop('Recordings changed after starting the new version')
 # Full storage: a clear message, and the old recordings are untouched.
 free = int(sh("df -k /data | tail -1 | awk '{print $4}'")); sh(f'fallocate -l {max(free - 200, 1)}k /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576', ok=False); sh('dd if=/dev/zero of=/data/local/tmp/fill2 bs=4096', ok=False); sh('sync'); print('free now:', sh('df -k /data | tail -1'))
 send(third, 'audio/mpeg')
-seen = find('phone is full', 40); pic('10_full'); same = notes() == two; sh('rm -f /data/local/tmp/fill /data/local/tmp/fill2', ok=False)
+time.sleep(15); same = notes() == two; pic('10_full')
+# Reading the screen needs a little room itself, so the space is given back first. The message stays.
+sh('rm -f /data/local/tmp/fill /data/local/tmp/fill2', ok=False); seen = find('phone is full', 40)
 if not same: stop('Full storage damaged a recording')
 print('Full storage message:', seen[0] if seen else 'NOT SEEN')
 if not seen: stop('No message although the storage is full')

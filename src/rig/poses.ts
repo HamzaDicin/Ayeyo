@@ -1,5 +1,5 @@
 /** Animations as pure functions of time, so they can be tested without a screen. Angles are in radians. */
-export const MOODS = ['idle', 'walk', 'happy', 'thinking', 'surprised', 'sit', 'talk', 'call', 'tumble'] as const;
+export const MOODS = ['idle', 'walk', 'happy', 'thinking', 'surprised', 'sit', 'talk', 'call', 'tumble', 'sleep'] as const;
 /** Shown one after another when a child taps a character for fun. */
 export const PLAYFUL: readonly Mood[] = ['happy', 'thinking', 'surprised'];
 export type Mood = (typeof MOODS)[number];
@@ -47,10 +47,10 @@ export const nirig: Poser = (mood, t): Pose => {
         body: { y: -max(0, j) * 42, a: -0.05 - j * 0.05 }, neck: { a: -0.2 - j * 0.15 }, head: { a: 0.12 + sin(t * 18) * 0.01 }, tail: { a: 0.9 }, ear: { a: 0.55 }, earF: { a: 0.25 }, tuft: { a: -0.15, s: 1.2 }, bell: { a: j },
         legNF: { a: -0.22 }, legFF: { a: -0.14 }, legNB: { a: 0.16 }, legFB: { a: 0.2 } } };
     }
-    case 'sit': // Kneeling, legs folded under, as camels rest.
-      return { eyes: blink(t, 'happy'), mouth: 'smile', bones: {
+    case 'sit': case 'sleep': // Kneeling, legs folded under, as camels rest.
+      return { eyes: mood === 'sleep' ? 'closed' : blink(t, 'happy'), mouth: 'smile', bones: {
         body: { y: 78 + breath * 1.5 }, legNB: { a: -1.25 }, legNB2: { a: 2.5 }, legFB: { a: -1.2 }, legFB2: { a: 2.45 }, legNF: { a: -1.3 }, legNF2: { a: 2.65 }, legFF: { a: -1.25 }, legFF2: { a: 2.6 },
-        neck: { a: 0.04 + sin(t * 1.1) * 0.03 }, head: { a: sin(t * 1.1 + 0.7) * 0.06 }, tail: { a: sin(t * 2) * 0.2 }, ear: { a: max(0, sin(t * 1.7)) ** 12 * 0.7 } } };
+        neck: { a: (mood === 'sleep' ? 0.5 : 0.04) + sin(t * 1.1) * 0.03 }, head: { a: (mood === 'sleep' ? 0.12 : 0) + sin(t * 1.1 + 0.7) * 0.06 }, tail: { a: sin(t * 2) * 0.2 }, ear: { a: max(0, sin(t * 1.7)) ** 12 * 0.7 } } };
     case 'call': // Stretches its neck toward something and paws the ground: "look, there!"
       return { eyes: 'wide', mouth: sin(t * 6) > 0.6 ? 'open' : 'smile', bones: {
         body: { a: 0.05, y: breath }, neck: { a: 0.42 + sin(t * 3.4) * 0.09 }, head: { a: -0.28 + sin(t * 3.4 + 0.6) * 0.06 }, ear: { a: -0.2 }, earF: { a: -0.2 }, tail: { a: 0.4 + sin(t * 7) * 0.3 }, bell: { a: sin(t * 3.4) * 0.4 },
@@ -90,9 +90,9 @@ const person = (k: { stride: number; pace: number; chinA: number; chinS: number;
       return { eyes: 'wide', mouth: 'o', bones: {
         root: { y: -max(0, j) * 30 }, body: { a: -0.05 }, head: { a: -0.05 - j * 0.1, y: -2 }, brows: { y: -8 }, armN: { a: 0.95 + j * 0.3 }, armF: { a: -0.95 - j * 0.3 }, legN: { a: 0.08 }, legF: { a: -0.1 }, scarfTail: { a: -0.1 + j * 0.2 } } };
     }
-    case 'sit':
-      return { eyes: blink(t + 1.3, 'open'), mouth: 'smile', bones: {
-        root: { y: k.sit }, legN: { a: -1.42 }, legF: { a: -1.25 }, body: { y: breath * 0.8 }, head: { a: sin(t * 0.9) * 0.05 }, armN: { a: -0.35 }, armF: { a: -0.5 }, bag: { a: 0.1 } } };
+    case 'sit': case 'sleep':
+      return { eyes: mood === 'sleep' ? 'closed' : blink(t + 1.3, 'open'), mouth: 'smile', bones: {
+        root: { y: k.sit }, ...(k.sit ? { legN: { a: -1.42 }, legF: { a: -1.25 } } : {}), body: { y: breath * 0.8 }, head: { a: (mood === 'sleep' ? 0.16 : 0) + sin(t * 0.9) * 0.05 }, armN: { a: -0.35 }, armF: { a: -0.5 }, bag: { a: 0.1 } } };
     case 'talk': // Calling out. The hands never show what a phrase means.
       return { eyes: blink(t + 1.3, 'open'), mouth: sin(t * 15) + sin(t * 9.3) > 0 ? 'open' : 'smile', bones: {
         body: { y: breath, a: 0.015 }, head: { a: 0.02 + sin(t * 5) * 0.045 }, armN: { a: 0.75 + sin(t * 3.4) * 0.12 }, armF: { a: -0.12 }, scarfTail: { a: sin(t * 3) * 0.06 } } };

@@ -37,3 +37,6 @@
 #family .meter{height:18px;max-width:420px;border-radius:9px;background:#F1D5A0;overflow:hidden}
 #family .meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#B5392B}
 #family .center{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;min-height:100%}
+#family .week{background:#FBE7C3;border-radius:18px;padding:2px 16px 8px;margin:8px 0;max-width:70ch}
+#family input[type=text]{font:inherit;color:inherit;background:#fff;border:3px solid #E9A23B;border-radius:16px;height:56px;padding:0 14px;width:200px}
+#family .face{width:56px;height:56px}

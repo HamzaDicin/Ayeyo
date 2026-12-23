@@ -4,7 +4,7 @@ export interface Answer { right: boolean; firstTry: boolean; /** False for a rep
 /** The run through one level: what to ask, how much to help, and what comes back. */
 export class Session {
   private misses = 0;
-  private constructor(public left: Step[], private total: number, private passed: number, private shown: string[]) {}
+  private constructor(public left: Step[], private total: number, public passed: number, private shown: string[]) {}
   static start(steps: Step[]): Session { return new Session(steps.map((s) => ({ ...s })), steps.length, 0, []); }
   /** Continue from a saved place; undefined when there is none or it is damaged. */
   static from(x: unknown): Session | undefined {

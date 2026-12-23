@@ -19,13 +19,13 @@ Made from `content/phrases.json` by `npm run docs`. Please correct the content f
 | ✅★ | **Aad baad u fiican tahay** | You are very good | Tu es formidable | 1 | The game says this as praise, so it is never a question. | `aad_u_fiican` |
 | ✅ | **Rida cad ii keen** | Bring me the white goat | Apporte-moi la chèvre blanche | 2 |  | `rida_cad` |
 | ✅ | **Rida madow ii keen** | Bring me the black goat | Apporte-moi la chèvre noire | 2 |  | `rida_madow` |
-| ✏️ | **Laxda cas raadi** | Look for the red-brown sheep | Cherche la brebis rousse | 2 | Is "cas" what you say for a red-brown sheep, or "guduudan"? | `laxda_cas` |
-| ✏️ | **Rida lis** | Milk the goat | Trais la chèvre | 2 |  | `rida_lis` |
-| ✏️ | **Nirigga caano sii** | Give the baby camel milk | Donne du lait au chamelon | 3 |  | `nirigga_caano` |
-| ✏️ | **Geela eeg** | Look at the camels | Regarde les chameaux | 1 |  | `geela_eeg` |
-| ✏️ | **Aqalka gal** | Go into the house | Entre dans la maison | 2 |  | `aqalka_gal` |
-| ✏️ | **Derinta buluugga ah fidi** | Spread the blue mat | Étale la natte bleue | 3 | Is "derin" your word for this mat, and is "buluugga ah" natural? | `derinta_buluug` |
-| ✏️ | **Geedka cagaaran u soco** | Walk to the green tree | Marche vers l'arbre vert | 3 | "cagaaran" or "cagaarka ah"? | `geedka_cagaaran` |
+| ✅ | **Laxda cas raadi** | Look for the red-brown sheep | Cherche la brebis rousse | 2 |  | `laxda_cas` |
+| ✅ | **Rida lis** | Milk the goat | Trais la chèvre | 2 |  | `rida_lis` |
+| ✅ | **Nirigga caano sii** | Give the baby camel milk | Donne du lait au chamelon | 3 |  | `nirigga_caano` |
+| ✅ | **Geela eeg** | Look at the camels | Regarde les chameaux | 1 |  | `geela_eeg` |
+| ✅ | **Aqalka gal** | Go into the house | Entre dans la maison | 2 |  | `aqalka_gal` |
+| ✏️ | **Derinta buluugga ah fidi** | Spread the blue mat | Étale la natte bleue | 3 | You did not approve this one. How would you say "spread the blue mat"? Until then it is left out of the game. | `derinta_buluug` |
+| ✅ | **Geedka cagaaran u soco** | Walk to the green tree | Marche vers l'arbre vert | 3 |  | `geedka_cagaaran` |
 
 ## Ceelka (the well)
 
@@ -176,3 +176,45 @@ I did not invent any of these. Send me the Somali, and the answer for each riddl
 | `proverb_xeebta` | Xeebta (the coast) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
 | `proverb_jidka_xiddigaha` | Jidka Xiddigaha (the road of stars) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
 | `story_opening` | Jidka Xiddigaha (the road of stars) | The words your family uses to open a story, and what the listeners answer. | … |
+
+# Somali menus for parents to review
+
+The parents' area is in English and French now. These words are my proposals, and none is shown until you approve it. The longer explanations come after these.
+
+| | English | Somali | id |
+|---|---|---|---|
+| ✏️ | Family | **Qoyska** | `title` |
+| ✏️ | Voices | **Codadka** | `voices` |
+| ✏️ | Progress | **Horumarka** | `progress` |
+| ✏️ | Settings | **Dejinta** | `settings` |
+| ✏️ | Close | **Xir** | `close` |
+| ✏️ | Back | **Dib u noqo** | `back` |
+| ✏️ | Cancel | **Ka noqo** | `cancel` |
+| ✏️ | For parents | **Waalidiinta** | `gate` |
+| ✏️ | Record | **Duub** | `record` |
+| ✏️ | Stop | **Jooji** | `stop` |
+| ✏️ | Listen | **Dhegayso** | `play` |
+| ✏️ | Record again | **Mar kale duub** | `again` |
+| ✏️ | Keep | **Kaydi** | `keep` |
+| ✏️ | Delete | **Tirtir** | `remove` |
+| ✏️ | Recorded | **Waa la duubay** | `recorded` |
+| ✏️ | Not recorded | **Lama duubin** | `none` |
+| ✏️ | Saved | **Waa la kaydiyay** | `saved` |
+| ✏️ | Send the list | **Dir liiska** | `share` |
+| ✏️ | Which phrase is this? | **Waa weedhee?** | `which` |
+| ✏️ | Do not use | **Ha isticmaalin** | `skip` |
+| ✏️ | Backup | **Kaydka** | `backup` |
+| ✏️ | Save a backup | **Kayd samee** | `backupMake` |
+| ✏️ | Restore a backup | **Kaydka soo celi** | `backupLoad` |
+| ✏️ | Language | **Luqadda** | `language` |
+| ✏️ | Music | **Muusigga** | `music` |
+| ✏️ | On | **Shid** | `on` |
+| ✏️ | Off | **Dami** | `off` |
+| ✏️ | Children | **Carruurta** | `children` |
+| ✏️ | Name | **Magaca** | `name` |
+| ✏️ | Add a child | **Ilme ku dar** | `add` |
+| ✏️ | Play time a day | **Waqtiga ciyaarta ee maalintii** | `limit` |
+| ✏️ | Voice letters | **Warqadaha codka** | `letters` |
+| ✏️ | Send the letter | **Warqadda dir** | `letterSend` |
+| ✏️ | This week at home | **Toddobaadkan guriga** | `week` |
+| ✏️ | Delete all data | **Xogta oo dhan tirtir** | `erase` |

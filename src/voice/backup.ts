@@ -5,7 +5,8 @@ import { VOICES, type AnyVoice, type Voice } from './voices';
 
 const LABEL = 'codka-ayeeyo.json';
 const NAME = /^voices\/([a-z]+)\/([a-z0-9_]+)\.wav$/;
-const MAX_CLIP = 1_500_000;
+// A message of one minute, with room to spare.
+const MAX_CLIP = 3_500_000;
 
 /** One zip with every recording. Also used by the studio, to export the default voice. */
 export async function packBackup(clips: Clips, voices: readonly AnyVoice[] = VOICES): Promise<Uint8Array> {

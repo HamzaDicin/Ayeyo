@@ -58,10 +58,13 @@ if (!only || only === 'actors') {
   writeFileSync(`${OUT}rigs.json`, JSON.stringify({ scale: PART_SCALE, rigs }));
 }
 if (!only || only === 'common') await saveAtlas('common', await pool(Object.entries(common).map(([k, m]) => prop(k, m))));
+// The children's faces once more as single pictures, for the parents' area.
+if (!only || only === 'common') for (const f of ['goat', 'camel', 'bird']) { const im = await raster(common[`ico_${f}`], 1.5); await sharp(im.png).resize(112, 112, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 90 }).toFile(`${OUT}face_${f}.webp`); }
 for (const [id, s] of Object.entries(scenes)) {
   if (only && only !== id) continue;
   const layers = await pool(s.layers.map(([name, f, m, scale = 1]) => async () => { const im = await raster(m, scale * LAYER_SCALE); const info = await sharp(im.png).webp({ quality: 82, alphaQuality: 90 }).toFile(`${OUT}${id}_${name}.webp`); console.log(`${id}_${name}: ${im.width}x${im.height}, ${(info.size / 1024).toFixed(0)} KB`); return { key: `${id}_${name}`, factor: f, x: im.left / im.scale, y: im.top / im.scale, scale: 1 / im.scale }; }));
   writeFileSync(`${OUT}${id}.json`, JSON.stringify({ width: 2560, layers }));
   await saveAtlas(`${id}_props`, await pool(Object.entries(s.props).map(([k, m]) => prop(k, m))));
+  if (s.story) await saveAtlas(`${id}_story`, await pool(Object.entries(s.story).map(([k, m]) => prop(k, m))));
 }
 await browser.close();

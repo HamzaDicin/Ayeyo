@@ -27,6 +27,9 @@ class SafeFiles {
         for (; e != null; e = e.getCause()) { String m = String.valueOf(e.getMessage()).toUpperCase(Locale.ROOT); if (m.contains("ENOSPC") || m.contains("NO SPACE") || m.contains("EDQUOT")) return true; }
         return false;
     }
+    /** What to tell the parent. With almost no space left, other apps and the database behind the shared sounds fail in their own ways. */
+    static String reason(Exception e, long space) { return e instanceof TooLarge ? "long" : isFull(e) || space < 1_000_000 ? "full" : "damaged"; }
+    long space() { return root.getUsableSpace(); }
     File file(String path) throws IOException {
         if (!path.matches("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*")) throw new IOException("Bad path");
         return new File(root, path);

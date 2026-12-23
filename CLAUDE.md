@@ -25,6 +25,8 @@ Strength 0 to 5 with spaced repetition. Learned means a correct first try on 3 d
 - `src/scenes/Level.ts`: what all levels share (ask, help, praise, end). Each level is one small scene on top of it.
 - `src/learn/`: the learning engine. `src/levels/plan.ts`: which phrases a level asks.
 - `src/voice/`: recordings (one WAV per phrase; the files are the list). `src/family/`: the parents' area. `src/save/`: saving.
+- `src/play/`: camp prices, daily task, daily time, weekly idea, voice letters. `src/scenes/CampSet.ts`: camp scenery and weather.
+- `content/menu.json`: Somali menu words (proposals). `content/home.json`: ideas for home.
 - `android/.../FamilyPlugin.java`: files, sharing in and out.
-- After `npm run build`: `npm run shots`, `npm run play`, `npm run family`. Look at the pictures in `shots/`.
-- Studio build: `VITE_STUDIO=1 npm run build`, Android build type `debug`.
+- After `npm run build`: `npm run shots`, `npm run play`, `npm run world`, `npm run family`. Look at the pictures in `shots/`.
+- Demo: `VITE_EDITION=demo npm run build`, then Gradle `assembleDemoRelease`. Full: `assembleFullRelease`. Studio: `VITE_STUDIO=1 npm run build`, then `assembleFullDebug`.

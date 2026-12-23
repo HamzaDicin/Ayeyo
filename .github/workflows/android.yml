@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { check: [shots, play, family, family studio] }
+      matrix: { check: [shots, play, world, family, family studio] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,26 +78,33 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon -I mirror.gradle testReleaseUnitTest assembleRelease
-          mkdir -p ../out ../studio
-          cp app/build/outputs/apk/release/app-release.apk ../out/codka-ayeeyo-0.2.${{ github.run_number }}.apk
-          if grep -rl "Codka Studio" app/src/main/assets/public; then echo "The studio must not be in the game"; exit 1; fi
+          V=0.3.${{ github.run_number }}; ASSETS=app/src/main/assets/public; mkdir -p ../out ../demo ../studio
+          ./gradlew --no-daemon -I mirror.gradle testFullReleaseUnitTest assembleFullRelease
+          if grep -rl "Codka Studio" $ASSETS; then echo "The studio must not be in the game"; exit 1; fi
+          cp app/build/outputs/apk/full/release/app-full-release.apk ../out/codka-ayeeyo-$V.apk
+          # The demo: the first land only, without anything that asks for money.
+          (cd .. && VITE_EDITION=demo npm run build && npx cap sync android)
+          if ls $ASSETS/art $ASSETS/music | grep -E "^(ceelka|suuqa|xeebta|jidka)"; then echo "The demo must hold the first land only"; exit 1; fi
+          if grep -rliE "play\.google\.com|market://|billing|paypal|stripe\.com|in-app purchase" $ASSETS; then echo "The demo must not sell anything"; exit 1; fi
+          ./gradlew --no-daemon -I mirror.gradle assembleDemoRelease
+          cp app/build/outputs/apk/demo/release/app-demo-release.apk ../demo/codka-ayeeyo-demo-$V.apk
           # The studio for recording the default voice: a second app, in the debug version only.
-          (cd .. && VITE_STUDIO=1 npm run build && npx cap sync android && grep -rlq "Codka Studio" android/app/src/main/assets/public)
-          ./gradlew --no-daemon -I mirror.gradle assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../studio/codka-studio-0.2.${{ github.run_number }}.apk
+          (cd .. && VITE_STUDIO=1 npm run build && npx cap sync android && grep -rlq "Codka Studio" android/$ASSETS)
+          ./gradlew --no-daemon -I mirror.gradle assembleFullDebug
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk ../studio/codka-studio-$V.apk
       - name: Check signature and permissions
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$tools/apksigner" verify --print-certs out/*.apk | grep -v -i "DN:"
-          "$tools/aapt2" dump permissions out/*.apk | tee permissions.txt
-          if grep -E "INTERNET|ACCESS_NETWORK_STATE|LOCATION|CONTACTS|STORAGE|MEDIA|AD_ID" permissions.txt; then echo "Unexpected permission"; exit 1; fi
-          ls -lh out
+          for f in out/*.apk demo/*.apk; do "$tools/apksigner" verify --print-certs "$f" | grep -v -i "DN:"; "$tools/aapt2" dump permissions "$f"; done | tee permissions.txt
+          if grep -E "INTERNET|BILLING|ACCESS_NETWORK_STATE|LOCATION|CONTACTS|STORAGE|MEDIA|AD_ID" permissions.txt; then echo "Unexpected permission"; exit 1; fi
+          ls -lh out demo studio
       - name: Delete the key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-artifact@v4
         with: { name: "codka-ayeeyo-${{ steps.key.outputs.label }}", path: out }
+      - uses: actions/upload-artifact@v4
+        with: { name: "codka-ayeeyo-demo-${{ steps.key.outputs.label }}", path: demo }
       - uses: actions/upload-artifact@v4
         with: { name: "codka-studio-${{ steps.key.outputs.label }}", path: studio }
       - uses: actions/upload-artifact@v4

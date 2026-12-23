@@ -113,7 +113,7 @@
    "land": "reerka",
    "difficulty": 2,
    "image": "sheep_red",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "rida_lis",
@@ -123,7 +123,7 @@
    "land": "reerka",
    "difficulty": 2,
    "image": "goat_milking",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "nirigga_caano",
@@ -133,7 +133,7 @@
    "land": "reerka",
    "difficulty": 3,
    "image": "nirig_milk",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "geela_eeg",
@@ -143,7 +143,7 @@
    "land": "reerka",
    "difficulty": 1,
    "image": "camels",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "aqalka_gal",
@@ -153,7 +153,7 @@
    "land": "reerka",
    "difficulty": 2,
    "image": "aqal",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "derinta_buluug",
@@ -173,7 +173,7 @@
    "land": "reerka",
    "difficulty": 3,
    "image": "tree_green",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "biyo_ii_keen",
@@ -821,7 +821,7 @@
    "id": "story_reerka",
    "land": "reerka",
    "title": "The goat that got lost",
-   "reviewed": false,
+   "reviewed": true,
    "sentences": [
     {
      "id": "story_reerka_1",

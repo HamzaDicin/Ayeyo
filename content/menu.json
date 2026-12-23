@@ -1,0 +1,215 @@
+{
+ "note": "Proposals for the Somali menus. None is shown in the app until the owner approves it. The longer explanations follow after these.",
+ "words": [
+  {
+   "id": "title",
+   "english": "Family",
+   "somali": "Qoyska",
+   "reviewed": false
+  },
+  {
+   "id": "voices",
+   "english": "Voices",
+   "somali": "Codadka",
+   "reviewed": false
+  },
+  {
+   "id": "progress",
+   "english": "Progress",
+   "somali": "Horumarka",
+   "reviewed": false
+  },
+  {
+   "id": "settings",
+   "english": "Settings",
+   "somali": "Dejinta",
+   "reviewed": false
+  },
+  {
+   "id": "close",
+   "english": "Close",
+   "somali": "Xir",
+   "reviewed": false
+  },
+  {
+   "id": "back",
+   "english": "Back",
+   "somali": "Dib u noqo",
+   "reviewed": false
+  },
+  {
+   "id": "cancel",
+   "english": "Cancel",
+   "somali": "Ka noqo",
+   "reviewed": false
+  },
+  {
+   "id": "gate",
+   "english": "For parents",
+   "somali": "Waalidiinta",
+   "reviewed": false
+  },
+  {
+   "id": "record",
+   "english": "Record",
+   "somali": "Duub",
+   "reviewed": false
+  },
+  {
+   "id": "stop",
+   "english": "Stop",
+   "somali": "Jooji",
+   "reviewed": false
+  },
+  {
+   "id": "play",
+   "english": "Listen",
+   "somali": "Dhegayso",
+   "reviewed": false
+  },
+  {
+   "id": "again",
+   "english": "Record again",
+   "somali": "Mar kale duub",
+   "reviewed": false
+  },
+  {
+   "id": "keep",
+   "english": "Keep",
+   "somali": "Kaydi",
+   "reviewed": false
+  },
+  {
+   "id": "remove",
+   "english": "Delete",
+   "somali": "Tirtir",
+   "reviewed": false
+  },
+  {
+   "id": "recorded",
+   "english": "Recorded",
+   "somali": "Waa la duubay",
+   "reviewed": false
+  },
+  {
+   "id": "none",
+   "english": "Not recorded",
+   "somali": "Lama duubin",
+   "reviewed": false
+  },
+  {
+   "id": "saved",
+   "english": "Saved",
+   "somali": "Waa la kaydiyay",
+   "reviewed": false
+  },
+  {
+   "id": "share",
+   "english": "Send the list",
+   "somali": "Dir liiska",
+   "reviewed": false
+  },
+  {
+   "id": "which",
+   "english": "Which phrase is this?",
+   "somali": "Waa weedhee?",
+   "reviewed": false
+  },
+  {
+   "id": "skip",
+   "english": "Do not use",
+   "somali": "Ha isticmaalin",
+   "reviewed": false
+  },
+  {
+   "id": "backup",
+   "english": "Backup",
+   "somali": "Kaydka",
+   "reviewed": false
+  },
+  {
+   "id": "backupMake",
+   "english": "Save a backup",
+   "somali": "Kayd samee",
+   "reviewed": false
+  },
+  {
+   "id": "backupLoad",
+   "english": "Restore a backup",
+   "somali": "Kaydka soo celi",
+   "reviewed": false
+  },
+  {
+   "id": "language",
+   "english": "Language",
+   "somali": "Luqadda",
+   "reviewed": false
+  },
+  {
+   "id": "music",
+   "english": "Music",
+   "somali": "Muusigga",
+   "reviewed": false
+  },
+  {
+   "id": "on",
+   "english": "On",
+   "somali": "Shid",
+   "reviewed": false
+  },
+  {
+   "id": "off",
+   "english": "Off",
+   "somali": "Dami",
+   "reviewed": false
+  },
+  {
+   "id": "children",
+   "english": "Children",
+   "somali": "Carruurta",
+   "reviewed": false
+  },
+  {
+   "id": "name",
+   "english": "Name",
+   "somali": "Magaca",
+   "reviewed": false
+  },
+  {
+   "id": "add",
+   "english": "Add a child",
+   "somali": "Ilme ku dar",
+   "reviewed": false
+  },
+  {
+   "id": "limit",
+   "english": "Play time a day",
+   "somali": "Waqtiga ciyaarta ee maalintii",
+   "reviewed": false
+  },
+  {
+   "id": "letters",
+   "english": "Voice letters",
+   "somali": "Warqadaha codka",
+   "reviewed": false
+  },
+  {
+   "id": "letterSend",
+   "english": "Send the letter",
+   "somali": "Warqadda dir",
+   "reviewed": false
+  },
+  {
+   "id": "week",
+   "english": "This week at home",
+   "somali": "Toddobaadkan guriga",
+   "reviewed": false
+  },
+  {
+   "id": "erase",
+   "english": "Delete all data",
+   "somali": "Xogta oo dhan tirtir",
+   "reviewed": false
+  }
+ ]
+}

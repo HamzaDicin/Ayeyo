@@ -9,7 +9,7 @@ const FRAME = RATE / 100;
 const level = (a: Float32Array, i: number): number => { let s = 0; const end = Math.min(a.length, i + FRAME); for (let k = i; k < end; k++) s += a[k]! * a[k]!; return Math.sqrt(s / Math.max(1, end - i)); };
 
 /** Cut silence from both ends and even the volume. Throws a VoiceError that says what is wrong. */
-export function clean(input: Float32Array): Float32Array {
+export function clean(input: Float32Array, most = MAX_SECONDS): Float32Array {
   const a = input.map((v) => (Number.isFinite(v) ? v : 0));
   const frames: number[] = []; for (let i = 0; i < a.length; i += FRAME) frames.push(level(a, i));
   const top = frames.reduce((m, v) => Math.max(m, v), 0);
@@ -24,7 +24,7 @@ export function clean(input: Float32Array): Float32Array {
   let last = frames.length - 1; while (last >= first && !(loud[last] && speech(Math.max(0, last - 7)))) last--;
   if (last - first < 8) throw new VoiceError('silent');
   const from = Math.max(0, first * FRAME - RATE * 0.08), to = Math.min(a.length, (last + 1) * FRAME + RATE * 0.16);
-  if ((to - from) / RATE > MAX_SECONDS) throw new VoiceError('long');
+  if ((to - from) / RATE > most) throw new VoiceError('long');
   const out = a.slice(from, to);
 
   let s = 0, n = 0, peak = 0;

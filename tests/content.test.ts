@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import content from '../content/phrases.json';
 import { levels } from '../content/levels.json';
+import menu from '../content/menu.json';
+import { LANGS } from '../src/save/model';
 
 const lands = ['reerka', 'ceelka', 'suuqa', 'xeebta', 'jidka_xiddigaha'];
 const ids = new Set(content.phrases.map((p) => p.id));
@@ -62,4 +64,10 @@ describe('levels', () => {
       l.teaches.forEach((id) => met.add(id));
     }
   });
+});
+
+describe('Somali menus', () => {
+  const words = menu.words;
+  it('cannot be chosen before every word is approved', () => { expect((LANGS as readonly string[]).includes('so') && words.some((w) => !w.reviewed)).toBe(false); });
+  it('have a proposal for every word once', () => { expect(new Set(words.map((w) => w.id)).size).toBe(words.length); for (const w of words) expect(w.somali && w.english).toBeTruthy(); });
 });

@@ -18,7 +18,7 @@ export class LostGoats extends Level {
   constructor() { super('reerka_2'); }
   protected build(): void {
     this.strolling = false; this.goats = []; this.hidden = false; this.peek = 0; this.look = 1772;
-    this.camp(1010);
+    this.camp();
     this.prop('mat', MAT, 718, 1, 0.85, DEPTH.actors + 600);
     this.ayeeyo = this.actor('ayeeyo', AYEEYO, 652, 0.92);
     this.nirig = this.actor('nirig', HOME + 20, 616, 0.72).face(-1);
