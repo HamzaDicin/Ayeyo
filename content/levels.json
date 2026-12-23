@@ -1,0 +1,590 @@
+{
+ "version": 1,
+ "levels": [
+  {
+   "id": "reerka_1",
+   "land": "reerka",
+   "number": 1,
+   "name": "Morning calls",
+   "game": "Follow Ayeeyo",
+   "play": "Ayeeyo calls across the camp. The child moves, sits or stops as she asks. The nirig copies, a little late, and falls over.",
+   "teaches": [
+    "kaalay",
+    "fadhiiso",
+    "istaag",
+    "aad_u_fiican"
+   ],
+   "returns": [
+    "mahadsanid"
+   ],
+   "beads": 3,
+   "hidden": "A lizard on the aqal"
+  },
+  {
+   "id": "reerka_2",
+   "land": "reerka",
+   "number": 2,
+   "name": "The lost goats",
+   "game": "Find the goat",
+   "play": "The goats are behind bushes, rocks and mats. Ayeeyo names the one she wants among similar goats.",
+   "teaches": [
+    "riyaha_raadi",
+    "rida_cad",
+    "rida_madow"
+   ],
+   "returns": [
+    "kaalay",
+    "istaag"
+   ],
+   "beads": 3,
+   "hidden": "A goat on top of a tree"
+  },
+  {
+   "id": "reerka_3",
+   "land": "reerka",
+   "number": 3,
+   "name": "Milk and fire",
+   "game": "Milk and light",
+   "play": "Milk with a slow, steady tap rhythm, then rub up a fire. The child chooses the right job from what Ayeeyo says.",
+   "teaches": [
+    "rida_lis",
+    "caano_ii_keen",
+    "dabka_shid"
+   ],
+   "returns": [
+    "rida_cad",
+    "rida_madow",
+    "fadhiiso"
+   ],
+   "beads": 3,
+   "hidden": "A sleeping beetle in the firewood"
+  },
+  {
+   "id": "reerka_4",
+   "land": "reerka",
+   "number": 4,
+   "name": "The hungry nirig",
+   "game": "Feed and find",
+   "play": "The nirig hides behind animals of different colours. Find them, then feed the right one.",
+   "teaches": [
+    "laxda_cas",
+    "nirigga_caano",
+    "geela_eeg"
+   ],
+   "returns": [
+    "caano_ii_keen",
+    "riyaha_raadi",
+    "biyo_ii_keen"
+   ],
+   "beads": 3,
+   "hidden": "A bird riding a camel"
+  },
+  {
+   "id": "reerka_5",
+   "land": "reerka",
+   "number": 5,
+   "name": "Rain is coming",
+   "game": "Bring the camp home",
+   "play": "Clouds gather. Steer the nirig around puddles to the tree, the mat and the aqal. A first taste of right, left and straight.",
+   "teaches": [
+    "aqalka_gal",
+    "derinta_buluug",
+    "geedka_cagaaran"
+   ],
+   "returns": [
+    "midig_u_leexo",
+    "bidix_u_leexo",
+    "toos_u_soco",
+    "dabka_shid"
+   ],
+   "beads": 3,
+   "hidden": "A tortoise enjoying the rain"
+  },
+  {
+   "id": "reerka_6",
+   "land": "reerka",
+   "number": 6,
+   "name": "Story: the goat that got lost",
+   "game": "Story challenge",
+   "play": "Listen, then put 4 pictures in order. Tap any picture to hear its sentence again.",
+   "teaches": [
+    "story_reerka"
+   ],
+   "returns": [
+    "rida_cad",
+    "geedka_cagaaran",
+    "aqalka_gal"
+   ],
+   "beads": 5,
+   "hidden": "The goat, waving, in picture 2"
+  },
+  {
+   "id": "ceelka_1",
+   "land": "ceelka",
+   "number": 1,
+   "name": "The deep well",
+   "game": "Pull the rope",
+   "play": "Find the well by listening, then pull the rope hand over hand to bring up water.",
+   "teaches": [
+    "ceelka_u_soco",
+    "xarigga_jiid",
+    "biyo_ii_keen"
+   ],
+   "returns": [
+    "toos_u_soco",
+    "istaag"
+   ],
+   "beads": 3,
+   "hidden": "A frog in the bucket"
+  },
+  {
+   "id": "ceelka_2",
+   "land": "ceelka",
+   "number": 2,
+   "name": "One, two, three",
+   "game": "Draw buckets",
+   "play": "Draw exactly the number of buckets she says. Too many simply tip back into the well.",
+   "teaches": [
+    "hal_wadaan",
+    "laba_wadaan",
+    "saddex_wadaan"
+   ],
+   "returns": [
+    "biyo_ii_keen",
+    "xarigga_jiid"
+   ],
+   "beads": 3,
+   "hidden": "A bird bathing in the trough"
+  },
+  {
+   "id": "ceelka_3",
+   "land": "ceelka",
+   "number": 3,
+   "name": "The herd arrives",
+   "game": "Count the herd",
+   "play": "Open the thorn gate for the right number of animals, then draw their water.",
+   "teaches": [
+    "afar_riyood",
+    "shan_wadaan",
+    "lix_laxood"
+   ],
+   "returns": [
+    "rida_cad",
+    "laxda_cas",
+    "laba_wadaan"
+   ],
+   "beads": 3,
+   "hidden": "A goat pretending to be a sheep"
+  },
+  {
+   "id": "ceelka_4",
+   "land": "ceelka",
+   "number": 4,
+   "name": "Cups and stones",
+   "game": "Count and fill",
+   "play": "A counting contest with the nirig: stones, cups and vessels, then all the way to ten.",
+   "teaches": [
+    "toddoba_dhagax",
+    "siddeed_koob",
+    "sagaal_haamood",
+    "ilaa_toban"
+   ],
+   "returns": [
+    "shan_wadaan",
+    "afar_riyood"
+   ],
+   "beads": 3,
+   "hidden": "A tenth stone that is really a tortoise"
+  },
+  {
+   "id": "ceelka_5",
+   "land": "ceelka",
+   "number": 5,
+   "name": "Who drinks first?",
+   "game": "Bring in order",
+   "play": "She gives an order in three sentences. The child leads the animals to the trough in that order.",
+   "teaches": [
+    "geela_hore",
+    "dabadeed_riyaha",
+    "ugu_dambayn_idaha"
+   ],
+   "returns": [
+    "lix_laxood",
+    "geela_eeg",
+    "nirigga_caano"
+   ],
+   "beads": 3,
+   "hidden": "A mouse, first in the queue"
+  },
+  {
+   "id": "ceelka_6",
+   "land": "ceelka",
+   "number": 6,
+   "name": "Story: the bucket that fell in",
+   "game": "Story challenge",
+   "play": "Put 4 pictures in order.",
+   "teaches": [
+    "story_ceelka"
+   ],
+   "returns": [
+    "xarigga_jiid",
+    "biyo_ii_keen",
+    "geela_hore"
+   ],
+   "beads": 5,
+   "hidden": "The frog, wearing the bucket"
+  },
+  {
+   "id": "suuqa_1",
+   "land": "suuqa",
+   "number": 1,
+   "name": "Good morning, market",
+   "game": "Greet the sellers",
+   "play": "Answer each seller with the right greeting. The wrong greeting gets a puzzled, friendly laugh.",
+   "teaches": [
+    "aan_suuqa_aadno",
+    "subax_wanaagsan",
+    "iska_warran",
+    "nabad_gelyo"
+   ],
+   "returns": [
+    "kaalay",
+    "toos_u_soco"
+   ],
+   "beads": 3,
+   "hidden": "A cat under the cloth stall"
+  },
+  {
+   "id": "suuqa_2",
+   "land": "suuqa",
+   "number": 2,
+   "name": "Two things to buy",
+   "game": "Remember the list",
+   "play": "Ayeeyo says 2 things at the edge of the market. The child must remember them at the stalls.",
+   "teaches": [
+    "timir_soo_iibso",
+    "rooti_soo_iibso",
+    "bariis_soo_iibso"
+   ],
+   "returns": [
+    "mahadsanid",
+    "subax_wanaagsan"
+   ],
+   "beads": 3,
+   "hidden": "A mouse in the rice"
+  },
+  {
+   "id": "suuqa_3",
+   "land": "suuqa",
+   "number": 3,
+   "name": "Pick the ripe ones",
+   "game": "Choose and count",
+   "play": "Choose fruit by colour and number while the nirig tries to taste everything.",
+   "teaches": [
+    "laba_cambe",
+    "muuska_jaalle",
+    "dambiisha_buuxi"
+   ],
+   "returns": [
+    "timir_soo_iibso",
+    "saddex_wadaan"
+   ],
+   "beads": 3,
+   "hidden": "A chameleon among the bananas"
+  },
+  {
+   "id": "suuqa_4",
+   "land": "suuqa",
+   "number": 4,
+   "name": "How much?",
+   "game": "Count the coins",
+   "play": "Ask the price, then count out the coins that the seller says.",
+   "teaches": [
+    "waa_meeqa",
+    "lacagta_tiri",
+    "mahadsanid"
+   ],
+   "returns": [
+    "laba_cambe",
+    "ilaa_toban"
+   ],
+   "beads": 3,
+   "hidden": "A coin with a camel on it"
+  },
+  {
+   "id": "suuqa_5",
+   "land": "suuqa",
+   "number": 5,
+   "name": "Tea with friends",
+   "game": "Serve the guests",
+   "play": "A list of up to 4 things. Pour tea, pass water and remember the sugar.",
+   "teaches": [
+    "shaah_ii_shub",
+    "sonkorta_iloobin",
+    "fadlan_biyo"
+   ],
+   "returns": [
+    "rooti_soo_iibso",
+    "fadhiiso",
+    "biyo_ii_keen"
+   ],
+   "beads": 3,
+   "hidden": "A sugar thief: one ant"
+  },
+  {
+   "id": "suuqa_6",
+   "land": "suuqa",
+   "number": 6,
+   "name": "Story: who ate the dates?",
+   "game": "Story challenge",
+   "play": "Put 4 pictures in order.",
+   "teaches": [
+    "story_suuqa"
+   ],
+   "returns": [
+    "timir_soo_iibso",
+    "rooti_soo_iibso",
+    "mahadsanid"
+   ],
+   "beads": 5,
+   "hidden": "Date stones behind the nirig"
+  },
+  {
+   "id": "xeebta_1",
+   "land": "xeebta",
+   "number": 1,
+   "name": "Climb aboard",
+   "game": "Set sail",
+   "play": "Board the dhow and raise and lower the sail as Ayeeyo calls from the shore.",
+   "teaches": [
+    "doonta_fuul",
+    "shiraaca_kor",
+    "shiraaca_deji"
+   ],
+   "returns": [
+    "kaalay",
+    "fadhiiso"
+   ],
+   "beads": 3,
+   "hidden": "A crab in the rope coil"
+  },
+  {
+   "id": "xeebta_2",
+   "land": "xeebta",
+   "number": 2,
+   "name": "Clear water",
+   "game": "Steer the dhow",
+   "play": "Steer between buoys by voice, in clear weather, to learn the three directions.",
+   "teaches": [
+    "midig_u_leexo",
+    "bidix_u_leexo",
+    "toos_u_soco"
+   ],
+   "returns": [
+    "shiraaca_kor",
+    "istaag"
+   ],
+   "beads": 3,
+   "hidden": "A dolphin behind the dhow"
+  },
+  {
+   "id": "xeebta_3",
+   "land": "xeebta",
+   "number": 3,
+   "name": "The fog",
+   "game": "Steer through fog",
+   "play": "The fog closes in. Only her voice shows the way past the rocks.",
+   "teaches": [
+    "gadaal_u_noqo",
+    "tartiib_u_soco",
+    "dhagaxa_ka_fogow"
+   ],
+   "returns": [
+    "midig_u_leexo",
+    "bidix_u_leexo",
+    "toos_u_soco"
+   ],
+   "beads": 3,
+   "hidden": "A seagull asleep on the mast"
+  },
+  {
+   "id": "xeebta_4",
+   "land": "xeebta",
+   "number": 4,
+   "name": "Wind, rain, sun",
+   "game": "Read the weather",
+   "play": "She names the weather; the child gets the dhow ready for it: sail, cover or fishing line.",
+   "teaches": [
+    "dabayl_dhacaysa",
+    "roob_daaya",
+    "qorraxdu_soo_baxday",
+    "kalluun_soo_qabo"
+   ],
+   "returns": [
+    "shiraaca_deji",
+    "tartiib_u_soco"
+   ],
+   "beads": 3,
+   "hidden": "A fish wearing a hat of seaweed"
+  },
+  {
+   "id": "xeebta_5",
+   "land": "xeebta",
+   "number": 5,
+   "name": "Home before dark",
+   "game": "The long way in",
+   "play": "A full trip through fog, rocks and wind using everything from this land.",
+   "teaches": [
+    "xeebta_tag",
+    "dhakhso_kaalay",
+    "halkan_ku_joogso"
+   ],
+   "returns": [
+    "tartiib_u_soco",
+    "dhagaxa_ka_fogow",
+    "midig_u_leexo",
+    "dabayl_dhacaysa"
+   ],
+   "beads": 3,
+   "hidden": "A lamp in the coral-stone house"
+  },
+  {
+   "id": "xeebta_6",
+   "land": "xeebta",
+   "number": 6,
+   "name": "Story: the voice in the fog",
+   "game": "Story challenge",
+   "play": "Put 4 pictures in order.",
+   "teaches": [
+    "story_xeebta"
+   ],
+   "returns": [
+    "doonta_fuul",
+    "xeebta_tag",
+    "toos_u_soco"
+   ],
+   "beads": 5,
+   "hidden": "The dolphin in every picture"
+  },
+  {
+   "id": "jidka_xiddigaha_1",
+   "land": "jidka_xiddigaha",
+   "number": 1,
+   "name": "The caravan sets out",
+   "game": "Lead the caravan",
+   "play": "Lead the camels by lantern light. Freeze when she asks for quiet, and hear the night.",
+   "teaches": [
+    "i_raac",
+    "geela_hoggaami",
+    "aamus_dhegayso"
+   ],
+   "returns": [
+    "istaag",
+    "toos_u_soco",
+    "geela_eeg"
+   ],
+   "beads": 3,
+   "hidden": "Two eyes: a friendly owl"
+  },
+  {
+   "id": "jidka_xiddigaha_2",
+   "land": "jidka_xiddigaha",
+   "number": 2,
+   "name": "Reading the sky",
+   "game": "Find in the sky",
+   "play": "Search the sky by voice: the moon, one star, three stars.",
+   "teaches": [
+    "xiddigaha_eeg",
+    "dayaxa_raac",
+    "saddex_xiddigood",
+    "xiddigtu_xaggee"
+   ],
+   "returns": [
+    "ilaa_toban",
+    "kaalay"
+   ],
+   "beads": 3,
+   "hidden": "A shooting star"
+  },
+  {
+   "id": "jidka_xiddigaha_3",
+   "land": "jidka_xiddigaha",
+   "number": 3,
+   "name": "Star pictures",
+   "game": "Join the stars",
+   "play": "Join stars into an animal she describes. Riddles go here once you have filled them in.",
+   "teaches": [
+    "xiddigaha_isku_xir",
+    "maxaad_aragtaa",
+    "xiddigta_dhalaalka"
+   ],
+   "returns": [
+    "rida_madow",
+    "laxda_cas",
+    "saddex_xiddigood"
+   ],
+   "beads": 3,
+   "hidden": "A star shaped like a bead"
+  },
+  {
+   "id": "jidka_xiddigaha_4",
+   "land": "jidka_xiddigaha",
+   "number": 4,
+   "name": "The dark valley",
+   "game": "Two-step directions",
+   "play": "Longer directions through a valley with no moon. Her voice is the only light.",
+   "teaches": [
+    "midig_kadib_toos",
+    "ha_baqin"
+   ],
+   "returns": [
+    "bidix_u_leexo",
+    "gadaal_u_noqo",
+    "xiddigta_dhalaalka",
+    "i_raac"
+   ],
+   "beads": 3,
+   "hidden": "Fireflies that follow the child"
+  },
+  {
+   "id": "jidka_xiddigaha_5",
+   "land": "jidka_xiddigaha",
+   "number": 5,
+   "name": "Around the fire",
+   "game": "Settle the camp",
+   "play": "Settle everyone for the night with phrases from all five lands.",
+   "teaches": [
+    "dabka_ag_fadhiiso",
+    "nirigga_dabool",
+    "sheeko_ii_sheeg",
+    "habeen_wanaagsan"
+   ],
+   "returns": [
+    "dabka_shid",
+    "shaah_ii_shub",
+    "biyo_ii_keen",
+    "ugu_dambayn_idaha"
+   ],
+   "beads": 3,
+   "hidden": "The nirig, asleep and snoring"
+  },
+  {
+   "id": "jidka_xiddigaha_6",
+   "land": "jidka_xiddigaha",
+   "number": 6,
+   "name": "Story: the night the moon hid",
+   "game": "Story challenge and finale",
+   "play": "Put 5 pictures in order. The necklace is whole. Then Ayeeyo asks, and the child tells her a story.",
+   "teaches": [
+    "story_jidka_xiddigaha"
+   ],
+   "returns": [
+    "xiddigta_dhalaalka",
+    "sheeko_ii_sheeg",
+    "mahadsanid"
+   ],
+   "beads": 5,
+   "hidden": "Every hidden friend, together"
+  }
+ ]
+}

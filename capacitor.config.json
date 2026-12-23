@@ -1,0 +1,8 @@
+{
+  "appId": "com.codkaayeeyo.app",
+  "appName": "Codka Ayeeyo",
+  "webDir": "dist",
+  "backgroundColor": "#1E2B63",
+  "android": { "allowMixedContent": false },
+  "loggingBehavior": "debug"
+}

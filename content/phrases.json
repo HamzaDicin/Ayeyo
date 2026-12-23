@@ -1,0 +1,1109 @@
+{
+ "version": 1,
+ "starters": [
+  "kaalay",
+  "fadhiiso",
+  "istaag",
+  "caano_ii_keen",
+  "dabka_shid",
+  "riyaha_raadi",
+  "aad_u_fiican",
+  "biyo_ii_keen",
+  "mahadsanid",
+  "midig_u_leexo",
+  "bidix_u_leexo",
+  "toos_u_soco"
+ ],
+ "phrases": [
+  {
+   "id": "kaalay",
+   "somali": "Kaalay",
+   "english": "Come",
+   "french": "Viens",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "act_come",
+   "reviewed": true
+  },
+  {
+   "id": "fadhiiso",
+   "somali": "Fadhiiso",
+   "english": "Sit down",
+   "french": "Assieds-toi",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "act_sit",
+   "reviewed": true
+  },
+  {
+   "id": "istaag",
+   "somali": "Istaag",
+   "english": "Stop / stand up",
+   "french": "Arrête-toi / lève-toi",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "act_stop",
+   "reviewed": true
+  },
+  {
+   "id": "caano_ii_keen",
+   "somali": "Caano ii keen",
+   "english": "Bring me milk",
+   "french": "Apporte-moi du lait",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "milk",
+   "reviewed": true
+  },
+  {
+   "id": "dabka_shid",
+   "somali": "Dabka shid",
+   "english": "Light the fire",
+   "french": "Allume le feu",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "fire",
+   "reviewed": true
+  },
+  {
+   "id": "riyaha_raadi",
+   "somali": "Riyaha raadi",
+   "english": "Look for the goats",
+   "french": "Cherche les chèvres",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "goats",
+   "reviewed": true
+  },
+  {
+   "id": "aad_u_fiican",
+   "somali": "Aad baad u fiican tahay",
+   "english": "You are very good",
+   "french": "Tu es formidable",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "praise",
+   "reviewed": true
+  },
+  {
+   "id": "rida_cad",
+   "somali": "Rida cad ii keen",
+   "english": "Bring me the white goat",
+   "french": "Apporte-moi la chèvre blanche",
+   "land": "reerka",
+   "difficulty": 2,
+   "image": "goat_white",
+   "reviewed": false
+  },
+  {
+   "id": "rida_madow",
+   "somali": "Rida madow ii keen",
+   "english": "Bring me the black goat",
+   "french": "Apporte-moi la chèvre noire",
+   "land": "reerka",
+   "difficulty": 2,
+   "image": "goat_black",
+   "reviewed": false
+  },
+  {
+   "id": "laxda_cas",
+   "somali": "Laxda cas raadi",
+   "english": "Look for the red-brown sheep",
+   "french": "Cherche la brebis rousse",
+   "land": "reerka",
+   "difficulty": 2,
+   "image": "sheep_red",
+   "reviewed": false
+  },
+  {
+   "id": "rida_lis",
+   "somali": "Rida lis",
+   "english": "Milk the goat",
+   "french": "Trais la chèvre",
+   "land": "reerka",
+   "difficulty": 2,
+   "image": "goat_milking",
+   "reviewed": false
+  },
+  {
+   "id": "nirigga_caano",
+   "somali": "Nirigga caano sii",
+   "english": "Give the baby camel milk",
+   "french": "Donne du lait au chamelon",
+   "land": "reerka",
+   "difficulty": 3,
+   "image": "nirig_milk",
+   "reviewed": false
+  },
+  {
+   "id": "geela_eeg",
+   "somali": "Geela eeg",
+   "english": "Look at the camels",
+   "french": "Regarde les chameaux",
+   "land": "reerka",
+   "difficulty": 1,
+   "image": "camels",
+   "reviewed": false
+  },
+  {
+   "id": "aqalka_gal",
+   "somali": "Aqalka gal",
+   "english": "Go into the house",
+   "french": "Entre dans la maison",
+   "land": "reerka",
+   "difficulty": 2,
+   "image": "aqal",
+   "reviewed": false
+  },
+  {
+   "id": "derinta_buluug",
+   "somali": "Derinta buluugga ah fidi",
+   "english": "Spread the blue mat",
+   "french": "Étale la natte bleue",
+   "land": "reerka",
+   "difficulty": 3,
+   "image": "mat_blue",
+   "reviewed": false
+  },
+  {
+   "id": "geedka_cagaaran",
+   "somali": "Geedka cagaaran u soco",
+   "english": "Walk to the green tree",
+   "french": "Marche vers l'arbre vert",
+   "land": "reerka",
+   "difficulty": 3,
+   "image": "tree_green",
+   "reviewed": false
+  },
+  {
+   "id": "biyo_ii_keen",
+   "somali": "Biyo ii keen",
+   "english": "Bring me water",
+   "french": "Apporte-moi de l'eau",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "water",
+   "reviewed": true
+  },
+  {
+   "id": "ceelka_u_soco",
+   "somali": "Ceelka u soco",
+   "english": "Walk to the well",
+   "french": "Marche vers le puits",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "well",
+   "reviewed": false
+  },
+  {
+   "id": "xarigga_jiid",
+   "somali": "Xarigga jiid",
+   "english": "Pull the rope",
+   "french": "Tire la corde",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "rope",
+   "reviewed": false
+  },
+  {
+   "id": "hal_wadaan",
+   "somali": "Hal wadaan soo dhaami",
+   "english": "Draw one bucket of water",
+   "french": "Puise un seau d'eau",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "bucket_1",
+   "reviewed": false
+  },
+  {
+   "id": "laba_wadaan",
+   "somali": "Laba wadaan soo dhaami",
+   "english": "Draw two buckets of water",
+   "french": "Puise deux seaux d'eau",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "bucket_2",
+   "reviewed": false
+  },
+  {
+   "id": "saddex_wadaan",
+   "somali": "Saddex wadaan soo dhaami",
+   "english": "Draw three buckets of water",
+   "french": "Puise trois seaux d'eau",
+   "land": "ceelka",
+   "difficulty": 1,
+   "image": "bucket_3",
+   "reviewed": false
+  },
+  {
+   "id": "afar_riyood",
+   "somali": "Afar riyood soo kaxee",
+   "english": "Bring four goats along",
+   "french": "Amène quatre chèvres",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "goats_4",
+   "reviewed": false
+  },
+  {
+   "id": "shan_wadaan",
+   "somali": "Shan wadaan soo dhaami",
+   "english": "Draw five buckets of water",
+   "french": "Puise cinq seaux d'eau",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "bucket_5",
+   "reviewed": false
+  },
+  {
+   "id": "lix_laxood",
+   "somali": "Lix laxood soo kaxee",
+   "english": "Bring six sheep along",
+   "french": "Amène six brebis",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "sheep_6",
+   "reviewed": false
+  },
+  {
+   "id": "toddoba_dhagax",
+   "somali": "Toddoba dhagax tiri",
+   "english": "Count seven stones",
+   "french": "Compte sept pierres",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "stones_7",
+   "reviewed": false
+  },
+  {
+   "id": "siddeed_koob",
+   "somali": "Siddeed koob buuxi",
+   "english": "Fill eight cups",
+   "french": "Remplis huit gobelets",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "cups_8",
+   "reviewed": false
+  },
+  {
+   "id": "sagaal_haamood",
+   "somali": "Sagaal haamood buuxi",
+   "english": "Fill nine water vessels",
+   "french": "Remplis neuf récipients d'eau",
+   "land": "ceelka",
+   "difficulty": 3,
+   "image": "vessels_9",
+   "reviewed": false
+  },
+  {
+   "id": "ilaa_toban",
+   "somali": "Ilaa toban tiri",
+   "english": "Count up to ten",
+   "french": "Compte jusqu'à dix",
+   "land": "ceelka",
+   "difficulty": 2,
+   "image": "count_10",
+   "reviewed": false
+  },
+  {
+   "id": "geela_hore",
+   "somali": "Geela marka hore waraabi",
+   "english": "Water the camels first",
+   "french": "Abreuve d'abord les chameaux",
+   "land": "ceelka",
+   "difficulty": 3,
+   "image": "order_camels",
+   "reviewed": false
+  },
+  {
+   "id": "dabadeed_riyaha",
+   "somali": "Dabadeed riyaha waraabi",
+   "english": "Then water the goats",
+   "french": "Ensuite, abreuve les chèvres",
+   "land": "ceelka",
+   "difficulty": 3,
+   "image": "order_goats",
+   "reviewed": false
+  },
+  {
+   "id": "ugu_dambayn_idaha",
+   "somali": "Ugu dambayn idaha waraabi",
+   "english": "Finally, water the sheep",
+   "french": "Enfin, abreuve les moutons",
+   "land": "ceelka",
+   "difficulty": 3,
+   "image": "order_sheep",
+   "reviewed": false
+  },
+  {
+   "id": "mahadsanid",
+   "somali": "Mahadsanid",
+   "english": "Thank you",
+   "french": "Merci",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "thanks",
+   "reviewed": true
+  },
+  {
+   "id": "subax_wanaagsan",
+   "somali": "Subax wanaagsan",
+   "english": "Good morning",
+   "french": "Bonjour",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "morning",
+   "reviewed": false
+  },
+  {
+   "id": "iska_warran",
+   "somali": "Iska warran?",
+   "english": "How are you?",
+   "french": "Comment vas-tu ?",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "greeting",
+   "reviewed": false
+  },
+  {
+   "id": "aan_suuqa_aadno",
+   "somali": "Aan suuqa aadno",
+   "english": "Let's go to the market",
+   "french": "Allons au marché",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "market",
+   "reviewed": false
+  },
+  {
+   "id": "timir_soo_iibso",
+   "somali": "Timir soo iibso",
+   "english": "Buy dates",
+   "french": "Achète des dattes",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "dates",
+   "reviewed": false
+  },
+  {
+   "id": "rooti_soo_iibso",
+   "somali": "Rooti soo iibso",
+   "english": "Buy bread",
+   "french": "Achète du pain",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "bread",
+   "reviewed": false
+  },
+  {
+   "id": "bariis_soo_iibso",
+   "somali": "Bariis soo iibso",
+   "english": "Buy rice",
+   "french": "Achète du riz",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "rice",
+   "reviewed": false
+  },
+  {
+   "id": "laba_cambe",
+   "somali": "Laba cambe soo iibso",
+   "english": "Buy two mangoes",
+   "french": "Achète deux mangues",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "mango_2",
+   "reviewed": false
+  },
+  {
+   "id": "muuska_jaalle",
+   "somali": "Muuska jaallaha ah dooro",
+   "english": "Choose the yellow bananas",
+   "french": "Choisis les bananes jaunes",
+   "land": "suuqa",
+   "difficulty": 3,
+   "image": "banana_yellow",
+   "reviewed": false
+  },
+  {
+   "id": "shaah_ii_shub",
+   "somali": "Shaah ii shub",
+   "english": "Pour me some tea",
+   "french": "Verse-moi du thé",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "tea",
+   "reviewed": false
+  },
+  {
+   "id": "sonkorta_iloobin",
+   "somali": "Sonkorta ha iloobin",
+   "english": "Don't forget the sugar",
+   "french": "N'oublie pas le sucre",
+   "land": "suuqa",
+   "difficulty": 3,
+   "image": "sugar",
+   "reviewed": false
+  },
+  {
+   "id": "fadlan_biyo",
+   "somali": "Fadlan biyo i sii",
+   "english": "Please give me water",
+   "french": "Donne-moi de l'eau, s'il te plaît",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "please_water",
+   "reviewed": false
+  },
+  {
+   "id": "waa_meeqa",
+   "somali": "Waa meeqa?",
+   "english": "How much is it?",
+   "french": "C'est combien ?",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "price",
+   "reviewed": false
+  },
+  {
+   "id": "lacagta_tiri",
+   "somali": "Lacagta tiri",
+   "english": "Count the money",
+   "french": "Compte l'argent",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "money",
+   "reviewed": false
+  },
+  {
+   "id": "dambiisha_buuxi",
+   "somali": "Dambiisha buuxi",
+   "english": "Fill the basket",
+   "french": "Remplis le panier",
+   "land": "suuqa",
+   "difficulty": 2,
+   "image": "basket",
+   "reviewed": false
+  },
+  {
+   "id": "nabad_gelyo",
+   "somali": "Nabad gelyo",
+   "english": "Goodbye",
+   "french": "Au revoir",
+   "land": "suuqa",
+   "difficulty": 1,
+   "image": "goodbye",
+   "reviewed": false
+  },
+  {
+   "id": "midig_u_leexo",
+   "somali": "Midig u leexo",
+   "english": "Turn right",
+   "french": "Tourne à droite",
+   "land": "xeebta",
+   "difficulty": 1,
+   "image": "dir_right",
+   "reviewed": true
+  },
+  {
+   "id": "bidix_u_leexo",
+   "somali": "Bidix u leexo",
+   "english": "Turn left",
+   "french": "Tourne à gauche",
+   "land": "xeebta",
+   "difficulty": 1,
+   "image": "dir_left",
+   "reviewed": true
+  },
+  {
+   "id": "toos_u_soco",
+   "somali": "Toos u soco",
+   "english": "Go straight",
+   "french": "Va tout droit",
+   "land": "xeebta",
+   "difficulty": 1,
+   "image": "dir_straight",
+   "reviewed": true
+  },
+  {
+   "id": "gadaal_u_noqo",
+   "somali": "Gadaal u noqo",
+   "english": "Go back",
+   "french": "Retourne en arrière",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "dir_back",
+   "reviewed": false
+  },
+  {
+   "id": "doonta_fuul",
+   "somali": "Doonta fuul",
+   "english": "Get on the boat",
+   "french": "Monte dans le bateau",
+   "land": "xeebta",
+   "difficulty": 1,
+   "image": "dhow",
+   "reviewed": false
+  },
+  {
+   "id": "xeebta_tag",
+   "somali": "Xeebta tag",
+   "english": "Go to the shore",
+   "french": "Va au rivage",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "shore",
+   "reviewed": false
+  },
+  {
+   "id": "shiraaca_kor",
+   "somali": "Shiraaca kor u qaad",
+   "english": "Raise the sail",
+   "french": "Hisse la voile",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "sail_up",
+   "reviewed": false
+  },
+  {
+   "id": "shiraaca_deji",
+   "somali": "Shiraaca soo deji",
+   "english": "Lower the sail",
+   "french": "Baisse la voile",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "sail_down",
+   "reviewed": false
+  },
+  {
+   "id": "tartiib_u_soco",
+   "somali": "Tartiib u soco",
+   "english": "Go slowly",
+   "french": "Va doucement",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "slow",
+   "reviewed": false
+  },
+  {
+   "id": "dhakhso_kaalay",
+   "somali": "Dhakhso kaalay",
+   "english": "Come quickly",
+   "french": "Viens vite",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "fast",
+   "reviewed": false
+  },
+  {
+   "id": "halkan_ku_joogso",
+   "somali": "Halkan ku joogso",
+   "english": "Stop here",
+   "french": "Arrête-toi ici",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "stop_here",
+   "reviewed": false
+  },
+  {
+   "id": "dhagaxa_ka_fogow",
+   "somali": "Dhagaxa ka fogow",
+   "english": "Keep away from the rock",
+   "french": "Éloigne-toi du rocher",
+   "land": "xeebta",
+   "difficulty": 3,
+   "image": "rock",
+   "reviewed": false
+  },
+  {
+   "id": "dabayl_dhacaysa",
+   "somali": "Dabayl baa dhacaysa",
+   "english": "The wind is blowing",
+   "french": "Le vent souffle",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "wind",
+   "reviewed": false
+  },
+  {
+   "id": "roob_daaya",
+   "somali": "Roob baa da'aya",
+   "english": "It is raining",
+   "french": "Il pleut",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "rain",
+   "reviewed": false
+  },
+  {
+   "id": "qorraxdu_soo_baxday",
+   "somali": "Qorraxdu way soo baxday",
+   "english": "The sun has come out",
+   "french": "Le soleil est sorti",
+   "land": "xeebta",
+   "difficulty": 3,
+   "image": "sun",
+   "reviewed": false
+  },
+  {
+   "id": "kalluun_soo_qabo",
+   "somali": "Kalluun soo qabo",
+   "english": "Catch a fish",
+   "french": "Attrape un poisson",
+   "land": "xeebta",
+   "difficulty": 2,
+   "image": "fish",
+   "reviewed": false
+  },
+  {
+   "id": "xiddigaha_eeg",
+   "somali": "Xiddigaha eeg",
+   "english": "Look at the stars",
+   "french": "Regarde les étoiles",
+   "land": "jidka_xiddigaha",
+   "difficulty": 1,
+   "image": "stars",
+   "reviewed": false
+  },
+  {
+   "id": "i_raac",
+   "somali": "I raac",
+   "english": "Follow me",
+   "french": "Suis-moi",
+   "land": "jidka_xiddigaha",
+   "difficulty": 1,
+   "image": "follow",
+   "reviewed": false
+  },
+  {
+   "id": "geela_hoggaami",
+   "somali": "Geela hoggaami",
+   "english": "Lead the camels",
+   "french": "Conduis les chameaux",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "caravan",
+   "reviewed": false
+  },
+  {
+   "id": "dayaxa_raac",
+   "somali": "Dayaxa raac",
+   "english": "Follow the moon",
+   "french": "Suis la lune",
+   "land": "jidka_xiddigaha",
+   "difficulty": 1,
+   "image": "moon",
+   "reviewed": false
+  },
+  {
+   "id": "aamus_dhegayso",
+   "somali": "Aamus oo dhegayso",
+   "english": "Be quiet and listen",
+   "french": "Tais-toi et écoute",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "listen",
+   "reviewed": false
+  },
+  {
+   "id": "maxaad_aragtaa",
+   "somali": "Maxaad aragtaa?",
+   "english": "What do you see?",
+   "french": "Que vois-tu ?",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "see",
+   "reviewed": false
+  },
+  {
+   "id": "xiddigtu_xaggee",
+   "somali": "Xiddigtu waa xaggee?",
+   "english": "Where is the star?",
+   "french": "Où est l'étoile ?",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "star_where",
+   "reviewed": false
+  },
+  {
+   "id": "saddex_xiddigood",
+   "somali": "Saddex xiddigood tiri",
+   "english": "Count three stars",
+   "french": "Compte trois étoiles",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "stars_3",
+   "reviewed": false
+  },
+  {
+   "id": "xiddigaha_isku_xir",
+   "somali": "Xiddigaha isku xir",
+   "english": "Join the stars together",
+   "french": "Relie les étoiles",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "star_join",
+   "reviewed": false
+  },
+  {
+   "id": "xiddigta_dhalaalka",
+   "somali": "Xiddigta ugu dhalaalka badan raac",
+   "english": "Follow the brightest star",
+   "french": "Suis l'étoile la plus brillante",
+   "land": "jidka_xiddigaha",
+   "difficulty": 3,
+   "image": "star_bright",
+   "reviewed": false
+  },
+  {
+   "id": "midig_kadib_toos",
+   "somali": "Midig u leexo, ka dibna toos u soco",
+   "english": "Turn right, then go straight",
+   "french": "Tourne à droite, puis va tout droit",
+   "land": "jidka_xiddigaha",
+   "difficulty": 3,
+   "image": "dir_right_straight",
+   "reviewed": false
+  },
+  {
+   "id": "dabka_ag_fadhiiso",
+   "somali": "Dabka ag fadhiiso",
+   "english": "Sit by the fire",
+   "french": "Assieds-toi près du feu",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "fire_sit",
+   "reviewed": false
+  },
+  {
+   "id": "nirigga_dabool",
+   "somali": "Nirigga bustaha ku dabool",
+   "english": "Cover the baby camel with the blanket",
+   "french": "Couvre le chamelon avec la couverture",
+   "land": "jidka_xiddigaha",
+   "difficulty": 3,
+   "image": "blanket",
+   "reviewed": false
+  },
+  {
+   "id": "ha_baqin",
+   "somali": "Ha baqin, waan kula joogaa",
+   "english": "Don't be afraid, I am with you",
+   "french": "N'aie pas peur, je suis avec toi",
+   "land": "jidka_xiddigaha",
+   "difficulty": 3,
+   "image": "comfort",
+   "reviewed": false
+  },
+  {
+   "id": "sheeko_ii_sheeg",
+   "somali": "Sheeko ii sheeg",
+   "english": "Tell me a story",
+   "french": "Raconte-moi une histoire",
+   "land": "jidka_xiddigaha",
+   "difficulty": 2,
+   "image": "story",
+   "reviewed": false
+  },
+  {
+   "id": "habeen_wanaagsan",
+   "somali": "Habeen wanaagsan",
+   "english": "Good night",
+   "french": "Bonne nuit",
+   "land": "jidka_xiddigaha",
+   "difficulty": 1,
+   "image": "night",
+   "reviewed": false
+  }
+ ],
+ "stories": [
+  {
+   "id": "story_reerka",
+   "land": "reerka",
+   "title": "The goat that got lost",
+   "reviewed": false,
+   "sentences": [
+    {
+     "id": "story_reerka_1",
+     "somali": "Subax hore ri baa luntay.",
+     "english": "Early one morning, a goat got lost.",
+     "french": "Un matin de bonne heure, une chèvre s'est perdue.",
+     "image": "story_goat_gone"
+    },
+    {
+     "id": "story_reerka_2",
+     "somali": "Nirigga ayaa raadiyay.",
+     "english": "The baby camel looked for her.",
+     "french": "Le chamelon l'a cherchée.",
+     "image": "story_nirig_search"
+    },
+    {
+     "id": "story_reerka_3",
+     "somali": "Geedka hoostiisa ayuu ka helay.",
+     "english": "He found her under the tree.",
+     "french": "Il l'a trouvée sous l'arbre.",
+     "image": "story_under_tree"
+    },
+    {
+     "id": "story_reerka_4",
+     "somali": "Aqalka ayay ku wada noqdeen.",
+     "english": "They went back to the house together.",
+     "french": "Ils sont rentrés ensemble à la maison.",
+     "image": "story_home"
+    }
+   ]
+  },
+  {
+   "id": "story_ceelka",
+   "land": "ceelka",
+   "title": "The bucket that fell in",
+   "reviewed": false,
+   "sentences": [
+    {
+     "id": "story_ceelka_1",
+     "somali": "Geelu aad buu u harraadsanaa.",
+     "english": "The camels were very thirsty.",
+     "french": "Les chameaux avaient très soif.",
+     "image": "story_thirsty"
+    },
+    {
+     "id": "story_ceelka_2",
+     "somali": "Nirigga ayaa xarigga jiiday.",
+     "english": "The baby camel pulled the rope.",
+     "french": "Le chamelon a tiré la corde.",
+     "image": "story_pull"
+    },
+    {
+     "id": "story_ceelka_3",
+     "somali": "Wadaankii ayaa biyaha ku dhacay.",
+     "english": "The bucket fell into the water.",
+     "french": "Le seau est tombé dans l'eau.",
+     "image": "story_fell"
+    },
+    {
+     "id": "story_ceelka_4",
+     "somali": "Way is caawiyeen, biyihiina way cabbeen.",
+     "english": "They helped each other, and drank the water.",
+     "french": "Ils se sont entraidés et ont bu l'eau.",
+     "image": "story_drink"
+    }
+   ]
+  },
+  {
+   "id": "story_suuqa",
+   "land": "suuqa",
+   "title": "Who ate the dates?",
+   "reviewed": false,
+   "sentences": [
+    {
+     "id": "story_suuqa_1",
+     "somali": "Ayeeyo ayaa suuqa tagtay.",
+     "english": "Grandma went to the market.",
+     "french": "Mamie est allée au marché.",
+     "image": "story_to_market"
+    },
+    {
+     "id": "story_suuqa_2",
+     "somali": "Timir iyo rooti ayay soo iibsatay.",
+     "english": "She bought dates and bread.",
+     "french": "Elle a acheté des dattes et du pain.",
+     "image": "story_bought"
+    },
+    {
+     "id": "story_suuqa_3",
+     "somali": "Nirigga ayaa timirtii cunay.",
+     "english": "The baby camel ate the dates.",
+     "french": "Le chamelon a mangé les dattes.",
+     "image": "story_ate"
+    },
+    {
+     "id": "story_suuqa_4",
+     "somali": "Ayeeyo way qososhay, timir kalena way soo iibsatay.",
+     "english": "Grandma laughed, and bought more dates.",
+     "french": "Mamie a ri et a racheté des dattes.",
+     "image": "story_laughed"
+    }
+   ]
+  },
+  {
+   "id": "story_xeebta",
+   "land": "xeebta",
+   "title": "The voice in the fog",
+   "reviewed": false,
+   "sentences": [
+    {
+     "id": "story_xeebta_1",
+     "somali": "Doon yar ayaa badda gashay.",
+     "english": "A small boat went out to sea.",
+     "french": "Un petit bateau est parti en mer.",
+     "image": "story_boat_out"
+    },
+    {
+     "id": "story_xeebta_2",
+     "somali": "Ceeryaan baa timid.",
+     "english": "Fog came.",
+     "french": "Le brouillard est arrivé.",
+     "image": "story_fog"
+    },
+    {
+     "id": "story_xeebta_3",
+     "somali": "Kalluumaystihii wuxuu maqlay codka ayeeyo.",
+     "english": "The fisherman heard Grandma's voice.",
+     "french": "Le pêcheur a entendu la voix de Mamie.",
+     "image": "story_heard"
+    },
+    {
+     "id": "story_xeebta_4",
+     "somali": "Codka ayuu raacay, xeebtana wuu yimid.",
+     "english": "He followed the voice, and reached the shore.",
+     "french": "Il a suivi la voix et a rejoint le rivage.",
+     "image": "story_shore"
+    }
+   ]
+  },
+  {
+   "id": "story_jidka_xiddigaha",
+   "land": "jidka_xiddigaha",
+   "title": "The night the moon hid",
+   "reviewed": false,
+   "sentences": [
+    {
+     "id": "story_jidka_xiddigaha_1",
+     "somali": "Habeen baa safarku baxay.",
+     "english": "One night, the caravan set out.",
+     "french": "Une nuit, la caravane est partie.",
+     "image": "story_set_out"
+    },
+    {
+     "id": "story_jidka_xiddigaha_2",
+     "somali": "Dayaxu wuu qarsoomay.",
+     "english": "The moon hid.",
+     "french": "La lune s'est cachée.",
+     "image": "story_moon_hid"
+    },
+    {
+     "id": "story_jidka_xiddigaha_3",
+     "somali": "Nirigga ayaa xiddig dhalaalaysa arkay.",
+     "english": "The baby camel saw a shining star.",
+     "french": "Le chamelon a vu une étoile brillante.",
+     "image": "story_saw_star"
+    },
+    {
+     "id": "story_jidka_xiddigaha_4",
+     "somali": "Safarkii xiddigta ayuu raacay.",
+     "english": "The caravan followed the star.",
+     "french": "La caravane a suivi l'étoile.",
+     "image": "story_follow_star"
+    },
+    {
+     "id": "story_jidka_xiddigaha_5",
+     "somali": "Subaxdii ayay reerka yimaadeen.",
+     "english": "In the morning they reached the camp.",
+     "french": "Au matin, ils sont arrivés au campement.",
+     "image": "story_arrived"
+    }
+   ]
+  }
+ ],
+ "toFill": [
+  {
+   "id": "riddle_1",
+   "land": "jidka_xiddigaha",
+   "kind": "riddle",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "A riddle a 5 year old can solve by tapping a picture. Give the answer too.",
+   "reviewed": false
+  },
+  {
+   "id": "riddle_2",
+   "land": "jidka_xiddigaha",
+   "kind": "riddle",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "A riddle about an animal.",
+   "reviewed": false
+  },
+  {
+   "id": "riddle_3",
+   "land": "jidka_xiddigaha",
+   "kind": "riddle",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "A riddle about the sky, sea or weather.",
+   "reviewed": false
+  },
+  {
+   "id": "proverb_reerka",
+   "land": "reerka",
+   "kind": "proverb",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "Optional. A short proverb Ayeeyo says when the land is finished.",
+   "reviewed": false
+  },
+  {
+   "id": "proverb_ceelka",
+   "land": "ceelka",
+   "kind": "proverb",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "Optional. A short proverb Ayeeyo says when the land is finished.",
+   "reviewed": false
+  },
+  {
+   "id": "proverb_suuqa",
+   "land": "suuqa",
+   "kind": "proverb",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "Optional. A short proverb Ayeeyo says when the land is finished.",
+   "reviewed": false
+  },
+  {
+   "id": "proverb_xeebta",
+   "land": "xeebta",
+   "kind": "proverb",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "Optional. A short proverb Ayeeyo says when the land is finished.",
+   "reviewed": false
+  },
+  {
+   "id": "proverb_jidka_xiddigaha",
+   "land": "jidka_xiddigaha",
+   "kind": "proverb",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "Optional. A short proverb Ayeeyo says when the land is finished.",
+   "reviewed": false
+  },
+  {
+   "id": "story_opening",
+   "land": "jidka_xiddigaha",
+   "kind": "formula",
+   "somali": "",
+   "english": "",
+   "french": "",
+   "answer": "",
+   "note": "The words your family uses to open a story, and what the listeners answer.",
+   "reviewed": false
+  }
+ ]
+}
