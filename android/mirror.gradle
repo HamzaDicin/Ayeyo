@@ -1,0 +1,4 @@
+// Google's mirror of Maven Central, because Maven Central often refuses GitHub's machines (error 429).
+def swap = { repos -> repos.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains("repo.maven.apache.org")) r.url = uri("https://maven-central.storage-download.googleapis.com/maven2/") } }
+allprojects { swap(buildscript.repositories); swap(repositories) }
+settingsEvaluated { s -> swap(s.pluginManagement.repositories) }

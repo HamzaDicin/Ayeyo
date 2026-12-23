@@ -74,13 +74,13 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          ./gradlew --no-daemon -I mirror.gradle testReleaseUnitTest assembleRelease
           mkdir -p ../out ../studio
           cp app/build/outputs/apk/release/app-release.apk ../out/codka-ayeeyo-0.2.${{ github.run_number }}.apk
           if grep -rl "Codka Studio" app/src/main/assets/public; then echo "The studio must not be in the game"; exit 1; fi
           # The studio for recording the default voice: a second app, in the debug version only.
           (cd .. && VITE_STUDIO=1 npm run build && npx cap sync android && grep -rlq "Codka Studio" android/app/src/main/assets/public)
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon -I mirror.gradle assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../studio/codka-studio-0.2.${{ github.run_number }}.apk
       - name: Check signature and permissions
         run: |
