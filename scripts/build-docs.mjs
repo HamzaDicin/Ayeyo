@@ -25,8 +25,8 @@ let md = `# Phrases to review
 
 Made from \`content/phrases.json\` by \`npm run docs\`. Please correct the content file or just send corrections in chat, for example \`rida_lis: ...\`.
 
-- ✅ You wrote the Somali for these 12. The French is mine, so please check it.
-- ✏️ I proposed these 68. **None is used in the game until you approve it.**
+- ✅ Approved by you. The French is mine, so please check it.
+- ✏️ Proposed by me. **None is used in the game until you approve it.**
 - ★ One of the 12 starter phrases.
 
 `;

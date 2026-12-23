@@ -12,7 +12,7 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,11 +20,21 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Play every scene in a browser
+      - name: Get a browser
         run: |
           npm install -g playwright@1
           playwright install --with-deps chromium
-          npm run shots
+      - name: Look at every scene
+        run: npm run shots
+      - name: Play every level
+        if: always()
+        run: npm run play
+      - name: Go through the family area
+        if: always()
+        run: npm run family
+      - name: Go through the studio
+        if: always()
+        run: VITE_STUDIO=1 npm run build && npm run family studio
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: browser-screenshots, path: shots }
@@ -64,15 +74,20 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
-          mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk ../out/codka-ayeeyo-0.1.${{ github.run_number }}.apk
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          mkdir -p ../out ../studio
+          cp app/build/outputs/apk/release/app-release.apk ../out/codka-ayeeyo-0.2.${{ github.run_number }}.apk
+          if grep -rl "Codka Studio" app/src/main/assets/public; then echo "The studio must not be in the game"; exit 1; fi
+          # The studio for recording the default voice: a second app, in the debug version only.
+          (cd .. && VITE_STUDIO=1 npm run build && npx cap sync android && grep -rlq "Codka Studio" android/app/src/main/assets/public)
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../studio/codka-studio-0.2.${{ github.run_number }}.apk
       - name: Check signature and permissions
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs out/*.apk | grep -v -i "DN:"
           "$tools/aapt2" dump permissions out/*.apk | tee permissions.txt
-          if grep -E "INTERNET|ACCESS_NETWORK_STATE|RECORD_AUDIO|LOCATION|AD_ID" permissions.txt; then echo "Unexpected permission"; exit 1; fi
+          if grep -E "INTERNET|ACCESS_NETWORK_STATE|LOCATION|CONTACTS|STORAGE|MEDIA|AD_ID" permissions.txt; then echo "Unexpected permission"; exit 1; fi
           ls -lh out
       - name: Delete the key
         if: always()
@@ -80,13 +95,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "codka-ayeeyo-${{ steps.key.outputs.label }}", path: out }
       - uses: actions/upload-artifact@v4
+        with: { name: "codka-studio-${{ steps.key.outputs.label }}", path: studio }
+      - uses: actions/upload-artifact@v4
         with: { name: apk-for-emulator, path: out, retention-days: 1 }
 
   phone:
     name: Emulated phone, Android API ${{ matrix.api }}, airplane mode
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: { api: [29, 35] }

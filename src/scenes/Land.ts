@@ -1,13 +1,12 @@
 import Phaser from 'phaser';
 import { sound } from '../audio';
 import { Rig } from '../rig/Rig';
-import { MOODS, type Mood } from '../rig/poses';
+import { PLAYFUL, type Mood } from '../rig/poses';
 import { color, css, font, motion, size } from '../style/tokens';
 import { H, maxScroll, WORLD, type View } from '../view';
 
 interface LayerFile { width: number; layers: { key: string; factor: number; x: number; y: number; scale: number }[] }
 export const DEPTH = { back: 0, ground: 100, actors: 1000, front: 5000, ui: 9000 } as const;
-const NAV = [['reerka', 'ico_reerka'], ['xeebta', 'ico_xeebta'], ['jidka', 'ico_jidka']] as const;
 
 /** Shared parts of every land: painted layers, camera, tap feedback and the picture buttons. */
 export abstract class Land extends Phaser.Scene {
@@ -18,7 +17,8 @@ export abstract class Land extends Phaser.Scene {
   protected look!: number;
   protected shade?: number;
 
-  protected constructor(protected readonly id: string, private readonly title: string, private readonly hazeLayer?: string) { super(id); }
+  /** `id` names the pictures; several scenes can share them. */
+  protected constructor(protected readonly id: string, private readonly title: string, private readonly hazeLayer?: string, key = id) { super(key); }
 
   preload(): void {
     // The list of layers is read first, and it then queues the pictures it names.
@@ -54,6 +54,7 @@ export abstract class Land extends Phaser.Scene {
       if (over.length === 0) this.tapWorld(p.x / this.view.res + this.cameras.main.scrollX, p.y / this.view.res, p.x / this.view.res);
     });
     this.cameras.main.fadeIn(350, 30, 43, 99);
+    this.game.events.emit('booted');
   }
 
   protected abstract build(): void;
@@ -82,7 +83,7 @@ export abstract class Land extends Phaser.Scene {
     const shadow = this.add.image(x, y, 'common', 'shadow').setAlpha(this.shade ?? 0.3).setDepth(DEPTH.actors + y - 1);
     const r = new Rig(this, id, x, y, scale).setDepth(DEPTH.actors + y);
     shadow.setScale((r.width / 250) * scale * 0.62, scale * 0.5);
-    r.on('moved', () => shadow.setPosition(r.x, r.y));
+    r.on('moved', () => shadow.setPosition(r.x, r.y)); r.once('destroy', () => shadow.destroy()); r.setData('shadow', shadow);
     this.rigs.push(r);
     return r;
   }
@@ -90,7 +91,7 @@ export abstract class Land extends Phaser.Scene {
   protected cycle(r: Rig, voice: () => void = sound.tap): void {
     r.tappable(() => { voice(); r.play(this.nextMood(r.mood), 2600); });
   }
-  private nextMood(m: Mood): Mood { const show: Mood[] = MOODS.filter((x) => x !== 'idle' && x !== 'walk'); return show[(show.indexOf(m) + 1) % show.length]!; }
+  private nextMood(m: Mood): Mood { return PLAYFUL[(PLAYFUL.indexOf(m) + 1) % PLAYFUL.length]!; }
 
   /** Walk toward x at `speed`; true once there. */
   protected walk(r: Rig, x: number, speed: number, dt: number): boolean {
@@ -108,24 +109,25 @@ export abstract class Land extends Phaser.Scene {
     this.tweens.add({ targets: ring, scale: 0.95, alpha: 0, duration: 380, ease: 'Quad.out', onComplete: () => ring.destroy() });
   }
 
-  private buttons(): void {
-    const inset = this.registry.get('insets') as { left: number; right: number };
-    NAV.forEach(([key, icon], i) => {
-      const x = inset.left + size.edge + size.button / 2 + i * (size.button + 14); const y = size.edge + size.button / 2;
-      const here = key === this.id;
-      const bg = this.add.image(0, 0, 'common', 'bead_btn').setScale(size.button / 186);
-      const pic = this.add.image(0, -1, 'common', icon).setScale(0.44);
-      const b = this.add.container(x, y, [bg, pic]).setScrollFactor(0).setDepth(DEPTH.ui).setSize(size.button, size.button).setInteractive().setAlpha(here ? 1 : 0.92);
-      if (here) this.tweens.add({ targets: b, y: y + 5, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      b.on('pointerdown', () => {
-        sound.tap();
-        this.tweens.add({ targets: b, scale: 0.88, duration: motion.press, yoyo: true, onComplete: () => { if (!here) this.scene.start(key); } });
-      });
-      // The camera zoom does not apply to a container's own scroll factor for input, so children follow it explicitly.
-      bg.setScrollFactor(0); pic.setScrollFactor(0);
+  /** Buttons that stay on screen. A land opened by itself only leads back to the camp. */
+  protected buttons(): void { this.button(this.edgeLeft() + size.button / 2, size.edge + size.button / 2, 'ico_reerka', () => this.scene.start('reerka')); }
+  protected edgeLeft(): number { return (this.registry.get('insets') as { left: number }).left + size.edge; }
+  protected edgeRight(): number { return this.view.w - (this.registry.get('insets') as { right: number }).right - size.edge; }
+  /** A round picture button, at a place on the screen. */
+  protected button(x: number, y: number, icon: string, fn: () => void, big = 1): Phaser.GameObjects.Container {
+    const bg = this.add.image(0, 0, 'common', 'bead_btn').setScale((size.button * big) / 186); const pic = this.add.image(0, -1, 'common', icon).setScale(0.44 * big);
+    const b = this.add.container(x, y, [bg, pic]).setScrollFactor(0).setDepth(DEPTH.ui).setSize(size.button * big, size.button * big).setInteractive();
+    let busy = false;
+    b.on('pointerdown', (_p: unknown, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+      e.stopPropagation(); this.ripple(b.x, b.y); sound.tap(); if (busy) return; busy = true;
+      this.tweens.add({ targets: [bg, pic], scale: '*=0.88', duration: motion.press, yoyo: true, onComplete: () => { busy = false; fn(); } });
     });
+    // Input ignores the container's scroll factor for its children, so they follow it explicitly.
+    bg.setScrollFactor(0); pic.setScrollFactor(0);
+    return b;
   }
   private showTitle(): void {
+    if (!this.title) return;
     const t = this.add.text(this.view.w / 2, 210, this.title, { fontFamily: font.title, fontStyle: '800', fontSize: '92px', color: css.cream, stroke: css.ink, strokeThickness: 14, padding: { x: 20, y: 16 } })
       .setOrigin(0.5).setResolution(this.view.res).setScrollFactor(0).setDepth(DEPTH.ui - 1).setAlpha(0);
     this.tweens.chain({ targets: t, tweens: [{ alpha: 1, y: 190, duration: motion.titleIn, ease: 'Back.out' }, { alpha: 0, delay: motion.titleHold, duration: motion.titleIn }] });

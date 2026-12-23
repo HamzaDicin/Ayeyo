@@ -1,6 +1,6 @@
 {
   "name": "codka-ayeeyo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,13 +11,17 @@
     "art": "node art/build.mjs",
     "icon": "node art/icon.mjs",
     "docs": "node scripts/build-docs.mjs",
-    "shots": "node scripts/screenshots.mjs"
+    "shots": "node scripts/screenshots.mjs",
+    "play": "node scripts/play-levels.mjs",
+    "family": "node scripts/family-check.mjs",
+    "voice": "node scripts/import-voice.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
     "@capacitor/core": "^8.7.2",
     "@fontsource/andika": "^5.3.1",
     "@fontsource/grandstander": "^5.3.1",
+    "fflate": "^0.8.4",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

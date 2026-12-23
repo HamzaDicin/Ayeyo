@@ -22,4 +22,9 @@ Strength 0 to 5 with spaced repetition. Learned means a correct first try on 3 d
 - `content/`: phrases and levels. After a change run `npm run docs` and `npm test`.
 - `art/`: scripts that draw everything, written to `public/art`. Do not edit the pictures by hand.
 - `src/rig/poses.ts`: animations. `src/scenes/Land.ts`: what all lands share.
-- `npm run build && npm run shots`: plays each scene. Look at the pictures in `shots/`.
+- `src/scenes/Level.ts`: what all levels share (ask, help, praise, end). Each level is one small scene on top of it.
+- `src/learn/`: the learning engine. `src/levels/plan.ts`: which phrases a level asks.
+- `src/voice/`: recordings (one WAV per phrase; the files are the list). `src/family/`: the parents' area. `src/save/`: saving.
+- `android/.../FamilyPlugin.java`: files, sharing in and out.
+- After `npm run build`: `npm run shots`, `npm run play`, `npm run family`. Look at the pictures in `shots/`.
+- Studio build: `VITE_STUDIO=1 npm run build`, Android build type `debug`.

@@ -93,7 +93,7 @@
    "land": "reerka",
    "difficulty": 2,
    "image": "goat_white",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "rida_madow",
@@ -103,7 +103,7 @@
    "land": "reerka",
    "difficulty": 2,
    "image": "goat_black",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "laxda_cas",

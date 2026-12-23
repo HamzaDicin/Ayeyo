@@ -10,7 +10,7 @@ export class Boot extends Phaser.Scene {
   }
   create(): void {
     const start = new URLSearchParams(location.search).get('scene') ?? 'reerka';
-    const go = () => this.scene.start(['reerka', 'xeebta', 'jidka'].includes(start) ? start : 'reerka');
+    const go = () => { this.scene.start(['reerka_1', 'reerka_2', 'xeebta', 'jidka'].includes(start) ? start : 'reerka'); };
     // Wait for the bundled fonts, but never let a font stop the game.
     const fonts = document.fonts ? Promise.all([document.fonts.load(`800 40px ${font.title}`), document.fonts.load(`700 40px ${font.body}`)]) : Promise.resolve();
     void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(go, go);

@@ -45,4 +45,4 @@ Put `codka-ayeeyo.jks` in two safe places, such as a password manager and a USB 
 
 Go to **Actions**, open the latest run and choose **Re-run all jobs**. The download is now called `codka-ayeeyo-signed` instead of `codka-ayeeyo-TEST-KEY`.
 
-An APK made with the test key cannot be updated by a signed one: uninstall it first. That is fine now, because there are no recordings yet.
+An APK made with the test key cannot be updated by a signed one: uninstall it first, **which deletes its recordings**. So add the key before anyone records a real family voice. If there are already recordings, save a backup in the family area first and restore it afterwards.

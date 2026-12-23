@@ -140,7 +140,7 @@ function ayeeyo() {
 }
 
 /* ---------- Herd: one builder, several animals ---------- */
-function goat({ coat, shade, light, headCol = coat, fat = false, horns = true, seed }) {
+function goat({ coat, shade, light, headCol = coat, fat = false, horns = true, seed, spots = '' }) {
   const r = rng(seed); const ink = '#2b1a1a';
   const leg = (x, far) => P(`M${x - 6},122L${x - 4},158L${x + 4},158L${x + 6},122Z`, far ? shade : coat) + P(`M${x - 5},158h10l2,8h-13Z`, '#4a322c');
   const wool = fat ? Array.from({ length: 30 }, () => { const x = r.range(48, 138), y = r.range(78, 120); return L(`M${x},${y}q4,-5 8,0`, r.pick([shade, light]), 2.4, 'opacity=".6"'); }).join('') : fluff(r, 94, 108, 42, 14, 26, [shade, light], 9);
@@ -149,7 +149,7 @@ function goat({ coat, shade, light, headCol = coat, fat = false, horns = true, s
     parts: [
       part('legFB', 'root', [62, 122], leg(62, 1)), part('legFF', 'root', [130, 122], leg(130, 1)),
       part('tail', 'body', [42, 92], fat ? E(42, 104, 13, 17, coat) + E(38, 108, 7, 11, shade, 'opacity=".5"') : P('M46,92C38,86 34,76 36,68C46,72 52,82 52,90Z', coat)),
-      part('body', 'root', [92, 110], P('M40,102C38,82 56,76 78,77C102,79 128,72 142,80C152,90 150,116 138,124C112,132 74,132 52,126C43,121 41,112 40,102Z', coat) + P('M42,110C46,122 52,126 58,127C82,131 112,131 138,124C143,120 146,113 147,106C120,118 70,120 42,110Z', shade, 'opacity=".65"') + wool),
+      part('body', 'root', [92, 110], P('M40,102C38,82 56,76 78,77C102,79 128,72 142,80C152,90 150,116 138,124C112,132 74,132 52,126C43,121 41,112 40,102Z', coat) + P('M42,110C46,122 52,126 58,127C82,131 112,131 138,124C143,120 146,113 147,106C120,118 70,120 42,110Z', shade, 'opacity=".65"') + (spots ? P('M58,80C70,74 88,78 90,92C90,106 74,112 62,106C52,100 50,86 58,80Z', spots) + P('M104,96C114,92 126,98 124,110C120,120 106,120 102,112C99,106 99,99 104,96Z', spots) + P('M112,76C120,74 130,75 132,81C128,87 116,87 112,82Z', spots) : '') + wool),
       part('legNB', 'root', [54, 122], leg(54, 0)), part('legNF', 'root', [122, 122], leg(122, 0)),
       part('neck', 'body', [136, 94], P('M122,82C132,76 138,62 144,48L166,58C166,78 160,100 146,112C134,112 124,98 122,82Z', headCol === coat ? coat : headCol) + (headCol !== coat ? P('M118,84C126,92 140,100 152,102C148,112 140,116 132,112C122,106 118,94 118,84Z', coat) : '')),
       part('head', 'neck', [152, 56], (horns ? P('M146,38C140,26 132,20 122,20C130,28 134,36 139,44Z', '#6b5a50') + P('M153,36C150,24 144,16 134,14C142,22 145,30 147,40Z', '#8a7768') : '') +
@@ -190,6 +190,7 @@ export const characters = {
   nirig: nirig(), child: child(), ayeeyo: ayeeyo(), geel: geel(),
   goat_white: goat({ coat: '#F7F0E4', shade: '#CDBFB4', light: '#FFFFFF', seed: 2 }),
   goat_black: goat({ coat: '#3A2E31', shade: '#221A1D', light: '#6A5759', seed: 3 }),
+  goat_spotted: goat({ coat: '#F3E9DB', shade: '#CBB9A8', light: '#FFFFFF', seed: 8, spots: '#3A2E31' }),
   sheep_blackhead: goat({ coat: '#F6ECDD', shade: '#CDBCA9', light: '#fff', headCol: '#2E2426', fat: true, horns: false, seed: 4 }),
   sheep_red: goat({ coat: '#A9512F', shade: '#7C3621', light: '#CC7A50', fat: true, horns: false, seed: 6 }),
 };

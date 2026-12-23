@@ -1,9 +1,18 @@
 import '@fontsource/andika/latin-700.css';
 import '@fontsource/grandstander/latin-800.css';
 import Phaser from 'phaser';
+import { app } from './app';
+import { music, sleep } from './audio';
+import { Family } from './family/family';
+import { leaveApp, onShared, openFiles } from './native';
+import { Store } from './save/store';
+import { Clips } from './voice/clips';
+import { DEFAULTS, Speaker } from './voice/speaker';
 import { Boot } from './scenes/Boot';
 import { Jidka } from './scenes/Jidka';
-import { Reerka } from './scenes/Reerka';
+import { Camp } from './scenes/Camp';
+import { LostGoats } from './scenes/LostGoats';
+import { MorningCalls } from './scenes/MorningCalls';
 import { Xeebta } from './scenes/Xeebta';
 import { computeView, H } from './view';
 
@@ -15,6 +24,14 @@ const insets = () => {
   return { left: px(s.getPropertyValue('--sl') || '0px'), right: px(s.getPropertyValue('--sr') || '0px') };
 };
 
+async function start(): Promise<void> {
+const files = await openFiles();
+app.files = files; app.store = await Store.open(files);
+// A problem with one folder must not keep the game from starting.
+app.clips = await Clips.open(files, DEFAULTS).catch(async () => Clips.open({ ...files, read: (p) => files.read(p), write: (p, d) => files.write(p, d), remove: (p) => files.remove(p), list: async () => [] }, DEFAULTS));
+app.speaker = new Speaker(app.clips, () => app.store.data.settings.voice);
+music.enable(app.store.data.settings.music);
+
 let view = measure();
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', backgroundColor: '#1E2B63',
@@ -22,7 +39,7 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   // Sounds are played by src/audio.ts.
   audio: { noAudio: true },
-  scene: [Boot, Reerka, Xeebta, Jidka],
+  scene: [Boot, Camp, MorningCalls, LostGoats, Xeebta, Jidka],
   callbacks: { preBoot: (g) => { g.registry.set('view', view); g.registry.set('insets', insets()); } },
 });
 
@@ -34,4 +51,22 @@ window.addEventListener('resize', () => {
   game.scale.getParentBounds(); game.scale.refresh();
   for (const s of game.scene.getScenes(true)) if (s.scene.key !== 'boot') s.scene.restart();
 });
+
+// While parents are in the family area the game stands still. Paused scenes ignore taps; switching all input off would lose the lifted finger.
+let paused: Phaser.Scene[] = [];
+const family = new Family((open) => {
+  if (open) { app.speaker.stop(); paused = game.scene.getScenes(true); paused.forEach((s) => s.scene.pause()); music.duck(true); }
+  else { paused.forEach((s) => s.scene.resume()); music.duck(false); const camp = paused.find((s) => s.scene.key === 'reerka'); camp?.scene.restart(); paused = []; }
+});
+app.openFamily = () => family.open();
+game.events.once('booted', () => { void family.received(); onShared((error) => void family.received(error)); });
+
+window.addEventListener('goback', () => {
+  const now = game.scene.getScenes(true)[0]?.scene.key;
+  if (family.isOpen) family.back(); else if (now === 'reerka') leaveApp(); else if (now && now !== 'boot') game.scene.getScene(now).scene.start('reerka'); // Nothing while a scene is loading.
+});
+document.addEventListener('visibilitychange', () => { sleep(document.hidden); if (document.hidden) app.speaker.stop(); });
 (window as unknown as { __game: Phaser.Game }).__game = game;
+(window as unknown as { __app: typeof app }).__app = app;
+}
+void start();

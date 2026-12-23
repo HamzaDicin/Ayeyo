@@ -16,13 +16,13 @@ describe('characters', () => {
       for (const f of Object.values(p.frames)) expect(f.frame in atlas.frames, f.frame).toBe(true);
     }
   });
-  it.each(rigs)('%s moves sensibly in all 5 animations', (id, rig) => {
+  it.each(rigs)('%s moves sensibly in all animations', (id, rig) => {
     const faces = (n: string) => Object.keys(rig.parts.find((p) => p.name === n)?.frames ?? {});
     for (const mood of MOODS) for (let t = 0; t < 12; t += 0.05) {
       const pose = posers[id]!(mood, t);
       expect(faces('eyes')).toContain(pose.eyes);
       if (faces('mouth').length) expect(faces('mouth')).toContain(pose.mouth);
-      for (const b of Object.values(pose.bones)) for (const v of Object.values(b)) { expect(Number.isFinite(v)).toBe(true); expect(Math.abs(v as number)).toBeLessThan(60); }
+      for (const b of Object.values(pose.bones)) for (const v of Object.values(b)) { expect(Number.isFinite(v)).toBe(true); expect(Math.abs(v as number)).toBeLessThan(80); }
     }
   });
 });

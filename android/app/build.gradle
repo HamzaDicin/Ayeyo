@@ -12,7 +12,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNumber
-        versionName "0.1.${buildNumber}"
+        versionName "0.2.${buildNumber}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -31,6 +31,12 @@ android {
         }
     }
     buildTypes {
+        // The studio, for recording the default voice. A separate app next to the game.
+        debug {
+            applicationIdSuffix ".studio"
+            // The same key as the game, so a newer studio can replace an older one without losing recordings.
+            if (signingStore) signingConfig signingConfigs.permanent
+        }
         release {
             signingConfig signingStore ? signingConfigs.permanent : signingConfigs.debug
             minifyEnabled false

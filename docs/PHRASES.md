@@ -2,8 +2,8 @@
 
 Made from `content/phrases.json` by `npm run docs`. Please correct the content file or just send corrections in chat, for example `rida_lis: ...`.
 
-- ✅ You wrote the Somali for these 12. The French is mine, so please check it.
-- ✏️ I proposed these 68. **None is used in the game until you approve it.**
+- ✅ Approved by you. The French is mine, so please check it.
+- ✏️ Proposed by me. **None is used in the game until you approve it.**
 - ★ One of the 12 starter phrases.
 
 ## Reerka (the camp)
@@ -17,8 +17,8 @@ Made from `content/phrases.json` by `npm run docs`. Please correct the content f
 | ✅★ | **Dabka shid** | Light the fire | Allume le feu | 1 |  | `dabka_shid` |
 | ✅★ | **Riyaha raadi** | Look for the goats | Cherche les chèvres | 1 |  | `riyaha_raadi` |
 | ✅★ | **Aad baad u fiican tahay** | You are very good | Tu es formidable | 1 | The game says this as praise, so it is never a question. | `aad_u_fiican` |
-| ✏️ | **Rida cad ii keen** | Bring me the white goat | Apporte-moi la chèvre blanche | 2 |  | `rida_cad` |
-| ✏️ | **Rida madow ii keen** | Bring me the black goat | Apporte-moi la chèvre noire | 2 |  | `rida_madow` |
+| ✅ | **Rida cad ii keen** | Bring me the white goat | Apporte-moi la chèvre blanche | 2 |  | `rida_cad` |
+| ✅ | **Rida madow ii keen** | Bring me the black goat | Apporte-moi la chèvre noire | 2 |  | `rida_madow` |
 | ✏️ | **Laxda cas raadi** | Look for the red-brown sheep | Cherche la brebis rousse | 2 | Is "cas" what you say for a red-brown sheep, or "guduudan"? | `laxda_cas` |
 | ✏️ | **Rida lis** | Milk the goat | Trais la chèvre | 2 |  | `rida_lis` |
 | ✏️ | **Nirigga caano sii** | Give the baby camel milk | Donne du lait au chamelon | 3 |  | `nirigga_caano` |
