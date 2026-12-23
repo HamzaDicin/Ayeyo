@@ -8,7 +8,7 @@ def adb(*a, ok=True):
     return out
 def sh(c, ok=True): return adb('shell', c, ok=ok).strip()
 def stop(why):
-    print(why); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[-1500:]); print(sh('logcat -d -s Family Capacitor/Console Capacitor chromium AndroidRuntime ActivityTaskManager UriGrantsManagerService', ok=False)[-6000:]); sys.exit(1)
+    print(why); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[-1500:]); print(sh('logcat -d -s Family Capacitor/Console Capacitor chromium ActivityTaskManager UriGrantsManagerService', ok=False)[-6000:]); sys.exit(1)
 def pic(name):
     d = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; open(f'phone/{name}.png', 'wb').write(d)
     im = Image.open(io.BytesIO(d)).convert('RGB'); s = im.resize((im.width * 300 // im.height, 300)); o = io.BytesIO(); s.save(o, 'WEBP', quality=60)
@@ -16,8 +16,12 @@ def pic(name):
 def alive(when):
     if not sh(f'pidof {APP}', ok=False): stop(f'The app is not running: {when}')
 def start(): sh(f'am start -W -n {APP}/.MainActivity')
+anr = 0
 def nodes():
+    global anr
     x = sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml', ok=False)
+    # A frozen part of the emulator itself, never this app.
+    if "isn't responding" in x.replace('&apos;', "'").replace('’', "'") and 'Codka' not in x.split('responding')[0][-80:] and anr < 5: anr += 1; print('Emulator dialog closed'); m = re.search(r'text="Close app"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); m and sh(f'input tap {(int(m[1]) + int(m[3])) // 2} {(int(m[2]) + int(m[4])) // 2}'); return []
     return [((m[1] + ' ' + m[2]).strip(), tuple(map(int, (m[3], m[4], m[5], m[6])))) for m in re.finditer(r'text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', x)]
 def find(text, wait=40):
     end = time.time() + wait
@@ -30,7 +34,7 @@ def need(text, wait=40): return find(text, wait) or stop(f'Not on the screen: {t
 def press(text): _, b = need(text); sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
 def notes(): return sh(f'cd {DATA} && find voices -type f 2>/dev/null | sort | xargs -r sha1sum', ok=False)
 
-start(); time.sleep(25); alive('after start'); first = pic('1_camp'); W, H = first.size
+start(); time.sleep(25); alive('after start'); nodes(); first = pic('1_camp'); W, H = first.size
 if W <= H: stop('Not landscape')
 def tap(x, y): sh(f'input tap {round(x * H / 720)} {round(y * H / 720)}')
 for name, at in {'top': (W // 2, 6), 'right': (W - 6, H // 2), 'bottom': (W // 2, H - 6)}.items():
@@ -45,8 +49,8 @@ tap(right - 58 - gap * 5, 82); time.sleep(20); alive('in level 1'); pic('2_level
 sh('input keyevent KEYCODE_BACK'); time.sleep(8); alive('after back'); pic('4_back_in_camp')
 
 # Another app shares a voice note, as WhatsApp does: a content address with permission to read it once.
-def media(file):
-    sh(f'mkdir -p /sdcard/Music'); adb('push', f'tests/sounds/{file}', f'/sdcard/Music/{file}')
+def media(source, file=None):
+    file = file or source; sh('mkdir -p /sdcard/Music'); adb('push', f'tests/sounds/{source}', f'/sdcard/Music/{file}')
     sh(f'content call --uri content://media --method scan_volume --arg external_primary', ok=False); sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/{file}', ok=False); i = None
     for _ in range(20):
         m = re.search(r'_id=(\d+)', sh(f"content query --uri content://media/external/audio/media --projection _id --where \"_display_name='{file}'\"", ok=False))
@@ -65,7 +69,7 @@ one = notes(); print(one)
 if one.count('.wav') != 1 or 'ayeeyo/kaalay' not in one: stop('The voice note was not saved')
 # While the app is open, and a file that is not a sound.
 share('note.m4a', 'audio/mp4'); need('Which phrase'); press('^Keep$'); need('Saved: 2 of 12')
-share('words.ogg', 'audio/ogg'); need('cannot be used'); pic('6_not_a_sound'); press('Do not use'); need('2 of 12'); two = notes()
+broken = media('note.ogg', 'broken.ogg'); sh('echo only words, no sound > /sdcard/Music/broken.ogg'); send(broken, 'audio/ogg'); need('cannot be used'); pic('6_not_a_sound'); press('Do not use'); need('2 of 12'); two = notes()
 
 # Microphone: only when record is pressed, and the game goes on after a refusal.
 if granted(): stop('The microphone was allowed too early')

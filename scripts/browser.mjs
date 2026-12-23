@@ -7,6 +7,8 @@ import { preview } from 'vite';
 const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
 export const problems = [];
+/** GitHub's machines are sometimes very busy: wait longer there. */
+export const slow = process.env.CI ? 4 : 1;
 export const check = (ok, what) => { if (!ok) problems.push(what); };
 /** Takes away what the web engine of an Android 10 phone without updates (Chrome 74) does not have. */
 const old = () => { for (const [o, names] of [[Element.prototype, ['replaceChildren']], [Document.prototype, ['replaceChildren']], [Blob.prototype, ['arrayBuffer', 'text', 'stream']], [Array.prototype, ['at', 'findLast', 'findLastIndex', 'toSorted', 'toReversed', 'with', 'toSpliced']], [String.prototype, ['at', 'replaceAll']], [Object, ['hasOwn']], [Promise, ['any', 'allSettled', 'withResolvers']]]) for (const n of names) delete o[n]; delete window.structuredClone; };
@@ -18,12 +20,12 @@ export async function openBrowser(extra = []) {
   /** Each page gets its own empty storage, unless a context is passed. */
   const page = async (name, { scene = 'reerka', size = [915, 412], context, init, locale = 'en-GB' } = {}) => {
     const ctx = context ?? await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale });
-    const p = await ctx.newPage(); p.setDefaultTimeout(9000); await p.addInitScript(old); if (init) await p.addInitScript(init);
+    const p = await ctx.newPage(); p.setDefaultTimeout(slow * 9000); await p.addInitScript(old); if (init) await p.addInitScript(init);
     p.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' || /missing|Failed/i.test(m.text())) problems.push(`${name}: ${m.text()}`); });
     p.on('requestfailed', (r) => problems.push(`${name}: could not load ${r.url()}`));
     p.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) problems.push(`${name}: asked the network for ${r.url()}`); });
-    await p.goto(`${url}?scene=${scene}`); await p.waitForFunction((s) => window.__game?.scene.isActive(s), scene, { timeout: 40000 });
+    await p.goto(`${url}?scene=${scene}`); await p.waitForFunction((s) => window.__game?.scene.isActive(s), scene, { timeout: slow * 40000 });
     // Drawing is slow without a graphics card, so the game only draws when a picture is taken.
     await p.evaluate(() => { window.__game.loop.sleep(); }); return p;
   };

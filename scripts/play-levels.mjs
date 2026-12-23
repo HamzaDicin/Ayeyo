@@ -1,5 +1,5 @@
 // Plays every level from start to end by tapping the screen, like a child. Usage: npm run play [name]
-import { check, goTo, openBrowser, play, report, scene, shot, tap } from './browser.mjs';
+import { check, goTo, openBrowser, play, report, scene, shot, slow, tap } from './browser.mjs';
 
 const { page, close } = await openBrowser(); const only = process.argv[2];
 const status = (p) => scene(p, '(s) => ({ ...s.status, free: s.isFree, ear: undefined })');
@@ -41,7 +41,7 @@ const runs = {
     const p = await page('level 1', { scene: 'reerka_1' }); const asked = await finish(p, 'level 1', { shots: { 1: 'level1_ask', 4: 'level1_sit', 6: 'level1_praise' } }); await play(p, 1); await shot(p, 'level1_end');
     const c = await child(p); check(c.beads === 3 && c.levels.reerka_1.done === 1 && !c.place, `level 1: wrong reward ${JSON.stringify(c)}`); for (const id of ['kaalay', 'fadhiiso', 'istaag', 'aad_u_fiican']) check(c.memory[id]?.strength === 2, `level 1: ${id} has strength ${c.memory[id]?.strength}`);
     // On to the next level with its big button.
-    await tap(p, (await scene(p, '() => window.__game.registry.get("view").w')) / 2 + 70, 330); await play(p, 2); await p.waitForFunction(() => window.__game.scene.isActive('reerka_2') || (window.__game.scene.update(0, 33), false), null, { timeout: 20000 });
+    await tap(p, (await scene(p, '() => window.__game.registry.get("view").w')) / 2 + 70, 330); await play(p, 2); await p.waitForFunction(() => window.__game.scene.isActive('reerka_2') || (window.__game.scene.update(0, 33), false), null, { timeout: slow * 20000 });
     await p.close(); return `level 1: ${asked.length} questions`;
   },
   async level2() {

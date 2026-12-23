@@ -7,7 +7,8 @@ adb shell svc wifi disable || true; adb shell svc data disable || true; adb shel
 if adb shell ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; then echo "The phone still has a network, so the test would prove nothing"; exit 1; fi
 adb install -r out/*.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
-# The emulator's own home screen sometimes freezes and covers the game. Problems in this app are still found in the log below.
+# The emulator's own home screen sometimes freezes and covers the game, so it is switched off. Problems in this app are still found in the log below.
+for h in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 $h >/dev/null 2>&1 || true; done
 adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow

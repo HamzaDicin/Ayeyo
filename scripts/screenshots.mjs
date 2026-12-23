@@ -1,5 +1,5 @@
 // Opens the camp and the sample lands at phone size, plays with them, checks for errors and saves pictures in shots/. Usage: npm run shots [land]
-import { check, openBrowser, play, report, scene, shot, tap, tapWorld } from './browser.mjs';
+import { check, openBrowser, play, report, scene, shot, slow, tap, tapWorld } from './browser.mjs';
 
 const { page, close } = await openBrowser(); const only = process.argv[2];
 /** The middle of bead number i of the camp. */
@@ -12,7 +12,7 @@ const runs = {
     await tapWorld(p, 1620, 705); await play(p, 3.4); const x = await scene(p, '(s) => s.child.x'); check(Math.abs(x - 1620) < 6, `camp: child stopped at ${x}, not 1620`);
     // A closed bead stays closed, the first one opens its level.
     await tap(p, await bead(p, 1), 82); await play(p, 1); check(await p.evaluate(() => window.__game.scene.isActive('reerka')), 'camp: a closed level opened');
-    await tap(p, await bead(p, 0), 82); await play(p, 0.5); await p.waitForFunction(() => { window.__game.scene.update(0, 33); return window.__game.scene.isActive('reerka_1'); }, null, { timeout: 20000 });
+    await tap(p, await bead(p, 0), 82); await play(p, 0.5); await p.waitForFunction(() => { window.__game.scene.update(0, 33); return window.__game.scene.isActive('reerka_1'); }, null, { timeout: slow * 20000 });
   },
   async xeebta() { const p = await page('xeebta', { scene: 'xeebta' }); await play(p, 3); await shot(p, 'xeebta'); await tapWorld(p, 1640, 680); await play(p, 2); check(await scene(p, '(s) => s.speed') > 20, 'xeebta: the dhow did not sail'); },
   async jidka() {

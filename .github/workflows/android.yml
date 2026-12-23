@@ -20,24 +20,28 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Get a browser
-        run: |
+
+  browser:
+    name: Browser, ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { check: [shots, play, family, family studio] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env: { VITE_STUDIO: "${{ matrix.check == 'family studio' && '1' || '' }}" }
+      - run: |
           npm install -g playwright@1
           playwright install --with-deps chromium
-      - name: Look at every scene
-        run: npm run shots
-      - name: Play every level
-        if: always()
-        run: npm run play
-      - name: Go through the family area
-        if: always()
-        run: npm run family
-      - name: Go through the studio
-        if: always()
-        run: VITE_STUDIO=1 npm run build && npm run family studio
+      - run: npm run ${{ matrix.check }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: browser-screenshots, path: shots }
+        with: { name: "browser-${{ matrix.check }}", path: shots }
 
   apk:
     name: APK
