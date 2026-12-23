@@ -23,17 +23,20 @@ adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell am start -W -n $APP/.MainActivity; sleep 8; alive "after coming back"; shot 4_back
 adb logcat -d > phone/log.txt
 if grep -E "FATAL EXCEPTION|ANR in $APP" phone/log.txt; then exit 1; fi
+pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
 python3 - <<'P'
-import struct, zlib, glob, sys
-def colours(path):
-    d = open(path, 'rb').read(); i = 8; z = b''
-    while i < len(d):
-        n, t = struct.unpack('>I4s', d[i:i+8])
-        if t == b'IDAT': z += d[i+8:i+8+n]
-        i += 12 + n
-    raw = zlib.decompress(z); return len({raw[k:k+3] for k in range(0, len(raw), 997)})
+# Prints a small copy of every picture, so it can be looked at from the log, then checks that none is blank.
+import base64, glob, io, sys
+from PIL import Image, ImageStat
+bad = []
 for f in sorted(glob.glob('phone/*.png')):
-    c = colours(f); print(f, c, 'different samples')
-    if c < 300: sys.exit(f'{f} looks blank')
+    im = Image.open(f).convert('RGB'); small = im.resize((im.width * 300 // im.height, 300)); out = io.BytesIO(); small.save(out, 'WEBP', quality=60)
+    print(f'PICTURE {f} {base64.b64encode(out.getvalue()).decode()}')
+    w, h = im.size
+    # A drawn scene varies in the sky, the middle and the ground, on both sides.
+    spread = [round(sum(ImageStat.Stat(im.crop((x * w // 2, y * h // 3, (x + 1) * w // 2, (y + 1) * h // 3))).stddev) / 3, 1) for y in range(3) for x in range(2)]
+    print(f, 'variation per area', spread)
+    if min(spread) < 4: bad.append(f)
+if bad: sys.exit('Looks blank: ' + ', '.join(bad))
 P
 echo "Phone check passed"
