@@ -34,7 +34,7 @@ def need(text, wait=40): return find(text, wait) or stop(f'Not on the screen: {t
 def press(text): _, b = need(text); sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
 def notes(): return sh(f'cd {DATA} && find voices -type f 2>/dev/null | sort | xargs -r sha1sum', ok=False)
 
-start(); time.sleep(12); alive('after start'); nodes(); pic('0_opening'); time.sleep(28); alive('after the opening'); first = pic('1_camp'); W, H = first.size
+start(); time.sleep(12); alive('after start'); nodes(); first = pic('0_opening'); W, H = first.size
 if W <= H: stop('Not landscape')
 def tap(x, y): sh(f'input tap {round(x * H / 720)} {round(y * H / 720)}')
 for name, at in {'top': (W // 2, 6), 'right': (W - 6, H // 2), 'bottom': (W // 2, H - 6)}.items():
@@ -42,11 +42,32 @@ for name, at in {'top': (W // 2, 6), 'right': (W - 6, H // 2), 'bottom': (W // 2
 granted = lambda: 'RECORD_AUDIO: granted=true' in sh(f'dumpsys package {APP}')
 if granted(): stop('The microphone was allowed without asking')
 
-# The first bead opens the first level; Ayeeyo asks, the child taps.
+# What is on the screen, from its two upper corners. The emulator is slow, so every step waits until it is really there.
 view = W * 720 / H; cut = [int(v) for v in re.findall(r'safeInsets=Rect\((\d+), \d+ - (\d+)', sh('dumpsys window displays', ok=False))[0]] if 'safeInsets=Rect(' in sh('dumpsys window displays', ok=False) else [0, 0]
 right = view - 24 - cut[1] * 720 / H; left = 24 + cut[0] * 720 / H; gap = min(150, (right - left - 174) / 6)
-tap(right - 58 - gap * 5, 82); time.sleep(20); alive('in level 1'); pic('2_level1'); time.sleep(12); pic('3_level1_later')
-sh('input keyevent KEYCODE_BACK'); time.sleep(8); alive('after back'); pic('4_back_in_camp')
+def corner(im, x): c = [round(v * im.height / 720) for v in (x - 22, 60, x + 22, 104)]; return ImageStat.Stat(im.crop(c)).mean
+def screen():
+    im = Image.open(io.BytesIO(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)).convert('RGB')
+    if im.size != (W, H): return 'outside the game'
+    button = lambda c: c[0] > c[2] + 8; bead = lambda c: c[0] > c[2] + 60 and c[0] < 200; l, r = corner(im, left + 58), corner(im, right - 58)
+    return 'camp' if button(l) and bead(r) else 'level' if button(l) and button(r) else 'opening' if button(r) else f'unknown {l} {r}'
+def arrive(where, wait=90):
+    end = time.time() + wait; now = ''
+    while time.time() < end:
+        now = screen()
+        if now == where: return time.sleep(3)
+        time.sleep(2)
+    stop(f'Expected {where}, but on the screen is: {now}')
+
+# The opening can be skipped. The first bead opens the first level; Ayeeyo asks. The back button leads to the camp.
+for _ in range(30):
+    if screen() in ('opening', 'camp'): break
+    time.sleep(2)
+if screen() == 'opening': tap(right - 58, 82); print('Opening skipped with its button')
+else: print('NOT TESTED: the opening was already over')
+arrive('camp'); pic('1_camp')
+tap(right - 58 - gap * 5, 82); arrive('level'); time.sleep(10); alive('in level 1'); pic('2_level1'); time.sleep(12); pic('3_level1_later')
+sh('input keyevent KEYCODE_BACK'); arrive('camp'); alive('after back'); pic('4_back_in_camp')
 
 # Another app shares a voice note, as WhatsApp does: a content address with permission to read it once.
 def media(source, file=None):
