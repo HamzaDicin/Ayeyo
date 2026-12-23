@@ -46,14 +46,20 @@ const runs = {
     check(await p.evaluate(() => window.__game.scene.getScenes(true)[0].lit.size) === stars.length, 'jidka: some stars could not be tapped');
   },
   async small(p) {
-    await play(p, 3); await shot(p, 'small_4x3'); await tapWorld(p, 24 + 130 + 58, 82, true);
-    await p.waitForFunction(() => window.__game.scene.isActive('xeebta'), null, { timeout: 15000 });
+    await play(p, 3); await shot(p, 'small_4x3'); const t0 = Date.now(); await tapWorld(p, 24 + 130 + 58, 82, true);
+    // First: was the tap received at all? Then: does the scene open? The second part is slow without a graphics card.
+    check(await p.evaluate(() => { const g = window.__game; const s = g.scene.getScene('reerka'); return s.tweens.getTweens().some((t) => t.targets?.[0]?.input && t.duration <= 200) || g.scene.isActive('xeebta') || g.scene.isActive('reerka') === false; }), 'small: the button did not react to the tap');
+    await p.waitForFunction(() => window.__game.scene.isActive('xeebta'), null, { timeout: 45000 });
+    console.log(`Button to next scene: ${Date.now() - t0} ms, drawn in software`);
     await p.setViewportSize({ width: 960, height: 400 }); await play(p, 1); await shot(p, 'after_resize');
     const c = await p.evaluate(() => { const r = window.__game.canvas.getBoundingClientRect(); return [r.width, r.height]; });
     check(c[0] > 930 && c[1] > 395, `after a resize the game is ${c} on a 960 x 400 screen`);
   },
 };
-await Promise.all(Object.entries(runs).filter(([k]) => !only || k === only).map(async ([k, run]) => { const p = await open(k === 'small' ? 'reerka' : k, k === 'small' ? [640, 480] : [915, 412]); await run(p); await p.close(); }));
+const queue = Object.entries(runs).filter(([k]) => !only || k === only);
+const play1 = async ([k, run]) => { const p = await open(k === 'small' ? 'reerka' : k, k === 'small' ? [640, 480] : [915, 412]); await run(p); await p.close(); };
+// Two at a time: four at once starve each other on a machine without a graphics card.
+await Promise.all([0, 1].map(async () => { while (queue.length) await play1(queue.shift()); }));
 await browser.close(); await server.close();
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`No errors, no missing files, no network requests. Game logic: ${Math.max(...cost).toFixed(2)} ms per frame at worst.`);
