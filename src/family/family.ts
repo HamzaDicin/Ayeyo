@@ -8,10 +8,11 @@ import { LANGS, type Lang } from '../save/model';
 import { packBackup, readBackup } from '../voice/backup';
 import { prepare } from '../voice/decode';
 import { VoiceError, type Why } from '../voice/dsp';
+import { bytesOf } from '../voice/bytes';
 import { Recorder } from '../voice/recorder';
 import { DEFAULTS } from '../voice/speaker';
 import { STUDIO, VOICES, type AnyVoice } from '../voice/voices';
-import { add, button, el, icon, type Icon } from './dom';
+import { add, button, el, fill, icon, type Icon } from './dom';
 import { TEXT, type Text } from './text';
 
 type Phrase = (typeof content.phrases)[number];
@@ -47,7 +48,7 @@ export class Family {
   private show(title: string, back: (() => void) | undefined, kids: (Node | string | false | undefined)[], tools: Node[] = []): void {
     this.leavePage(); this.onBack = back ?? (() => this.close());
     this.main = el('main', '', ...kids); const t = this.t;
-    this.root!.replaceChildren(el('header', '', back ? button('back', t.back, back, '', true) : false, el('h1', '', title), ...tools, button('close', t.close, () => this.close(), '', true)), this.main);
+    fill(this.root!, el('header', '', back ? button('back', t.back, back, '', true) : false, el('h1', '', title), ...tools, button('close', t.close, () => this.close(), '', true)), this.main);
     this.root!.setAttribute('aria-label', title); this.root!.lang = this.lang;
   }
 
@@ -101,7 +102,7 @@ export class Family {
       if (has) kids.push(el('p', '', t.replaces));
     } else {
       const sure = el('div', 'row');
-      kids.push(el('div', 'row', button('mic', has ? t.again : t.record, () => void this.record(p), 'main'), has ? button('play', t.play, play) : el('span'), has ? button('trash', t.remove, () => { sure.replaceChildren(this.note(t.removeSure, true), button('trash', t.remove, () => void app.clips.remove(v, p.id).then(home, home), 'stop'), button(undefined, t.cancel, () => sure.replaceChildren())); }) : el('span')), sure);
+      kids.push(el('div', 'row', button('mic', has ? t.again : t.record, () => void this.record(p), 'main'), has ? button('play', t.play, play) : el('span'), has ? button('trash', t.remove, () => { fill(sure, this.note(t.removeSure, true), button('trash', t.remove, () => void app.clips.remove(v, p.id).then(home, home), 'stop'), button(undefined, t.cancel, () => fill(sure))); }) : el('span')), sure);
     }
     this.show(t.names[v], home, kids); playFresh();
   }
@@ -158,7 +159,7 @@ export class Family {
   private async exportStudio(): Promise<void> { await shareFile(app.files, 'default-voice.zip', await packBackup(app.clips, [STUDIO]), 'Export').catch(() => this.home(this.note(this.t.why.save, true))); }
   private async restore(f: File): Promise<void> {
     const t = this.t; let r: ReturnType<typeof readBackup>;
-    try { if (f.size > 400_000_000) throw new VoiceError('backup'); r = readBackup(new Uint8Array(await f.arrayBuffer())); } catch { this.home(this.note(t.why.backup, true)); return; }
+    try { if (f.size > 400_000_000) throw new VoiceError('backup'); r = readBackup(await bytesOf(f)); } catch { this.home(this.note(t.why.backup, true)); return; }
     const go = async () => { let n = 0; try { for (const c of r.clips) { await app.clips.put(c.voice, c.phrase, c.wav); n++; } this.home(this.note(t.backupDone(n) + (r.skipped ? t.backupSkipped(r.skipped) : ''))); } catch { this.home(this.note(t.backupPart(n), true)); } };
     this.show(t.backup, () => this.home(), [this.note(t.backupAsk(r.clips.length)), el('div', 'row', button('check', t.restore, () => void go(), 'main'), button(undefined, t.cancel, () => this.home()))]);
   }

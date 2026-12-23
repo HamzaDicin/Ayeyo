@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Parcelable;
 import android.util.Base64;
+import android.util.Log;
 
 import androidx.core.content.FileProvider;
 
@@ -97,7 +98,7 @@ public class FamilyPlugin extends Plugin {
             try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IOException("Empty");
                 files.copy(String.format(Locale.ROOT, "inbox/%013d-%03d", now, i), in, MAX_NOTE);
-            } catch (Exception e) { error = e instanceof SafeFiles.TooLarge ? "long" : SafeFiles.isFull(e) ? "full" : "damaged"; }
+            } catch (Exception e) { Log.w("Family", "Could not read what was shared", e); error = e instanceof SafeFiles.TooLarge ? "long" : SafeFiles.isFull(e) ? "full" : "damaged"; }
         }
         JSObject o = new JSObject(); if (error != null) o.put("error", error);
         // Kept until the game is listening, because a share can be what starts the app.

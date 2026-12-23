@@ -8,7 +8,7 @@ def adb(*a, ok=True):
     return out
 def sh(c, ok=True): return adb('shell', c, ok=ok).strip()
 def stop(why):
-    print(why); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[:3000]); print(sh('logcat -d', ok=False)[-6000:]); sys.exit(1)
+    print(why); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[-1500:]); print(sh('logcat -d -s Family Capacitor/Console Capacitor chromium AndroidRuntime ActivityTaskManager UriGrantsManagerService', ok=False)[-6000:]); sys.exit(1)
 def pic(name):
     d = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; open(f'phone/{name}.png', 'wb').write(d)
     im = Image.open(io.BytesIO(d)).convert('RGB'); s = im.resize((im.width * 300 // im.height, 300)); o = io.BytesIO(); s.save(o, 'WEBP', quality=60)
@@ -45,7 +45,7 @@ tap(right - 58 - gap * 5, 82); time.sleep(20); alive('in level 1'); pic('2_level
 sh('input keyevent KEYCODE_BACK'); time.sleep(8); alive('after back'); pic('4_back_in_camp')
 
 # Another app shares a voice note, as WhatsApp does: a content address with permission to read it once.
-def share(file, mime):
+def media(file):
     sh(f'mkdir -p /sdcard/Music'); adb('push', f'tests/sounds/{file}', f'/sdcard/Music/{file}')
     sh(f'content call --uri content://media --method scan_volume --arg external_primary', ok=False); sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music/{file}', ok=False); i = None
     for _ in range(20):
@@ -53,8 +53,13 @@ def share(file, mime):
         if m: i = m[1]; break
         time.sleep(1)
     if not i: stop(f'test set-up: {file} is not in the media library')
-    uri = f'content://media/external/audio/media/{i}'
-    print(sh(f'am start -W -a android.intent.action.SEND -t {mime} -d {uri} --eu android.intent.extra.STREAM {uri} --grant-read-uri-permission -n {APP}/.MainActivity'))
+    return f'content://media/external/audio/media/{i}'
+def send(uri, mime):
+    # Android does not let root pass on permission to read, so this is done as the ordinary shell user.
+    c = f'am start -W -a android.intent.action.SEND -t {mime} -d {uri} --eu android.intent.extra.STREAM {uri} --grant-read-uri-permission -n {APP}/.MainActivity'
+    print(sh(f"su shell sh -c '{c}' || su 2000 sh -c '{c}'"))
+def share(file, mime): send(media(file), mime)
+third = media('note.mp3')
 sh(f'am force-stop {APP}'); share('note.ogg', 'audio/ogg'); need('Which phrase', 60); pic('5_voice_note'); press('^Keep$'); need('Saved: 1 of 12'); time.sleep(1)
 one = notes(); print(one)
 if one.count('.wav') != 1 or 'ayeeyo/kaalay' not in one: stop('The voice note was not saved')
@@ -84,7 +89,7 @@ if notes() != two: stop('Recordings changed after starting the new version')
 
 # Full storage: a clear message, and the old recordings are untouched.
 free = int(sh("df -k /data | tail -1 | awk '{print $4}'")); sh(f'fallocate -l {max(free - 200, 1)}k /data/local/tmp/fill || dd if=/dev/zero of=/data/local/tmp/fill bs=1048576', ok=False); sh('dd if=/dev/zero of=/data/local/tmp/fill2 bs=4096', ok=False); sh('sync'); print('free now:', sh('df -k /data | tail -1'))
-print(sh(f'am start -W -a android.intent.action.SEND -t audio/mpeg --eu android.intent.extra.STREAM content://media/external/audio/media/$(content query --uri content://media/external/audio/media --projection _id | tail -1 | grep -o "[0-9]*$") --grant-read-uri-permission -d content://media/external/audio/media/$(content query --uri content://media/external/audio/media --projection _id | tail -1 | grep -o "[0-9]*$") -n {APP}/.MainActivity', ok=False))
+send(third, 'audio/mpeg')
 seen = find('phone is full', 40); pic('10_full'); same = notes() == two; sh('rm -f /data/local/tmp/fill /data/local/tmp/fill2', ok=False)
 if not same: stop('Full storage damaged a recording')
 print('Full storage message:', seen[0] if seen else 'NOT SEEN')

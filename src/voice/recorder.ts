@@ -1,3 +1,4 @@
+import { bytesOf } from './bytes';
 import { VoiceError } from './dsp';
 
 /** Records from the microphone. Android asks for permission here, and only here. */
@@ -21,7 +22,7 @@ export class Recorder {
   private close(): void { this.stream.getTracks().forEach((t) => t.stop()); void this.ctx.close().catch(() => undefined); }
   async stop(): Promise<Uint8Array> {
     if (this.rec.state !== 'inactive') await new Promise<void>((ok) => { this.rec.onstop = () => ok(); this.rec.stop(); setTimeout(ok, 2000); });
-    this.close(); return new Uint8Array(await new Blob(this.parts).arrayBuffer());
+    this.close(); return bytesOf(new Blob(this.parts));
   }
   cancel(): void { try { if (this.rec.state !== 'inactive') this.rec.stop(); } catch { /* already stopped */ } this.close(); }
 }

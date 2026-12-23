@@ -132,9 +132,16 @@ export abstract class Level extends CampSet {
     else if (this.status.phase === 'asking' && this.status.phrase === phrase) { this.repeat?.remove(); this.repeat = this.time.delayedCall(REPEAT_MS, () => { if (this.status.phase === 'asking') void this.say(phrase, false); }); }
   }
   private quiet(): void { this.repeat?.remove(); this.bubble?.destroy(); this.bubble = undefined; }
+  /** The shape of the bubble, painted once per width. Phaser's own round corners turn ragged on phones. */
+  private paper(w: number, h: number): string {
+    const k = this.view.res; const key = `bubble_${Math.round(w)}_${k}`; if (this.textures.exists(key)) return key;
+    const t = this.textures.createCanvas(key, Math.ceil((w + 8) * k), Math.ceil((h + 68) * k))!; const c = t.getContext(); c.scale(k, k); c.translate((w + 8) / 2, (h + 68) / 2);
+    const shape = (dy: number, tail: boolean) => { const x = w / 2, y = h / 2, r = 40; c.beginPath(); c.moveTo(-x + r, -y + dy); for (const [ax, ay, bx, by] of [[x, -y, x, y], [x, y, -x, y], [-x, y, -x, -y], [-x, -y, x, -y]] as const) c.arcTo(ax, ay + dy, bx, by + dy, r); c.closePath(); c.fill(); if (tail) { c.beginPath(); c.moveTo(-26, y - 4 + dy); c.lineTo(14, y - 4 + dy); c.lineTo(-14, y + 26 + dy); c.closePath(); c.fill(); } };
+    c.fillStyle = 'rgba(58,31,51,0.25)'; shape(6, false); c.fillStyle = css.cream; shape(0, true); t.refresh(); return key;
+  }
   private caption(text: string): void {
     const t = this.add.text(20, 0, text, { fontFamily: font.body, fontStyle: '700', fontSize: '42px', color: css.ink, padding: { x: 4, y: 6 } }).setOrigin(0.5).setResolution(this.view.res); const w = t.width + 120, h = 84;
-    const g = this.add.graphics(); g.fillStyle(0x3a1f33, 0.25).fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 40); g.fillStyle(0xfff3db, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 40).fillTriangle(-26, h / 2 - 4, 14, h / 2 - 4, -14, h / 2 + 26);
+    const g = this.add.image(0, 0, this.paper(w, h)).setScale(1 / this.view.res);
     const icon = this.add.image(-w / 2 + 46, 0, 'common', 'ico_novoice').setScale(0.34);
     const s = this.cameras.main.scrollX; const x = Phaser.Math.Clamp(this.ayeeyo.x + 20, s + w / 2 + 16, s + this.view.w - w / 2 - 16);
     this.bubble = this.add.container(x, 262, [g, icon, t]).setDepth(DEPTH.ui - 3).setScale(0.8); this.tweens.add({ targets: this.bubble, scale: 1, duration: 160, ease: 'Back.out' });

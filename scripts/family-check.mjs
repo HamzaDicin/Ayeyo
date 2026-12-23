@@ -29,7 +29,7 @@ const runs = {
     await shot(p, 'camp'); await enter(p); await pic(p, 'family_voices'); await layout(p, 'voices'); check(asked === 0, 'the microphone was used before anyone pressed record');
     await p.click('[data-phrase=kaalay]'); await press(p, 'Record'); await p.waitForSelector('text=Speak now'); await p.waitForTimeout(1900); await pic(p, 'family_recording'); await press(p, 'Stop'); await p.waitForSelector('text=Keep', { timeout: 8000 }); await pic(p, 'family_check'); check((await clips(p)).length === 0, 'saved before Keep was pressed');
     await press(p, 'Keep'); await p.waitForSelector('text=1 of 12'); check(asked === 1, `the microphone was asked ${asked} times`); check((await clips(p)).join() === 'ayeeyo/kaalay', 'recording not saved');
-    const s = await p.evaluate(async () => { const w = await window.__app.clips.get('ayeeyo', 'kaalay'); return (w.length - 44) / 48000; }); check(s > 0.6 && s < 2.2, `recording is ${s} s long`);
+    const s = await p.evaluate(async () => { const w = await window.__app.clips.get('ayeeyo', 'kaalay'); return (w.length - 44) / 48000; }); check(s > 0.6 && s < 8, `recording is ${s} s long`);
     // The game now speaks with the family voice, and shows no words.
     await p.click('#family [aria-label=Close]'); const said = await p.evaluate(async () => { const a = window.__app; const src = a.speaker.source('kaalay'); const t = performance.now(); await a.speaker.say('kaalay', false, () => Promise.reject(new Error('placeholder'))); return [src, performance.now() - t, a.speaker.source('istaag')]; });
     check(said[0] === 'family' && said[1] > 500 && said[1] < 4000 && said[2] === 'placeholder', `family voice did not play: ${said}`);

@@ -16,3 +16,6 @@ export function icon(name: Icon): SVGSVGElement {
 export function button(name: Icon | undefined, label: string, fn: () => void, cls = '', iconOnly = false): HTMLButtonElement {
   const b = el('button', cls, name && icon(name), !iconOnly && el('span', '', label)); b.type = 'button'; if (iconOnly) b.setAttribute('aria-label', label); b.onclick = fn; return b;
 }
+
+/** Like replaceChildren, which older phones do not have. */
+export function fill(parent: HTMLElement, ...kids: (Node | string | false | undefined)[]): void { while (parent.firstChild) parent.firstChild.remove(); add(parent, kids); }
