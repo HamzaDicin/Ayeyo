@@ -14,5 +14,7 @@ adb logcat -c
 pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
 python3 scripts/phone-check.py
 adb logcat -d > phone/log.txt
-if grep -E "FATAL EXCEPTION|ANR in $APP" phone/log.txt; then exit 1; fi
+# Every crash on the phone is shown with its details. It counts when it is in this app: Android names the program in the line after it.
+grep -A 12 "FATAL EXCEPTION" phone/log.txt | sed 's/^/CRASH /' || true
+if grep -E "AndroidRuntime: Process: $APP|ANR in $APP|Fatal signal.*(codkaayeeyo|$APP)|>>> $APP" phone/log.txt; then echo "This app crashed or froze"; exit 1; fi
 echo "Phone check passed"
