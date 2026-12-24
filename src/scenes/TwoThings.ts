@@ -13,7 +13,7 @@ export class TwoThings extends AtMarket {
     this.good('timir_soo_iibso', 'dates', 1210, top, 0.82); this.good('rooti_soo_iibso', 'bread', 1335, top, 0.82); this.good('bariis_soo_iibso', 'rice', 1460, top, 0.76);
     const well = Math.min(this.knows('timir_soo_iibso'), this.knows('bariis_soo_iibso')) >= 2; this.good('other_good', well ? 'sugar' : 'mangoes', 1582, top, well ? 0.84 : 0.8);
     this.ayeeyo = this.actor('ayeeyo', 890, 648, 0.88); this.nirig = this.actor('nirig', 1735, 690, 0.56).face(-1); this.child = this.actor('child', 1010, 712, 0.82).face(1);
-    this.toAyeeyo(); this.thank(372, 170);
+    this.toAyeeyo(); this.thank(392, 170);
     // A sack of rice on the ground, with somebody in it.
     this.prop('rice', 1588, 716, 1, 0.7); this.friend('mouse', 1600, 652, 0.6, { x: 1588, y: 662 }, (m) => { sound.star(6); this.peep(m, 0, -30); }, DEPTH.actors + 715);
     this.plants([['fg_sacks', 790, 0.95], ['fg_goods', 2270, 0.95]]);
