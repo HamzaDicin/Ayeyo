@@ -12,8 +12,10 @@ const sound = (n) => readFileSync(new URL(`../tests/sounds/${n}`, import.meta.ur
 const enter = async (p) => { const at = await scene(p, '(s) => s.edgeLeft() + 58'); await tap(p, at, 82); await play(p, 0.5); await p.waitForSelector('#family .sum', { timeout: slow * 5000 }); for (const d of await p.getAttribute('.sum', 'data-answer')) await p.click(`.pad button:has(span:text-is("${d}"))`); await p.waitForSelector('[data-phrase]'); };
 const press = (p, label) => p.click(`#family button:has-text("${label}")`);
 const clips = (p) => p.evaluate(() => window.__app.clips.all().map((c) => `${c.voice}/${c.phrase}`).sort());
+/** The land has loaded all its pictures. */
+const ready = (p) => p.waitForFunction(() => window.__game?.scene.isActive('reerka') || window.__game?.scene.isPaused('reerka'), null, { timeout: slow * 40000 });
 /** Another app shares files: they wait in the inbox when the game opens. */
-const share = async (p, names) => { await p.evaluate(async (list) => { let i = 0; for (const b of list) await window.__app.files.write(`inbox/${i++}`, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }, names.map(sound)); await p.reload(); await p.waitForFunction(() => window.__game?.scene.isActive('reerka') || window.__game?.scene.isPaused('reerka'), null, { timeout: slow * 40000 }); await p.waitForSelector('#family .list, #family .note', { timeout: slow * 15000 }); await p.evaluate(() => window.__game.loop.sleep()); };
+const share = async (p, names) => { await ready(p); await p.evaluate(async (list) => { let i = 0; for (const b of list) await window.__app.files.write(`inbox/${i++}`, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }, names.map(sound)); await p.reload(); await ready(p); await p.waitForSelector('#family .list, #family .note', { timeout: slow * 15000 }); await p.evaluate(() => window.__game.loop.sleep()); };
 const pic = (p, n) => p.screenshot({ path: `shots/${n}.png` });
 /** Every button is big enough and nothing sticks out of the screen. */
 const layout = async (p, where) => { const bad = await p.evaluate(() => [...document.querySelectorAll('#family button')].filter((b) => { const r = b.getBoundingClientRect(); return r.height < 55.5 || r.width < 55.5 || r.left < -1 || r.right > innerWidth + 1; }).map((b) => b.textContent)); check(!bad.length, `${where}: too small or off screen: ${bad.join(', ')}`);
