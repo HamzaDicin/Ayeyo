@@ -41,6 +41,13 @@ const runs = {
     await p.click('[data-phrase=istaag]'); await press(p, 'Record'); await p.waitForSelector('text=Speak now'); await p.evaluate(() => window.dispatchEvent(new Event('goback'))); await p.waitForTimeout(200); await p.evaluate(() => window.dispatchEvent(new Event('goback'))); await p.waitForSelector('[data-phrase=istaag]'); check((await clips(p)).length === 0, 'a cancelled recording was saved');
     await press(p, 'Settings'); await layout(p, 'settings'); await press(p, 'Français'); await p.waitForSelector('text=Réglages'); await pic(p, 'family_french'); await press(p, 'Progrès'); await p.waitForSelector('text=Rien pour'); await p.evaluate(() => window.dispatchEvent(new Event('goback'))); check(await p.evaluate(() => !document.querySelector('#family')), 'back did not close the family area'); await p.close(); return 'recording';
   },
+  /** While the parents' area covers the game, nothing is drawn behind it. */
+  async rest() {
+    const p = await page('rest', { context: await context() }); const frames = () => p.evaluate(async () => { const g = window.__game; const a = g.getFrame(); await new Promise((r) => setTimeout(r, 700)); return g.getFrame() - a; });
+    await p.evaluate(() => { window.__app.store.child.intro = true; window.__game.loop.wake(); }); check(await frames() > 0, 'test set-up: the game does not draw');
+    const at = await scene(p, '(s) => s.edgeLeft() + 58'); await tap(p, at, 82); await p.waitForSelector('#family', { timeout: slow * 8000 }); await p.waitForTimeout(400); const n = await frames(); check(n === 0, `the game drew ${n} pictures behind the parents' area`);
+    await p.click('#family [aria-label=Close]'); await p.waitForTimeout(500); check(await frames() > 0, 'the game does not draw again after the parents\' area'); await p.close(); return 'rest behind the parents\' area';
+  },
   async refused() {
     const p = await page('refused', { context: await context('fr-FR', []) }); await p.evaluate(() => { window.__app.store.child.intro = true; }); await p.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }); await enter(p); await p.click('[data-phrase=kaalay]'); await press(p, 'Enregistrer'); await p.waitForSelector('text=Le microphone n’est pas disponible'); await pic(p, 'family_refused');
     await p.click('#family [aria-label=Fermer]'); await play(p, 0.7); await tap(p, 500, 690); await play(p, 0.5); check(await scene(p, "(s) => s.child.mood === 'walk'"), 'after a refused microphone the game does not go on'); await p.close(); return 'microphone refused';

@@ -70,10 +70,11 @@ window.addEventListener('resize', () => {
 });
 
 // While parents are in the family area the game stands still. Paused scenes ignore taps; switching all input off would lose the lifted finger.
-let paused: Phaser.Scene[] = [];
+// Nothing is drawn behind it either: that would cost battery, and on slow phones the lists would stop moving.
+let paused: Phaser.Scene[] = []; let drawing = false;
 const family = new Family((open) => {
-  if (open) { app.speaker.stop(); paused = game.scene.getScenes(true); paused.forEach((s) => s.scene.pause()); music.duck(true); }
-  else { paused.forEach((s) => s.scene.resume()); music.duck(false); const camp = paused.find((s) => s.scene.key === 'reerka'); if (camp) camp.scene.start(app.store.child.intro ? 'reerka' : 'opening'); paused = []; }
+  if (open) { app.speaker.stop(); paused = game.scene.getScenes(true); paused.forEach((s) => s.scene.pause()); music.duck(true); drawing = game.loop.running; game.loop.sleep(); game.canvas.style.visibility = 'hidden'; }
+  else { game.canvas.style.visibility = ''; if (drawing) game.loop.wake(); paused.forEach((s) => s.scene.resume()); music.duck(false); const camp = paused.find((s) => s.scene.key === 'reerka'); if (camp) camp.scene.start(app.store.child.intro ? 'reerka' : 'opening'); paused = []; }
 });
 app.openFamily = () => family.open();
 game.events.once('booted', () => { void family.received(); onShared((error) => void family.received(error)); });

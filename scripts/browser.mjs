@@ -23,7 +23,8 @@ export async function openBrowser(extra = []) {
     const p = await ctx.newPage(); p.setDefaultTimeout(slow * 9000); await p.addInitScript(old); if (init) await p.addInitScript(init);
     p.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' || /missing|Failed/i.test(m.text())) problems.push(`${name}: ${m.text()}`); });
-    p.on('requestfailed', (r) => problems.push(`${name}: could not load ${r.url()}`));
+    // A page that is closed or opened again stops loading its own pictures; that is no missing file.
+    p.on('requestfailed', (r) => r.url().startsWith('blob:') && /ABORTED/.test(r.failure()?.errorText ?? '') || problems.push(`${name}: could not load ${r.url()}`));
     p.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) problems.push(`${name}: asked the network for ${r.url()}`); });
     await p.goto(`${url}?scene=${scene}`); await p.waitForFunction((s) => window.__game?.scene.isActive(s), scene, { timeout: slow * 40000 });
     // Drawing is slow without a graphics card, so the game only draws when a picture is taken.
