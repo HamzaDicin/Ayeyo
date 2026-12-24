@@ -7,8 +7,15 @@ def adb(*a, ok=True):
     if ok and r.returncode: raise SystemExit(f'adb {a} failed: {out} {r.stderr.decode(errors="replace")}')
     return out
 def sh(c, ok=True): return adb('shell', c, ok=ok).strip()
+def why_gone():
+    # If this app crashed, froze or was closed by the phone, this says so and why.
+    log = sh('logcat -d -b all', ok=False); open('phone/log_failed.txt', 'w').write(log)
+    for l in [l for l in log.splitlines() if re.search(r'ANR in|am_anr|am_crash|am_kill|am_proc_died|Force finishing|Fatal signal|FATAL EXCEPTION|lowmemorykiller|Reason:|Renderer process|has died|OutOfMemory|Input dispatching|cpu.*TOTAL|Load:', l)][-60:]: print('GONE', l[:400])
+    print('GONE', sh(f'dumpsys activity exit-info {APP}', ok=False)[:3000])
+    t = sh('ls -t /data/anr | head -1', ok=False)
+    if t: print('GONE', '\nGONE '.join(sh(f'grep -A 45 -m 1 \'"main" prio\' /data/anr/{t}', ok=False).splitlines()))
 def stop(why):
-    print(why); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[-1500:]); print(sh('logcat -d -s Family Capacitor/Console Capacitor chromium ActivityTaskManager UriGrantsManagerService', ok=False)[-6000:]); sys.exit(1)
+    print(why); why_gone(); pic('failed'); print(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml', ok=False)[-1500:]); print(sh('logcat -d -s Family Capacitor/Console Capacitor chromium ActivityTaskManager UriGrantsManagerService', ok=False)[-6000:]); sys.exit(1)
 def pic(name):
     d = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; open(f'phone/{name}.png', 'wb').write(d)
     im = Image.open(io.BytesIO(d)).convert('RGB'); s = im.resize((im.width * 300 // im.height, 300)); o = io.BytesIO(); s.save(o, 'WEBP', quality=60)
