@@ -4,6 +4,8 @@ set -euo pipefail
 APP=com.codkaayeeyo.app; DATA=/data/data/$APP/files/family; mkdir -p phone
 adb root >/dev/null || true; sleep 3; adb wait-for-device
 adb shell svc wifi disable || true; adb shell svc data disable || true; adb shell cmd connectivity airplane-mode enable || true
+# A phone that has just started needs a moment to switch its network off.
+for _ in $(seq 20); do adb shell ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1 || break; sleep 3; done
 if adb shell ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; then echo "The phone still has a network, so the test would prove nothing"; exit 1; fi
 adb install -r out/*.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
