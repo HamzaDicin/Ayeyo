@@ -111,13 +111,13 @@ jobs:
         with: { name: apk-for-emulator, path: out, retention-days: 1 }
 
   phone:
-    name: Emulated phone, Android API ${{ matrix.api }}, airplane mode
+    name: Emulated phone, Android API ${{ matrix.api }}, airplane mode, try ${{ matrix.try }}
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix: { api: [29, 35] }
+      matrix: { api: [29, 35], try: [1], include: [{ api: 35, try: 2 }, { api: 35, try: 3 }] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -138,4 +138,4 @@ jobs:
           script: bash scripts/phone-check.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "phone-screenshots-api${{ matrix.api }}", path: phone }
+        with: { name: "phone-screenshots-api${{ matrix.api }}-${{ matrix.try }}", path: phone }

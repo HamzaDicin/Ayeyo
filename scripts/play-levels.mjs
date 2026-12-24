@@ -22,7 +22,7 @@ async function friend(p, id) {
 async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infinity, until }) {
   const asked = []; let taps = 0, helpSeen = 0;
   for (let round = 0; round < 60; round++) {
-    if (await play(p, 40, `(s) => s.status?.phase === 'over' || s.waitingFor?.length > 0 || s.task`) < 0) { check(false, `${name}: nothing to tap for 40 seconds after ${asked.join(', ')}`); return asked; }
+    if (await play(p, 40, `(s) => s.status?.phase === 'over' || s.waitingFor?.length > 0 || s.task`) < 0) { check(false, `${name}: nothing to tap for 40 seconds after ${asked.join(', ')} ${await p.evaluate(() => { const g = window.__game; return JSON.stringify({ quest: window.__app.store.child.quest?.done, scenes: g.scene.scenes.filter((s) => s.sys.settings.status > 0 && s.sys.settings.status < 8).map((s) => ({ key: s.scene.key, status: s.sys.settings.status, loading: s.load?.totalToLoad - s.load?.totalComplete, phase: s.status?.phase, phrase: s.status?.phrase, child: [s.child?.x, s.child?.mood], tweens: s.tweens?.getTweens?.().length, waits: s.time?._active?.length })) }); })}`); return asked; }
     const s = await status(p); if (until ? await p.evaluate(until) : s.phase === 'over') return asked; if (s.phase === 'over') { await play(p, 0.5); continue; }
     const job = await scene(p, '(s) => s.task && { ...s.task, x: s.task.x - s.cameras.main.scrollX }'); if (job) { if (shots.task) { await shot(p, shots.task); delete shots.task; } await tap(p, job.x, job.y); await play(p, 0.4); round--; if (++taps > 400) { check(false, `${name}: the work never ends`); return asked; } continue; }
     if (s.free) { const t = (await scene(p, `(s) => s.places.filter((q) => q.full).map((q) => q.target.key)`))[0]; const it = (await targets(p)).find((q) => q.key === t); await tap(p, it.free.x, it.free.y); await play(p, 0.4); continue; }
@@ -95,6 +95,6 @@ const runs = {
     await goTo(q, 'reerka_2'); const again = await finish(q, 'level 2, later visit', { shots: { 3: 'level2_later' } }); check(again.includes('fadhiiso'), 'level 2, later visit: the weak phrase from level 1 did not come back'); await q.close(); return `closed and reopened, later visit: ${again.length} questions`;
   },
 };
-const queue = Object.entries(runs).filter(([k]) => !only.length || only.some((o) => (o === 'first' ? !/^(ceelka|suuqa)/.test(k) : k.startsWith(o)))); const said = [];
+const queue = Object.entries(runs).filter(([k]) => !only.length || only.some((o) => (o === 'first' ? !/^(ceelka|suuqa)/.test(k) : k.startsWith(o)))); const said = []; check(queue.length, `no run is called ${only}`);
 await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) { const [k, f] = queue.shift(); try { said.push(await f()); } catch (e) { check(false, `${k}: ${e.message}`); } } }));
 await close(); console.log(said.join('\n')); report('Every level can be finished.');

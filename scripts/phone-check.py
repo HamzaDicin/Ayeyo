@@ -10,7 +10,7 @@ def sh(c, ok=True): return adb('shell', c, ok=ok).strip()
 def why_gone():
     # If this app crashed, froze or was closed by the phone, this says so and why.
     log = sh('logcat -d -b all', ok=False); open('phone/log_failed.txt', 'w').write(log)
-    for l in [l for l in log.splitlines() if re.search(r'ANR in|am_anr|am_crash|am_kill|am_proc_died|Force finishing|Fatal signal|FATAL EXCEPTION|lowmemorykiller|Reason:|Renderer process|has died|OutOfMemory|Input dispatching|cpu.*TOTAL|Load:', l)][-60:]: print('GONE', l[:400])
+    for l in [l for l in log.splitlines() if re.search(r'ANR in|am_anr|am_crash|Fatal signal|FATAL EXCEPTION|lowmemorykiller|Renderer process|OutOfMemory|Input dispatching|Load:|>>>|Abort message|(am_kill|am_proc_died|am_wtf|Force finishing|has died|exited due|Process).*(codkaayeeyo|webview|chromium)', l)][-60:]: print('GONE', l[:400])
     print('GONE', sh(f'dumpsys activity exit-info {APP}', ok=False)[:3000])
     t = sh('ls -t /data/anr | head -1', ok=False)
     if t: print('GONE', '\nGONE '.join(sh(f'grep -A 45 -m 1 \'"main" prio\' /data/anr/{t}', ok=False).splitlines()))
@@ -102,9 +102,14 @@ broken = media('note.ogg', 'broken.ogg'); sh('echo only words, no sound > /sdcar
 # Microphone: only when record is pressed, and the game goes on after a refusal.
 if granted(): stop('The microphone was allowed too early')
 def phrase(text):
-    for _ in range(8):
+    for _ in range(10):
+        alive('in the list of phrases')
         f = [b for t, b in nodes() if re.match(text, t) and b[3] - b[1] > 20 and b[3] < H - 10]
-        if f: sh(f'input tap {(f[0][0] + f[0][2]) // 2} {(f[0][1] + f[0][3]) // 2}'); return
+        if f:
+            # While the list still glides, a tap only stops it, so it is tapped again until the phrase opens.
+            time.sleep(1.5); sh(f'input tap {(f[0][0] + f[0][2]) // 2} {(f[0][1] + f[0][3]) // 2}')
+            if find('^Record$', 12): return
+            alive('after choosing a phrase'); continue
         sh(f'input swipe {W // 2} {H * 3 // 4} {W // 2} {H // 3} 400'); time.sleep(1)
     stop(f'Phrase not in the list: {text}')
 phrase('Istaag'); press('^Record$'); need("(?i)don.t allow|^deny$", 20); pic('7_microphone_question'); press("(?i)don.t allow|^deny$"); need('microphone is not available'); pic('8_microphone_refused')
