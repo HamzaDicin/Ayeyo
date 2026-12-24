@@ -14,12 +14,6 @@ const runs = {
     await tap(p, await bead(p, 1), 82); await play(p, 1); check(await p.evaluate(() => window.__game.scene.isActive('reerka')), 'camp: a closed level opened');
     await tap(p, await bead(p, 0), 82); await play(p, 0.5); await p.waitForFunction(() => { window.__game.scene.update(0, 33); return window.__game.scene.isActive('reerka_1'); }, null, { timeout: slow * 20000 });
   },
-  async xeebta() { const p = await page('xeebta', { scene: 'xeebta' }); await play(p, 3); await shot(p, 'xeebta'); await tapWorld(p, 1640, 680); await play(p, 2); check(await scene(p, '(s) => s.speed') > 20, 'xeebta: the dhow did not sail'); },
-  async jidka() {
-    const p = await page('jidka', { scene: 'jidka' }); await play(p, 3.5); await shot(p, 'jidka'); const stars = await scene(p, '(s) => s.stars.map((q) => [q.x, q.y])');
-    for (const [x, y] of stars) await tap(p, x, y);
-    await play(p, 0.8); check(await scene(p, '(s) => s.lit.size') === stars.length, 'jidka: some stars could not be tapped');
-  },
   async small() {
     const p = await page('small', { size: [640, 480] }); await play(p, 3); await shot(p, 'small_4x3');
     await p.setViewportSize({ width: 960, height: 400 }); await p.waitForTimeout(300); await play(p, 1); await shot(p, 'after_resize');

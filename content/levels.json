@@ -405,7 +405,7 @@
     "toos_u_soco"
    ],
    "beads": 3,
-   "hidden": "A seagull asleep on the mast"
+   "hidden": "A seagull asleep on a post"
   },
   {
    "id": "xeebta_4",
@@ -467,8 +467,8 @@
    "hidden": "The dolphin in every picture"
   },
   {
-   "id": "jidka_xiddigaha_1",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_1",
+   "land": "jidka",
    "number": 1,
    "name": "The caravan sets out",
    "game": "Lead the caravan",
@@ -487,8 +487,8 @@
    "hidden": "Two eyes: a friendly owl"
   },
   {
-   "id": "jidka_xiddigaha_2",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_2",
+   "land": "jidka",
    "number": 2,
    "name": "Reading the sky",
    "game": "Find in the sky",
@@ -507,8 +507,8 @@
    "hidden": "A shooting star"
   },
   {
-   "id": "jidka_xiddigaha_3",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_3",
+   "land": "jidka",
    "number": 3,
    "name": "Star pictures",
    "game": "Join the stars",
@@ -527,8 +527,8 @@
    "hidden": "A star shaped like a bead"
   },
   {
-   "id": "jidka_xiddigaha_4",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_4",
+   "land": "jidka",
    "number": 4,
    "name": "The dark valley",
    "game": "Two-step directions",
@@ -547,8 +547,8 @@
    "hidden": "Fireflies that follow the child"
   },
   {
-   "id": "jidka_xiddigaha_5",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_5",
+   "land": "jidka",
    "number": 5,
    "name": "Around the fire",
    "game": "Settle the camp",
@@ -569,14 +569,14 @@
    "hidden": "The nirig, asleep and snoring"
   },
   {
-   "id": "jidka_xiddigaha_6",
-   "land": "jidka_xiddigaha",
+   "id": "jidka_6",
+   "land": "jidka",
    "number": 6,
    "name": "Story: the night the moon hid",
    "game": "Story challenge and finale",
    "play": "Put 5 pictures in order. The necklace is whole. Then Ayeeyo asks, and the child tells her a story.",
    "teaches": [
-    "story_jidka_xiddigaha"
+    "story_jidka"
    ],
    "returns": [
     "xiddigta_dhalaalka",

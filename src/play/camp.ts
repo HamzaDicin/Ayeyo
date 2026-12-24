@@ -7,6 +7,7 @@ export const ITEMS: readonly Item[] = [
   { id: 'mat', price: 2, x: 1120, y: 716 }, { id: 'goats', price: 3, x: 1640, y: 650 }, { id: 'pot', price: 3, x: 1010, y: 640 }, { id: 'trees', price: 3, x: 330, y: 612 },
   { id: 'bands', price: 4, x: 560, y: 480 }, { id: 'sheep', price: 4, x: 1960, y: 660 }, { id: 'cloth', price: 4, x: 1800, y: 606 }, { id: 'fence', price: 4, x: 2130, y: 606 }, { id: 'lanterns', price: 5, x: 1430, y: 400 }, { id: 'camel', price: 6, x: 2370, y: 640 },
   { id: 'jars', price: 5, x: 700, y: 640, land: 'ceelka' }, { id: 'awning', price: 7, x: 1255, y: 600, land: 'suuqa' },
+  { id: 'boat', price: 7, x: 190, y: 690, land: 'xeebta' }, { id: 'stars', price: 8, x: 868, y: 470, land: 'jidka' },
 ];
 /** What this child can build now, or already has. */
 export const offered = (c: Child): Item[] => ITEMS.filter((i) => !i.land || isOpen(c, i.land) || c.built.includes(i.id));

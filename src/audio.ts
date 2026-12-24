@@ -71,6 +71,8 @@ export const sound = {
   /** Milk in a wooden bowl. */
   milk: () => { hiss(0.16, 0.3, 2600); tone(620, 0.12, 0.25, 'sine', 420, 0.09); },
   camel: () => tone(150, 0.7, 0.4, 'sawtooth', 95),
+  /** An owl, far away in the night, and crickets. */
+  owl: () => { tone(392, 0.22, 0.4, 'sine', 370); tone(370, 0.5, 0.45, 'sine', 330, 0.34); for (let i = 0; i < 6; i++) tone(2900, 0.05, 0.08, 'triangle', 2900, 0.9 + i * 0.09); },
   gulp: () => [0, 0.17, 0.34].forEach((d) => tone(210, 0.12, 0.6, 'sine', 130, d)),
   thunder: () => { hiss(1.6, 0.35, 160); tone(70, 1.1, 0.4, 'sine', 45); },
   /** A gentle "not that one": never a buzzer. */

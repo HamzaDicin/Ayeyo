@@ -2,7 +2,7 @@
 
 "Grandma's Voice": an Android game that teaches spoken Somali to children aged 5 to 11. Ayeeyo's voice is the map, and families can use their own grandmother's recordings.
 
-**Now: milestone 4, Ceelka and Suuqa.** Three lands with 18 levels: the camp, the well (numbers, order, water) and the market (food, politeness, lists to remember, counting coins). The well opens after the story of Reerka, the market after the story of the well.
+**Now: milestone 5, Xeebta, Jidka Xiddigaha and the finale.** All five lands with 30 levels: the camp, the well (numbers, order, water), the market (food, politeness, lists, coins), the coast (left, right, straight on, weather) and the road of stars (the sky, two-part directions, settling the camp). Each land opens after the story of the one before. At the end the necklace is whole and the child tells Ayeeyo a story, which a parent can send.
 
 | Read | What it is |
 |---|---|

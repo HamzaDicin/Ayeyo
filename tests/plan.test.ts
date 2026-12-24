@@ -6,7 +6,7 @@ import { fresh, record } from '../src/learn/memory';
 import { Session } from '../src/learn/session';
 import { BUILT, goatsFor, plan } from '../src/levels/plan';
 
-it('has all 6 levels of the first three lands, in the order of travel', () => expect([...BUILT]).toEqual(['reerka', 'ceelka', 'suuqa'].flatMap((land) => [1, 2, 3, 4, 5, 6].map((n) => `${land}_${n}`))));
+it('has all 6 levels of all five lands, in the order of travel', () => expect([...BUILT]).toEqual(['reerka', 'ceelka', 'suuqa', 'xeebta', 'jidka'].flatMap((land) => [1, 2, 3, 4, 5, 6].map((n) => `${land}_${n}`))));
 it('leaves out the blue mat until the owner has corrected it', () => { expect(approved('derinta_buluug')).toBe(false); expect(plan('reerka_5', {}, '2026-01-01').some((s) => s.phrase === 'derinta_buluug')).toBe(false); });
 const DAY = '2026-01-01'; const none = {};
 describe.each(BUILT)('%s', (id) => {
@@ -14,6 +14,9 @@ describe.each(BUILT)('%s', (id) => {
   it('teaches what the level list promises, as far as the owner has approved it', () => {
     const p = plan(id, none, DAY); const asked = new Set(p.map((s) => s.phrase)); const story = content.stories.find((s) => s.id === info.teaches[0]);
     for (const t of story ? story.sentences.map((s) => s.id) : info.teaches.filter(approved)) { expect(asked.has(t), t).toBe(true); expect(!!p.find((s) => s.phrase === t)!.intro, `${t} is shown before it is asked`).toBe(!story); }
+  });
+  it('brings back the phrases of other levels that the level list promises', () => {
+    if (!/^(xeebta|jidka)_[1-5]/.test(id)) return; const asked = new Set(plan(id, none, DAY).map((s) => s.phrase)); for (const r of info.returns) expect(asked.has(r), r).toBe(true);
   });
   it('uses only phrases the owner has approved', () => {
     for (const s of plan(id, none, DAY)) expect(sayings.get(s.phrase)?.reviewed, s.phrase).toBe(true);

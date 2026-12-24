@@ -4,7 +4,7 @@ import { size } from '../style/tokens';
 import { CampSet } from './CampSet';
 import { DEPTH } from './Land';
 
-const COLORS = [0xe8851c, 0x3aa6bd, 0xd2473a, 0x9a4080, 0x55a060];
+export const COLORS = [0xe8851c, 0x3aa6bd, 0xd2473a, 0x9a4080, 0x55a060];
 /** Shown once: the great wind takes the beads of Ayeeyo's necklace to five lands. Without words, so every child understands it. */
 export class Opening extends CampSet {
   private gone = false;

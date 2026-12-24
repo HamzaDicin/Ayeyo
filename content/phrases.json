@@ -533,7 +533,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "dir_back",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "doonta_fuul",
@@ -543,7 +543,7 @@
    "land": "xeebta",
    "difficulty": 1,
    "image": "dhow",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xeebta_tag",
@@ -553,7 +553,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "shore",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "shiraaca_kor",
@@ -563,7 +563,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "sail_up",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "shiraaca_deji",
@@ -573,7 +573,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "sail_down",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "tartiib_u_soco",
@@ -583,7 +583,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "slow",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dhakhso_kaalay",
@@ -593,7 +593,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "fast",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "halkan_ku_joogso",
@@ -603,7 +603,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "stop_here",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dhagaxa_ka_fogow",
@@ -613,7 +613,7 @@
    "land": "xeebta",
    "difficulty": 3,
    "image": "rock",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dabayl_dhacaysa",
@@ -623,7 +623,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "wind",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "roob_daaya",
@@ -633,7 +633,7 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "rain",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "qorraxdu_soo_baxday",
@@ -643,7 +643,7 @@
    "land": "xeebta",
    "difficulty": 3,
    "image": "sun",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "kalluun_soo_qabo",
@@ -653,167 +653,167 @@
    "land": "xeebta",
    "difficulty": 2,
    "image": "fish",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xiddigaha_eeg",
    "somali": "Xiddigaha eeg",
    "english": "Look at the stars",
    "french": "Regarde les étoiles",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 1,
    "image": "stars",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "i_raac",
    "somali": "I raac",
    "english": "Follow me",
    "french": "Suis-moi",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 1,
    "image": "follow",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "geela_hoggaami",
    "somali": "Geela hoggaami",
    "english": "Lead the camels",
    "french": "Conduis les chameaux",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "caravan",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dayaxa_raac",
    "somali": "Dayaxa raac",
    "english": "Follow the moon",
    "french": "Suis la lune",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 1,
    "image": "moon",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "aamus_dhegayso",
    "somali": "Aamus oo dhegayso",
    "english": "Be quiet and listen",
    "french": "Tais-toi et écoute",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "listen",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "maxaad_aragtaa",
    "somali": "Maxaad aragtaa?",
    "english": "What do you see?",
    "french": "Que vois-tu ?",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "see",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xiddigtu_xaggee",
    "somali": "Xiddigtu waa xaggee?",
    "english": "Where is the star?",
    "french": "Où est l'étoile ?",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "star_where",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "saddex_xiddigood",
    "somali": "Saddex xiddigood tiri",
    "english": "Count three stars",
    "french": "Compte trois étoiles",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "stars_3",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xiddigaha_isku_xir",
    "somali": "Xiddigaha isku xir",
    "english": "Join the stars together",
    "french": "Relie les étoiles",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "star_join",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xiddigta_dhalaalka",
    "somali": "Xiddigta ugu dhalaalka badan raac",
    "english": "Follow the brightest star",
    "french": "Suis l'étoile la plus brillante",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 3,
    "image": "star_bright",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "midig_kadib_toos",
    "somali": "Midig u leexo, ka dibna toos u soco",
    "english": "Turn right, then go straight",
    "french": "Tourne à droite, puis va tout droit",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 3,
    "image": "dir_right_straight",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dabka_ag_fadhiiso",
    "somali": "Dabka ag fadhiiso",
    "english": "Sit by the fire",
    "french": "Assieds-toi près du feu",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "fire_sit",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "nirigga_dabool",
    "somali": "Nirigga bustaha ku dabool",
    "english": "Cover the baby camel with the blanket",
    "french": "Couvre le chamelon avec la couverture",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 3,
    "image": "blanket",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "ha_baqin",
    "somali": "Ha baqin, waan kula joogaa",
    "english": "Don't be afraid, I am with you",
    "french": "N'aie pas peur, je suis avec toi",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 3,
    "image": "comfort",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "sheeko_ii_sheeg",
    "somali": "Sheeko ii sheeg",
    "english": "Tell me a story",
    "french": "Raconte-moi une histoire",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 2,
    "image": "story",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "habeen_wanaagsan",
    "somali": "Habeen wanaagsan",
    "english": "Good night",
    "french": "Bonne nuit",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "difficulty": 1,
    "image": "night",
-   "reviewed": false
+   "reviewed": true
   }
  ],
  "stories": [
@@ -929,7 +929,7 @@
    "id": "story_xeebta",
    "land": "xeebta",
    "title": "The voice in the fog",
-   "reviewed": false,
+   "reviewed": true,
    "sentences": [
     {
      "id": "story_xeebta_1",
@@ -962,41 +962,41 @@
    ]
   },
   {
-   "id": "story_jidka_xiddigaha",
-   "land": "jidka_xiddigaha",
+   "id": "story_jidka",
+   "land": "jidka",
    "title": "The night the moon hid",
-   "reviewed": false,
+   "reviewed": true,
    "sentences": [
     {
-     "id": "story_jidka_xiddigaha_1",
+     "id": "story_jidka_1",
      "somali": "Habeen baa safarku baxay.",
      "english": "One night, the caravan set out.",
      "french": "Une nuit, la caravane est partie.",
      "image": "story_set_out"
     },
     {
-     "id": "story_jidka_xiddigaha_2",
+     "id": "story_jidka_2",
      "somali": "Dayaxu wuu qarsoomay.",
      "english": "The moon hid.",
      "french": "La lune s'est cachée.",
      "image": "story_moon_hid"
     },
     {
-     "id": "story_jidka_xiddigaha_3",
+     "id": "story_jidka_3",
      "somali": "Nirigga ayaa xiddig dhalaalaysa arkay.",
      "english": "The baby camel saw a shining star.",
      "french": "Le chamelon a vu une étoile brillante.",
      "image": "story_saw_star"
     },
     {
-     "id": "story_jidka_xiddigaha_4",
+     "id": "story_jidka_4",
      "somali": "Safarkii xiddigta ayuu raacay.",
      "english": "The caravan followed the star.",
      "french": "La caravane a suivi l'étoile.",
      "image": "story_follow_star"
     },
     {
-     "id": "story_jidka_xiddigaha_5",
+     "id": "story_jidka_5",
      "somali": "Subaxdii ayay reerka yimaadeen.",
      "english": "In the morning they reached the camp.",
      "french": "Au matin, ils sont arrivés au campement.",
@@ -1008,7 +1008,7 @@
  "toFill": [
   {
    "id": "riddle_1",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "kind": "riddle",
    "somali": "",
    "english": "",
@@ -1019,7 +1019,7 @@
   },
   {
    "id": "riddle_2",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "kind": "riddle",
    "somali": "",
    "english": "",
@@ -1030,7 +1030,7 @@
   },
   {
    "id": "riddle_3",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "kind": "riddle",
    "somali": "",
    "english": "",
@@ -1084,8 +1084,8 @@
    "reviewed": false
   },
   {
-   "id": "proverb_jidka_xiddigaha",
-   "land": "jidka_xiddigaha",
+   "id": "proverb_jidka",
+   "land": "jidka",
    "kind": "proverb",
    "somali": "",
    "english": "",
@@ -1096,7 +1096,7 @@
   },
   {
    "id": "story_opening",
-   "land": "jidka_xiddigaha",
+   "land": "jidka",
    "kind": "formula",
    "somali": "",
    "english": "",

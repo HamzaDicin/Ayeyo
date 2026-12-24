@@ -71,6 +71,11 @@ describe('the story', () => {
   });
 });
 
+describe('the longest story', () => {
+  const s = [1, 2, 3, 4, 5].map((n) => `story_jidka_${n}`);
+  it('has five sentences, told in order first, and then mixed', () => { const p = plan('jidka_6', {}, DAY).map((q) => q.phrase); expect(p.slice(0, 5)).toEqual(s); expect(new Set(p.slice(5)).size).toBeGreaterThanOrEqual(3); const known = Object.fromEntries(s.map((id) => [id, met(4)])); for (let i = 0; i < 20; i++) { const q = plan('jidka_6', known, DAY).map((x) => x.phrase); expect(q.slice(0, 5)).toEqual(s); expect(q[5]).not.toBe(s[4]); } });
+});
+
 describe('time for today', () => {
   it('counts per day and starts again tomorrow', () => {
     const c = kid(); tick(c, 14 * 60, DAY); expect(isOver(c, 15, DAY)).toBe(false); tick(c, 60, DAY); expect(isOver(c, 15, DAY)).toBe(true); expect(isOver(c, 0, DAY)).toBe(false); expect(isOver(c, 15, '2026-03-03')).toBe(false);

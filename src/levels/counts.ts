@@ -2,7 +2,7 @@
 export interface Count { /** Undefined: any one kind of thing. */ kind?: string; n: number }
 export const COUNTS: Readonly<Record<string, Count | undefined>> = {
   hal_wadaan: { kind: 'bucket', n: 1 }, laba_wadaan: { kind: 'bucket', n: 2 }, saddex_wadaan: { kind: 'bucket', n: 3 }, shan_wadaan: { kind: 'bucket', n: 5 },
-  afar_riyood: { kind: 'goat', n: 4 }, lix_laxood: { kind: 'sheep', n: 6 }, toddoba_dhagax: { kind: 'stone', n: 7 }, siddeed_koob: { kind: 'cup', n: 8 }, sagaal_haamood: { kind: 'vessel', n: 9 }, ilaa_toban: { n: 10 }, laba_cambe: { kind: 'mango', n: 2 },
+  afar_riyood: { kind: 'goat', n: 4 }, lix_laxood: { kind: 'sheep', n: 6 }, toddoba_dhagax: { kind: 'stone', n: 7 }, siddeed_koob: { kind: 'cup', n: 8 }, sagaal_haamood: { kind: 'vessel', n: 9 }, ilaa_toban: { n: 10 }, laba_cambe: { kind: 'mango', n: 2 }, saddex_xiddigood: { kind: 'star', n: 3 },
 };
 export const MOST = 10;
 /** What to count out for a phrase. The money depends on what the seller asks for. */

@@ -8,7 +8,7 @@ import { Session } from '../learn/session';
 import { plan, type LevelId } from '../levels/plan';
 import { finished, stage } from '../play/companion';
 import { here } from '../play/here';
-import { landOf, levelsOf } from '../play/lands';
+import { afterStory, landOf, levelsOf } from '../play/lands';
 import { QUEST_BEADS, questToday } from '../play/quest';
 import { isOver } from '../play/time';
 import type { Rig } from '../rig/Rig';
@@ -142,7 +142,7 @@ export abstract class Level extends CampSet {
     if (!next) here.land = undefined; const x = this.view.w / 2;
     if (tired) { this.homeOnly(x); return; }
     this.button(x - 100, 330, 'ico_again', () => this.scene.restart({}));
-    this.big(x + 70, next ? 'ico_play' : 'ico_letter', () => this.scene.start(next ?? 'letter', { land }));
+    this.big(x + 70, next ? 'ico_play' : afterStory(land) === 'finale' ? 'ico_necklace' : 'ico_letter', () => this.scene.start(next ?? afterStory(land), { land }));
   }
   private homeOnly(x: number): void { this.big(x, 'ico_reerka', () => this.scene.start('reerka')); }
   /** The button that leads on, bigger than the others and never quite still. */
@@ -274,9 +274,9 @@ export abstract class Level extends CampSet {
   }
   private sparkle(t: Target): void { const at = t.at(); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; const s = this.add.image(at.x, at.y, 'common', 'star').setScale(0.36).setDepth(DEPTH.front); this.tweens.add({ targets: s, x: at.x + Math.cos(a) * 95, y: at.y + Math.sin(a) * 78, scale: 0, angle: 120, duration: 620, ease: 'Quad.out', onComplete: () => s.destroy() }); } }
   /** The hidden thing of this level. */
-  protected secret(o: Phaser.GameObjects.Image | Rig, x: number, y: number, react: () => void): void {
+  protected secret(o: Phaser.GameObjects.Image | Rig, x: number, y: number, react: () => void): Phaser.GameObjects.Zone {
     const z = this.add.zone(x, y, size.minTouch, size.minTouch).setInteractive().setDepth(DEPTH.front).setName('friend');
     z.on('pointerdown', (_p: unknown, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.ripple(x - this.cameras.main.scrollX, y); react(); const f = app.store.child.found; if (!f.includes(this.level)) { f.push(this.level); sound.wonder(); void app.store.save(); this.sparkle({ phrase: '', at: () => ({ x, y }), w: 1, h: 1 }); } });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => o.destroy());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => o.destroy()); return z;
   }
 }

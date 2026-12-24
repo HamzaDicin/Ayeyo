@@ -5,9 +5,11 @@ import { H, WORLD } from '../view';
 import { landOf } from '../play/lands';
 import { DEPTH, Land } from './Land';
 
-export type Sky = 'day' | 'dusk' | 'night' | 'rain';
+export type Sky = 'day' | 'dusk' | 'night' | 'rain' | 'starlight';
 /** What the light does to all colours, how many stars there are, and how much the fire shines. */
-const LIGHT: Record<Sky, { tint: number; stars: number; fire: number }> = { day: { tint: 0xffffff, stars: 0, fire: 0 }, dusk: { tint: 0xf0b4a4, stars: 0.35, fire: 0.45 }, night: { tint: 0x6470b8, stars: 1, fire: 0.8 }, rain: { tint: 0xa9b3c8, stars: 0, fire: 0.2 } };
+const LIGHT: Record<Sky, { tint: number; stars: number; fire: number }> = { day: { tint: 0xffffff, stars: 0, fire: 0 }, dusk: { tint: 0xf0b4a4, stars: 0.35, fire: 0.45 }, night: { tint: 0x6470b8, stars: 1, fire: 0.8 }, rain: { tint: 0xa9b3c8, stars: 0, fire: 0.2 },
+  // The road of stars is painted as night already: only the fire shines more.
+  starlight: { tint: 0xffffff, stars: 0, fire: 0.7 } };
 
 /** Light, weather and dust of every land, and everything that stands in the camp: used by the camp itself and by all levels. */
 export abstract class CampSet extends Land {
@@ -23,6 +25,11 @@ export abstract class CampSet extends Land {
     this.prop('tree_big', tree, 606, 1, 1, DEPTH.actors + 560);
     this.hut = this.prop(app.store.child.built.includes('bands') ? 'aqal' : 'aqal_plain', aqal, 622, 1, 1.12, DEPTH.actors + 590);
     if (dhiil) this.prop('dhiil', dhiil, 616, 1, 0.78);
+    this.fireplace(hearth, lit);
+    this.air();
+  }
+  /** Three stones and a fire, burning or not yet. */
+  protected fireplace(hearth: number, lit = true): void {
     this.prop('hearth', hearth, 664, 1, 0.9);
     this.fire = this.glow(hearth, 620, 190, this.palette.fire, 0.35).setDepth(DEPTH.actors + 700);
     this.warm = this.glow(hearth, 610, 420, this.palette.fire, 0).setDepth(DEPTH.front + 21);
@@ -31,7 +38,6 @@ export abstract class CampSet extends Land {
       this.particles('dot', { x: { min: hearth - 14, max: hearth + 14 }, y: 585, speedY: { min: -46, max: -26 }, speedX: { min: 2, max: 16 }, scale: { start: 0.7, end: 2.6 }, alpha: { start: 0.2, end: 0 }, lifespan: 4200, frequency: 220, tint: 0xf4e6dd }, DEPTH.actors + 641),
       this.particles('dot', { x: { min: hearth - 10, max: hearth + 10 }, y: 600, speedY: { min: -120, max: -60 }, speedX: { min: -20, max: 26 }, scale: { start: 0.16, end: 0 }, lifespan: 1100, frequency: 260, tint: 0xffc060, blendMode: 'ADD' }, DEPTH.actors + 642)];
     this.burning = lit; this.flameSize = lit ? 1 : 0; if (!lit) this.smoke.forEach((s) => s.stop());
-    this.air();
   }
   /** Sun rays, floating dust, and the light and weather that can change. */
   protected air(): void {

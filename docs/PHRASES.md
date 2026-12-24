@@ -76,46 +76,46 @@ Made from `content/phrases.json` by `npm run docs`. Please correct the content f
 | ✅★ | **Midig u leexo** | Turn right | Tourne à droite | 1 |  | `midig_u_leexo` |
 | ✅★ | **Bidix u leexo** | Turn left | Tourne à gauche | 1 |  | `bidix_u_leexo` |
 | ✅★ | **Toos u soco** | Go straight | Va tout droit | 1 |  | `toos_u_soco` |
-| ✏️ | **Gadaal u noqo** | Go back | Retourne en arrière | 2 |  | `gadaal_u_noqo` |
-| ✏️ | **Doonta fuul** | Get on the boat | Monte dans le bateau | 1 |  | `doonta_fuul` |
-| ✏️ | **Xeebta tag** | Go to the shore | Va au rivage | 2 |  | `xeebta_tag` |
-| ✏️ | **Shiraaca kor u qaad** | Raise the sail | Hisse la voile | 2 | Is this what a sailor would say? | `shiraaca_kor` |
-| ✏️ | **Shiraaca soo deji** | Lower the sail | Baisse la voile | 2 |  | `shiraaca_deji` |
-| ✏️ | **Tartiib u soco** | Go slowly | Va doucement | 2 |  | `tartiib_u_soco` |
-| ✏️ | **Dhakhso kaalay** | Come quickly | Viens vite | 2 | "dhakhso" or "dhaqso"? | `dhakhso_kaalay` |
-| ✏️ | **Halkan ku joogso** | Stop here | Arrête-toi ici | 2 |  | `halkan_ku_joogso` |
-| ✏️ | **Dhagaxa ka fogow** | Keep away from the rock | Éloigne-toi du rocher | 3 |  | `dhagaxa_ka_fogow` |
-| ✏️ | **Dabayl baa dhacaysa** | The wind is blowing | Le vent souffle | 2 |  | `dabayl_dhacaysa` |
-| ✏️ | **Roob baa da'aya** | It is raining | Il pleut | 2 | Spelling of "da'aya". | `roob_daaya` |
-| ✏️ | **Qorraxdu way soo baxday** | The sun has come out | Le soleil est sorti | 3 |  | `qorraxdu_soo_baxday` |
-| ✏️ | **Kalluun soo qabo** | Catch a fish | Attrape un poisson | 2 |  | `kalluun_soo_qabo` |
+| ✅ | **Gadaal u noqo** | Go back | Retourne en arrière | 2 |  | `gadaal_u_noqo` |
+| ✅ | **Doonta fuul** | Get on the boat | Monte dans le bateau | 1 |  | `doonta_fuul` |
+| ✅ | **Xeebta tag** | Go to the shore | Va au rivage | 2 |  | `xeebta_tag` |
+| ✅ | **Shiraaca kor u qaad** | Raise the sail | Hisse la voile | 2 |  | `shiraaca_kor` |
+| ✅ | **Shiraaca soo deji** | Lower the sail | Baisse la voile | 2 |  | `shiraaca_deji` |
+| ✅ | **Tartiib u soco** | Go slowly | Va doucement | 2 |  | `tartiib_u_soco` |
+| ✅ | **Dhakhso kaalay** | Come quickly | Viens vite | 2 |  | `dhakhso_kaalay` |
+| ✅ | **Halkan ku joogso** | Stop here | Arrête-toi ici | 2 |  | `halkan_ku_joogso` |
+| ✅ | **Dhagaxa ka fogow** | Keep away from the rock | Éloigne-toi du rocher | 3 |  | `dhagaxa_ka_fogow` |
+| ✅ | **Dabayl baa dhacaysa** | The wind is blowing | Le vent souffle | 2 |  | `dabayl_dhacaysa` |
+| ✅ | **Roob baa da'aya** | It is raining | Il pleut | 2 |  | `roob_daaya` |
+| ✅ | **Qorraxdu way soo baxday** | The sun has come out | Le soleil est sorti | 3 |  | `qorraxdu_soo_baxday` |
+| ✅ | **Kalluun soo qabo** | Catch a fish | Attrape un poisson | 2 |  | `kalluun_soo_qabo` |
 
 ## Jidka Xiddigaha (the road of stars)
 
 | | Somali | English | French | Level of difficulty | Question for you | id |
 |---|---|---|---|---|---|---|
-| ✏️ | **Xiddigaha eeg** | Look at the stars | Regarde les étoiles | 1 |  | `xiddigaha_eeg` |
-| ✏️ | **I raac** | Follow me | Suis-moi | 1 |  | `i_raac` |
-| ✏️ | **Geela hoggaami** | Lead the camels | Conduis les chameaux | 2 |  | `geela_hoggaami` |
-| ✏️ | **Dayaxa raac** | Follow the moon | Suis la lune | 1 |  | `dayaxa_raac` |
-| ✏️ | **Aamus oo dhegayso** | Be quiet and listen | Tais-toi et écoute | 2 | Warm enough, or too strict? | `aamus_dhegayso` |
-| ✏️ | **Maxaad aragtaa?** | What do you see? | Que vois-tu ? | 2 |  | `maxaad_aragtaa` |
-| ✏️ | **Xiddigtu waa xaggee?** | Where is the star? | Où est l'étoile ? | 2 |  | `xiddigtu_xaggee` |
-| ✏️ | **Saddex xiddigood tiri** | Count three stars | Compte trois étoiles | 2 |  | `saddex_xiddigood` |
-| ✏️ | **Xiddigaha isku xir** | Join the stars together | Relie les étoiles | 2 |  | `xiddigaha_isku_xir` |
-| ✏️ | **Xiddigta ugu dhalaalka badan raac** | Follow the brightest star | Suis l'étoile la plus brillante | 3 | Long for a child. Is there a shorter way? | `xiddigta_dhalaalka` |
-| ✏️ | **Midig u leexo, ka dibna toos u soco** | Turn right, then go straight | Tourne à droite, puis va tout droit | 3 |  | `midig_kadib_toos` |
-| ✏️ | **Dabka ag fadhiiso** | Sit by the fire | Assieds-toi près du feu | 2 |  | `dabka_ag_fadhiiso` |
-| ✏️ | **Nirigga bustaha ku dabool** | Cover the baby camel with the blanket | Couvre le chamelon avec la couverture | 3 |  | `nirigga_dabool` |
-| ✏️ | **Ha baqin, waan kula joogaa** | Don't be afraid, I am with you | N'aie pas peur, je suis avec toi | 3 | Is this how a grandmother would say it? | `ha_baqin` |
-| ✏️ | **Sheeko ii sheeg** | Tell me a story | Raconte-moi une histoire | 2 |  | `sheeko_ii_sheeg` |
-| ✏️ | **Habeen wanaagsan** | Good night | Bonne nuit | 1 |  | `habeen_wanaagsan` |
+| ✅ | **Xiddigaha eeg** | Look at the stars | Regarde les étoiles | 1 |  | `xiddigaha_eeg` |
+| ✅ | **I raac** | Follow me | Suis-moi | 1 |  | `i_raac` |
+| ✅ | **Geela hoggaami** | Lead the camels | Conduis les chameaux | 2 |  | `geela_hoggaami` |
+| ✅ | **Dayaxa raac** | Follow the moon | Suis la lune | 1 |  | `dayaxa_raac` |
+| ✅ | **Aamus oo dhegayso** | Be quiet and listen | Tais-toi et écoute | 2 |  | `aamus_dhegayso` |
+| ✅ | **Maxaad aragtaa?** | What do you see? | Que vois-tu ? | 2 |  | `maxaad_aragtaa` |
+| ✅ | **Xiddigtu waa xaggee?** | Where is the star? | Où est l'étoile ? | 2 |  | `xiddigtu_xaggee` |
+| ✅ | **Saddex xiddigood tiri** | Count three stars | Compte trois étoiles | 2 |  | `saddex_xiddigood` |
+| ✅ | **Xiddigaha isku xir** | Join the stars together | Relie les étoiles | 2 |  | `xiddigaha_isku_xir` |
+| ✅ | **Xiddigta ugu dhalaalka badan raac** | Follow the brightest star | Suis l'étoile la plus brillante | 3 |  | `xiddigta_dhalaalka` |
+| ✅ | **Midig u leexo, ka dibna toos u soco** | Turn right, then go straight | Tourne à droite, puis va tout droit | 3 |  | `midig_kadib_toos` |
+| ✅ | **Dabka ag fadhiiso** | Sit by the fire | Assieds-toi près du feu | 2 |  | `dabka_ag_fadhiiso` |
+| ✅ | **Nirigga bustaha ku dabool** | Cover the baby camel with the blanket | Couvre le chamelon avec la couverture | 3 |  | `nirigga_dabool` |
+| ✅ | **Ha baqin, waan kula joogaa** | Don't be afraid, I am with you | N'aie pas peur, je suis avec toi | 3 |  | `ha_baqin` |
+| ✅ | **Sheeko ii sheeg** | Tell me a story | Raconte-moi une histoire | 2 |  | `sheeko_ii_sheeg` |
+| ✅ | **Habeen wanaagsan** | Good night | Bonne nuit | 1 |  | `habeen_wanaagsan` |
 
 # Story challenges
 
 Each sentence is one recording and one picture. The mark in front of each title shows whether you approved it.
 
-## ✏️ Reerka (the camp): The goat that got lost
+## ✅ Reerka (the camp): The goat that got lost
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Each sentence is one recording and one picture. The mark in front of each title 
 | 3 | **Geedka hoostiisa ayuu ka helay.** | He found her under the tree. | Il l'a trouvée sous l'arbre. |
 | 4 | **Aqalka ayay ku wada noqdeen.** | They went back to the house together. | Ils sont rentrés ensemble à la maison. |
 
-## ✏️ Ceelka (the well): The bucket that fell in
+## ✅ Ceelka (the well): The bucket that fell in
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Each sentence is one recording and one picture. The mark in front of each title 
 | 3 | **Wadaankii ayaa biyaha ku dhacay.** | The bucket fell into the water. | Le seau est tombé dans l'eau. |
 | 4 | **Way is caawiyeen, biyihiina way cabbeen.** | They helped each other, and drank the water. | Ils se sont entraidés et ont bu l'eau. |
 
-## ✏️ Suuqa (the market): Who ate the dates?
+## ✅ Suuqa (the market): Who ate the dates?
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -142,7 +142,7 @@ Each sentence is one recording and one picture. The mark in front of each title 
 | 3 | **Nirigga ayaa timirtii cunay.** | The baby camel ate the dates. | Le chamelon a mangé les dattes. |
 | 4 | **Ayeeyo way qososhay, timir kalena way soo iibsatay.** | Grandma laughed, and bought more dates. | Mamie a ri et a racheté des dattes. |
 
-## ✏️ Xeebta (the coast): The voice in the fog
+## ✅ Xeebta (the coast): The voice in the fog
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -151,7 +151,7 @@ Each sentence is one recording and one picture. The mark in front of each title 
 | 3 | **Kalluumaystihii wuxuu maqlay codka ayeeyo.** | The fisherman heard Grandma's voice. | Le pêcheur a entendu la voix de Mamie. |
 | 4 | **Codka ayuu raacay, xeebtana wuu yimid.** | He followed the voice, and reached the shore. | Il a suivi la voix et a rejoint le rivage. |
 
-## ✏️ Jidka Xiddigaha (the road of stars): The night the moon hid
+## ✅ Jidka Xiddigaha (the road of stars): The night the moon hid
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -174,7 +174,7 @@ I did not invent any of these. Send me the Somali, and the answer for each riddl
 | `proverb_ceelka` | Ceelka (the well) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
 | `proverb_suuqa` | Suuqa (the market) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
 | `proverb_xeebta` | Xeebta (the coast) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
-| `proverb_jidka_xiddigaha` | Jidka Xiddigaha (the road of stars) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
+| `proverb_jidka` | Jidka Xiddigaha (the road of stars) | Optional. A short proverb Ayeeyo says when the land is finished. | … |
 | `story_opening` | Jidka Xiddigaha (the road of stars) | The words your family uses to open a story, and what the listeners answer. | … |
 
 # Somali menus for parents to review

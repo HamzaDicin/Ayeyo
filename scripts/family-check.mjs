@@ -72,7 +72,7 @@ const runs = {
   },
   /** Longer than a phrase: only as the message for the end of the land. */
   async message() {
-    const p = await page('message', { context: await context() }); await share(p, ['long.ogg']); await p.waitForSelector('text=only be a message'); await pic(p, 'family_message'); await layout(p, 'message'); check(await p.locator('#family [aria-selected]').count() === 3, 'a long note can be used as a phrase'); await press(p, 'Keep'); await p.waitForFunction(() => window.__app.clips.has('ayeeyo', 'message_reerka'));
+    const p = await page('message', { context: await context() }); await share(p, ['long.ogg']); await p.waitForSelector('text=only be a message'); await pic(p, 'family_message'); await layout(p, 'message'); check(await p.locator('#family [aria-selected]').count() === 5 && await p.locator('#family [data-phrase=kaalay]').count() === 0, 'a long note can be used as a phrase'); await press(p, 'Keep'); await p.waitForFunction(() => window.__app.clips.has('ayeeyo', 'message_reerka'));
     await p.reload(); await p.waitForFunction(() => window.__app?.clips.has('ayeeyo', 'message_reerka'), null, { timeout: slow * 40000 });
     // The next long note is suggested for the next land.
     await share(p, ['long.ogg']); await p.waitForSelector('text=only be a message'); check(await p.getAttribute('[aria-selected=true]', 'data-phrase') === 'message_ceelka', 'the message for the next land is not suggested'); await p.close(); return 'message for the end of the land';

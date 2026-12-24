@@ -23,7 +23,8 @@ Strength 0 to 5 with spaced repetition. Learned means a correct first try on 3 d
 - `art/`: scripts that draw everything, written to `public/art`. Do not edit the pictures by hand.
 - `src/rig/poses.ts`: animations. `src/scenes/Land.ts`: what all lands share.
 - `src/scenes/Level.ts`: what all levels share (ask, help, praise, end). Each level is one small scene on top of it.
-- `src/scenes/Counting.ts`: counting things out by hand; `AtWell.ts` and `AtMarket.ts`: what the levels of Ceelka and Suuqa share. `src/levels/counts.ts`: how many each phrase asks for.
+- `src/scenes/Counting.ts`: counting things out by hand; `AtWell.ts`, `AtMarket.ts`, `AtSea.ts` and `OnTheRoad.ts`: what the levels of the other lands share. `src/levels/sea.ts`: the rocks of Xeebta. `src/scenes/Finale.ts`: the end of the journey. `src/levels/counts.ts`: how many each phrase asks for.
+- Riddles and proverbs: `toFill` in `content/phrases.json`, written only by the owner. An approved riddle is told at the end of Jidka 3.
 - `src/play/lands.ts`: order of the lands and when each opens. Music: `art/music.mjs`, one loop per land.
 - `src/learn/`: the learning engine. `src/levels/plan.ts`: which phrases a level asks.
 - `src/voice/`: recordings (one WAV per phrase; the files are the list). `src/family/`: the parents' area. `src/save/`: saving.

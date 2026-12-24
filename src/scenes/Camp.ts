@@ -5,7 +5,7 @@ import { today } from '../learn/memory';
 import { type LevelId } from '../levels/plan';
 import { buy, canBuild, free, offered, type Item } from '../play/camp';
 import { here } from '../play/here';
-import { isOpen, LANDS, levelsOf, toldStory, type LandId } from '../play/lands';
+import { afterStory, isOpen, LANDS, levelsOf, toldStory, type LandId } from '../play/lands';
 import { questToday } from '../play/quest';
 import { isOver } from '../play/time';
 import type { Rig } from '../rig/Rig';
@@ -15,8 +15,9 @@ import { CampSet, type Sky } from './CampSet';
 import { DEPTH } from './Land';
 
 const PICTURE: Record<LevelId, string> = { reerka_1: 'ico_ear', reerka_2: 'ico_goat', reerka_3: 'ico_fire', reerka_4: 'ico_camel', reerka_5: 'ico_rain', reerka_6: 'ico_story',
-  ceelka_1: 'ico_bucket', ceelka_2: 'ico_three', ceelka_3: 'ico_sheep', ceelka_4: 'ico_cups', ceelka_5: 'ico_drop', ceelka_6: 'ico_story', suuqa_1: 'ico_wave', suuqa_2: 'ico_basket', suuqa_3: 'ico_mango', suuqa_4: 'ico_coin', suuqa_5: 'ico_tea', suuqa_6: 'ico_story' };
-const SKIES: readonly Sky[] = ['day', 'dusk', 'night', 'rain']; const SKY_ICON: Record<Sky, string> = { day: 'ico_sun', dusk: 'ico_moon', night: 'ico_rain', rain: 'ico_sun' };
+  ceelka_1: 'ico_bucket', ceelka_2: 'ico_three', ceelka_3: 'ico_sheep', ceelka_4: 'ico_cups', ceelka_5: 'ico_drop', ceelka_6: 'ico_story', suuqa_1: 'ico_wave', suuqa_2: 'ico_basket', suuqa_3: 'ico_mango', suuqa_4: 'ico_coin', suuqa_5: 'ico_tea', suuqa_6: 'ico_story',
+  xeebta_1: 'ico_sail', xeebta_2: 'ico_ways', xeebta_3: 'ico_fog', xeebta_4: 'ico_wind', xeebta_5: 'ico_harbour', xeebta_6: 'ico_story', jidka_1: 'ico_lamp', jidka_2: 'ico_moonstar', jidka_3: 'ico_join', jidka_4: 'ico_turn', jidka_5: 'ico_blanket', jidka_6: 'ico_story' };
+const SKIES: readonly Sky[] = ['day', 'dusk', 'night', 'rain']; const SKY_ICON: Record<Sky, string> = { day: 'ico_sun', dusk: 'ico_moon', night: 'ico_rain', rain: 'ico_sun', starlight: 'ico_sun' };
 /** Stays as the child left it while the app is open; a new start begins in daylight. */
 let sky: Sky = 'day';
 type Thing = Phaser.GameObjects.Image | Rig;
@@ -60,6 +61,8 @@ export class Camp extends CampSet {
       case 'lanterns': return [this.prop('lantern', 1400, 432, 1, 0.75, DEPTH.actors + 561), this.prop('lantern', 1500, 400, 1, 0.75, DEPTH.actors + 561), this.prop('lantern', 1680, 420, 1, 0.75, DEPTH.actors + 561)];
       case 'jars': return [this.prop('jars', i.x, i.y, 1, 0.8)];
       case 'awning': return [this.prop('awning', i.x, i.y, 1, 1.05, DEPTH.actors + 556)];
+      case 'boat': return [this.prop('boat', i.x, i.y, 1, 1)];
+      case 'stars': return [this.prop('stars', i.x, i.y, 1, 1, DEPTH.actors + 561)];
       default: return [this.actor('geel', i.x, i.y, 0.86).face(-1)];
     }
   }
@@ -71,7 +74,7 @@ export class Camp extends CampSet {
       const sign = this.signs.get(i.id); if (ghost && !sign) this.signs.set(i.id, this.sign(i)); else if (!ghost && sign) { sign.destroy(); this.signs.delete(i.id); }
       sign?.setAlpha(i.price <= free(c) ? 1 : 0.65);
     }
-    this.total?.setText(String(free(c)));
+    this.total?.setText(String(free(c))).setFontSize(free(c) > 99 ? 30 : 40);
   }
   /** The price in beads, above the place where the thing will stand. */
   private sign(i: Item): Phaser.GameObjects.Container {
@@ -113,7 +116,7 @@ export class Camp extends CampSet {
       const b = this.button(left, y + 132, 'ico_build', () => { this.building = !this.building; sound.bead(); this.refresh(); });
       if (canBuild(c) && !c.built.length) this.tweens.add({ targets: b, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       this.add.image(left + 82, y + 132, 'common', 'bead').setScale(0.5).setScrollFactor(0).setDepth(DEPTH.ui);
-      this.total = this.add.text(left + 104, y + 132, String(free(c)), { fontFamily: font.title, fontStyle: '800', fontSize: '40px', color: css.cream, stroke: css.ink, strokeThickness: 8 }).setOrigin(0, 0.5).setResolution(this.view.res).setScrollFactor(0).setDepth(DEPTH.ui);
+      this.total = this.add.text(left + 104, y + 132, String(free(c)), { fontFamily: font.title, fontStyle: '800', fontSize: free(c) > 99 ? '30px' : '40px', color: css.cream, stroke: css.ink, strokeThickness: 8 }).setOrigin(0, 0.5).setResolution(this.view.res).setScrollFactor(0).setDepth(DEPTH.ui);
       const w = this.button(left, y + 264, SKY_ICON[sky], () => { sky = SKIES[(SKIES.indexOf(sky) + 1) % SKIES.length]!; this.setSky(sky, 1200); (w.list[1] as Phaser.GameObjects.Image).setFrame(SKY_ICON[sky]); if (sky === 'rain') sound.thunder(); });
     }
     const q = questToday(c, today());
@@ -121,16 +124,18 @@ export class Camp extends CampSet {
       const b = this.button(right, y + 142, 'ico_quest', () => { sound.wonder(); this.scene.start(q.list[q.done]!.level, { quest: true }); }); this.tweens.add({ targets: b, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       for (let i = 0; i < q.done; i++) this.add.image(right - 26 + i * 26, y + 200, 'common', 'bead').setScale(0.36).setScrollFactor(0).setDepth(DEPTH.ui + 1);
     }
-    if (toldStory(c, land)) this.button(right, y + 274, 'ico_letter', () => this.scene.start('letter', { land }));
+    if (toldStory(c, land)) this.button(right, y + 274, 'ico_letter', () => this.scene.start(afterStory(land), { land }));
     this.lands(land); this.faces();
   }
   /** The land whose levels hang on the necklace: where the child was last, or the newest one. */
   private land(): LandId { const c = app.store.child; const open = LANDS.filter((l) => isOpen(c, l)); return here.land && open.includes(here.land) ? here.land : open[open.length - 1]!; }
   /** One picture for each land, as soon as there is more than one to choose from. A land that is still closed is grey. */
   private lands(now: LandId): void {
-    const c = app.store.child; if (IS_DEMO || !isOpen(c, 'ceelka')) return; this.titleY = 372; const x = this.view.w / 2, y = size.edge + size.button * 1.5 + 30;
+    const c = app.store.child; if (IS_DEMO || !isOpen(c, 'ceelka')) return; this.titleY = 372; const y = size.edge + size.button * 1.5 + 30;
+    // Between the beads on the left and the daily task on the right, also on a narrow screen.
+    const lo = this.edgeLeft() + size.button / 2 + 218, hi = this.edgeRight() - size.button / 2 - 124, n = (LANDS.length - 1) / 2; const gap = Math.min(136, (hi - lo) / (2 * n)); const x = Math.min(hi - n * gap, Math.max(lo + n * gap, this.view.w / 2));
     LANDS.forEach((l, i) => {
-      const at = x + (i - 1) * 136; const open = isOpen(c, l); if (l === now) this.glow(at, y, 118, this.palette.white, 0.95, 0).setDepth(DEPTH.ui - 1);
+      const at = x + (i - n) * gap; const open = isOpen(c, l); if (l === now) this.glow(at, y, 118, this.palette.white, 0.95, 0).setDepth(DEPTH.ui - 1);
       const b = this.button(at, y, `ico_${l}`, () => { if (!open) { sound.hmm(); return; } if (l === now) { sound.star(i); return; } here.land = l; sound.wonder(); this.scene.restart(); }).setAlpha(open ? 1 : 0.55); if (!open) b.list.forEach((o) => (o as Phaser.GameObjects.Image).setTint(0xb39a8c)); if (l === now) b.setScale(1.08);
     });
   }

@@ -10,7 +10,6 @@ import { Store } from './save/store';
 import { Clips } from './voice/clips';
 import { DEFAULTS, Speaker } from './voice/speaker';
 import { Boot } from './scenes/Boot';
-import { Jidka } from './scenes/Jidka';
 import { Camp } from './scenes/Camp';
 import { HungryNirig } from './scenes/HungryNirig';
 import { Letter } from './scenes/Letter';
@@ -30,7 +29,17 @@ import { RipeOnes } from './scenes/RipeOnes';
 import { TeaWithFriends } from './scenes/TeaWithFriends';
 import { TwoThings } from './scenes/TwoThings';
 import { WhoDrinksFirst } from './scenes/WhoDrinksFirst';
-import { Xeebta } from './scenes/Xeebta';
+import { AroundTheFire } from './scenes/AroundTheFire';
+import { BetweenBuoys } from './scenes/BetweenBuoys';
+import { CaravanSetsOut } from './scenes/CaravanSetsOut';
+import { DarkValley } from './scenes/DarkValley';
+import { Finale } from './scenes/Finale';
+import { HomeBeforeDark } from './scenes/HomeBeforeDark';
+import { InTheFog } from './scenes/InTheFog';
+import { ReadingTheSky } from './scenes/ReadingTheSky';
+import { SetSail } from './scenes/SetSail';
+import { StarPictures } from './scenes/StarPictures';
+import { WindRainSun } from './scenes/WindRainSun';
 import { computeView, H } from './view';
 
 const measure = () => computeView(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
@@ -56,7 +65,7 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   // Sounds are played by src/audio.ts.
   audio: { noAudio: true },
-  scene: [Boot, Opening, Camp, MorningCalls, LostGoats, MilkAndFire, HungryNirig, RainIsComing, new StoryNight('reerka_6'), Letter, ...(IS_DEMO ? [] : [DeepWell, CountBuckets, HerdArrives, CupsAndStones, WhoDrinksFirst, new StoryNight('ceelka_6'), GoodMorningMarket, TwoThings, RipeOnes, HowMuch, TeaWithFriends, new StoryNight('suuqa_6'), Xeebta, Jidka])],
+  scene: [Boot, Opening, Camp, MorningCalls, LostGoats, MilkAndFire, HungryNirig, RainIsComing, new StoryNight('reerka_6'), Letter, ...(IS_DEMO ? [] : [DeepWell, CountBuckets, HerdArrives, CupsAndStones, WhoDrinksFirst, new StoryNight('ceelka_6'), GoodMorningMarket, TwoThings, RipeOnes, HowMuch, TeaWithFriends, new StoryNight('suuqa_6'), SetSail, BetweenBuoys, InTheFog, WindRainSun, HomeBeforeDark, new StoryNight('xeebta_6'), CaravanSetsOut, ReadingTheSky, StarPictures, DarkValley, AroundTheFire, new StoryNight('jidka_6'), Finale])],
   callbacks: { preBoot: (g) => { g.registry.set('view', view); g.registry.set('insets', insets()); } },
 });
 

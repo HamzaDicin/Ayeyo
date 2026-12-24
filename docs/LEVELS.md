@@ -49,7 +49,7 @@ How the list is built:
 |---|---|---|---|---|---|
 | 1 | **Climb aboard**<br>Set sail | Board the dhow and raise and lower the sail as Ayeeyo calls from the shore. | Doonta fuul<br>Shiraaca kor u qaad<br>Shiraaca soo deji | Kaalay<br>Fadhiiso | A crab in the rope coil |
 | 2 | **Clear water**<br>Steer the dhow | Steer between buoys by voice, in clear weather, to learn the three directions. | Midig u leexo<br>Bidix u leexo<br>Toos u soco | Shiraaca kor u qaad<br>Istaag | A dolphin behind the dhow |
-| 3 | **The fog**<br>Steer through fog | The fog closes in. Only her voice shows the way past the rocks. | Gadaal u noqo<br>Tartiib u soco<br>Dhagaxa ka fogow | Midig u leexo<br>Bidix u leexo<br>Toos u soco | A seagull asleep on the mast |
+| 3 | **The fog**<br>Steer through fog | The fog closes in. Only her voice shows the way past the rocks. | Gadaal u noqo<br>Tartiib u soco<br>Dhagaxa ka fogow | Midig u leexo<br>Bidix u leexo<br>Toos u soco | A seagull asleep on a post |
 | 4 | **Wind, rain, sun**<br>Read the weather | She names the weather; the child gets the dhow ready for it: sail, cover or fishing line. | Dabayl baa dhacaysa<br>Roob baa da'aya<br>Qorraxdu way soo baxday<br>Kalluun soo qabo | Shiraaca soo deji<br>Tartiib u soco | A fish wearing a hat of seaweed |
 | 5 | **Home before dark**<br>The long way in | A full trip through fog, rocks and wind using everything from this land. | Xeebta tag<br>Dhakhso kaalay<br>Halkan ku joogso | Tartiib u soco<br>Dhagaxa ka fogow<br>Midig u leexo<br>Dabayl baa dhacaysa | A lamp in the coral-stone house |
 | 6 | **Story: the voice in the fog**<br>Story challenge | Put 4 pictures in order. | (the story) | Doonta fuul<br>Xeebta tag<br>Toos u soco | The dolphin in every picture |

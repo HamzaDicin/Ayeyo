@@ -14,7 +14,7 @@ interface Mat { x: number; y: number; gap: number; line: number; most: number }
 /** Levels in which the child counts things out by hand, one tap each, and then says "ready" with the check mark. */
 export abstract class Counting extends Errands {
   protected mat!: Mat; /** What the seller asks for. */ protected coins?: number;
-  private heaps!: Map<string, { heap: Heap; target: Target }>; private laid!: { kind: string; pic: Pic; k: number }[]; private check!: Phaser.GameObjects.Container;
+  private heaps!: Map<string, { heap: Heap; target: Target }>; private laid!: { kind: string; pic: Pic; k: number }[]; private check?: Phaser.GameObjects.Container;
 
   /** Call this first while building. */
   protected counter(mat: Partial<Mat>, ready: { x: number; y: number }): void {
@@ -70,7 +70,7 @@ export abstract class Counting extends Errands {
   protected override reveal(phrase: string): Phaser.GameObjects.GameObject[] {
     const n = countOf(phrase, this.coins)?.n ?? 0; return Array.from({ length: n }, (_, i) => { const at = this.slot(i); return this.add.image(at.x, at.y - 30, 'common', 'ring').setScale(0.48).setTint(0xd9661f).setDepth(DEPTH.actors + 500); });
   }
-  protected override tick(dt: number): void { super.tick(dt); this.check.setVisible(this.counting && this.laid.length > 0); }
+  protected override tick(dt: number): void { super.tick(dt); this.check?.setVisible(this.counting && this.laid.length > 0); }
   /** How well the child knows a phrase, for harder choices. */
   protected knows(phrase: string): number { return app.store.child.memory[phrase]?.strength ?? 0; }
 }

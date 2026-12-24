@@ -20,8 +20,8 @@ const give = async (p, f) => { await p.evaluate(`(${f})(window.__app.store)`); a
 const layout = async (p, where) => { const list = await scene(p, `(s) => { const w = window.__game.registry.get('view').w; const l = s.children.list.filter((o) => o.type === 'Container' && o.visible && o.scrollFactorX === 0 && o.input?.enabled).map((o) => ({ n: o.list.map((k) => k.frame?.name).filter((k) => /ico|bead/.test(k)).join('+'), x: o.x, y: o.y, r: (Math.min(o.width, o.height) * o.scaleX) / 2 })); return { w, l }; }`);
   for (const b of list.l) { check(b.r * 2 >= 109, `${where}: button ${b.n} is only ${b.r * 2} wide`); check(b.x - b.r > -4 && b.x + b.r < list.w + 4 && b.y - b.r > -4 && b.y + b.r < 726, `${where}: button ${b.n} sticks out`); for (const c of list.l) if (b !== c && b.n < c.n) check(Math.hypot(b.x - c.x, b.y - c.y) > (b.r + c.r) * 0.93, `${where}: buttons ${b.n} and ${c.n} overlap`); } };
 const ALL = `(s) => { const c = s.child; for (let i = 1; i <= 6; i++) c.levels['reerka_' + i] = { done: 1, best: 3 }; c.beads = 30; c.intro = true; }`;
-/** Everything in all three lands. */
-const LANDS = `(s) => { (${ALL})(s); const c = s.child; for (const l of ['ceelka', 'suuqa']) for (let i = 1; i <= 6; i++) c.levels[l + '_' + i] = { done: 1, best: 3 }; }`;
+/** Everything in all five lands. */
+const LANDS = `(s) => { (${ALL})(s); const c = s.child; for (const l of ['ceelka', 'suuqa', 'xeebta', 'jidka']) for (let i = 1; i <= 6; i++) c.levels[l + '_' + i] = { done: 1, best: 3 }; }`;
 
 const runs = {
   async opening() {
@@ -52,11 +52,12 @@ const runs = {
     await give(p, ALL); await play(p, 0.6); await shot(p, 'camp_ceelka_open_title'); await play(p, 4); await layout(p, 'the well is open'); await shot(p, 'camp_ceelka_open'); check((await frames()).includes('ico_bucket'), 'the necklace of the well is not shown first');
     await choose(p, 'ico_suuqa'); check((await frames()).includes('ico_bucket'), 'the market opens too early'); await choose(p, 'ico_reerka'); check(!(await frames()).includes('ico_bucket') && await find(p, 'ico_letter'), 'Reerka cannot be chosen'); await choose(p, 'ico_ceelka'); check(!(await find(p, 'ico_letter')), 'a letter without a story');
     await hit(p, 'ico_bucket'); await reach(p, 'ceelka_1'); await play(p, 0.5); await hit(p, 'ico_reerka'); await reach(p, 'reerka'); await play(p, 1); check((await frames()).includes('ico_bucket'), 'after a level at the well the camp shows another land');
-    await give(p, `(s) => { (${LANDS})(s); s.child.beads = 90; s.child.built = ['mat','goats','pot','trees','bands','sheep','cloth','fence','lanterns','camel','jars','awning']; }`); await play(p, 4); await layout(p, 'all lands'); await shot(p, 'camp_lands'); await scene(p, '(s) => { s.goal = 1300; }'); await play(p, 5); await shot(p, 'camp_lands_built');
+    await give(p, `(s) => { (${LANDS})(s); s.child.beads = 140; s.child.built = ['mat','goats','pot','trees','bands','sheep','cloth','fence','lanterns','camel','jars','awning','boat','stars']; }`); await play(p, 4); await layout(p, 'all lands'); await shot(p, 'camp_lands'); await scene(p, '(s) => { s.goal = 1300; }'); await play(p, 5); await shot(p, 'camp_lands_built'); await scene(p, '(s) => { s.goal = 300; }'); await play(p, 7); await shot(p, 'camp_lands_left');
+    for (const l of ['xeebta', 'jidka']) { await choose(p, `ico_${l}`); await play(p, 1); await shot(p, `camp_${l}`); }
     await choose(p, 'ico_suuqa'); await hit(p, 'ico_letter'); await reach(p, 'letter'); check(await scene(p, '(s) => s.land') === 'suuqa', 'the letter belongs to another land'); await goTo(p, 'reerka');
     await choose(p, 'ico_reerka'); await hit(p, 'ico_letter'); await reach(p, 'letter'); await play(p, 1); await layout(p, 'letter with the next land'); await shot(p, 'letter_next'); await hit(p, 'ico_ceelka'); await reach(p, 'ceelka_1'); await p.close();
-    const q = await page('lands, small screen', { size: [640, 480] }); await give(q, `(s) => { (${LANDS})(s); s.child.beads = 90; s.child.built = ['mat']; s.addChild('B'); s.addChild('C'); s.choose(0); s.child.intro = true; }`); await play(q, 4); await layout(q, 'all lands, small screen'); await shot(q, 'camp_lands_small');
-    await hit(q, 'ico_build'); await play(q, 1); const at = await scene(q, '(s) => [...s.signs].map(([id, c]) => ({ id, x: c.x, y: c.y }))'); check(at.length === 11, `${at.length} things left to build instead of 11`); for (const a of at) for (const b of at) if (a.id < b.id) check(Math.hypot(a.x - b.x, a.y - b.y) > 104, `signs ${a.id} and ${b.id} overlap`); await q.close(); return 'three lands';
+    const q = await page('lands, small screen', { size: [640, 480] }); await give(q, `(s) => { (${LANDS})(s); s.child.beads = 140; s.child.built = ['mat']; s.addChild('B'); s.addChild('C'); s.choose(0); s.child.intro = true; }`); await play(q, 4); await layout(q, 'all lands, small screen'); await shot(q, 'camp_lands_small');
+    await hit(q, 'ico_build'); await play(q, 1); const at = await scene(q, '(s) => [...s.signs].map(([id, c]) => ({ id, x: c.x, y: c.y }))'); check(at.length === 13, `${at.length} things left to build instead of 13`); for (const a of at) for (const b of at) if (a.id < b.id) check(Math.hypot(a.x - b.x, a.y - b.y) > 104, `signs ${a.id} and ${b.id} overlap`); await q.close(); return 'five lands';
   },
   async asleep() {
     const p = await page('asleep'); await give(p, `(s) => { (${ALL})(s); s.data.settings.limit = 15; const d = new Date(); s.child.played = { day: [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'), sec: 880, extra: 0 }; }`);
@@ -74,6 +75,15 @@ const runs = {
     // The family's own message; a refused microphone; a full phone.
     await p.evaluate(async () => { const w = await window.__app.files.read('letters/0_reerka.wav'); await window.__app.clips.put('ayeeyo', 'message_reerka', w); navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }); await goTo(p, 'letter'); await until('ico_ear'); await hit(p, 'ico_ear'); await play(p, 0.5); await hit(p, 'ico_mic'); await play(p, 0.5); await until('ico_mic'); await shot(p, 'letter_refused'); check(await scene(p, '(s) => !!s.note'), 'a refused microphone is not explained'); check((await p.evaluate(() => window.__app.files.list('letters/'))).length === 1, 'the old letter was lost');
     await p.close(); return 'voice letter';
+  },
+  /** The end of the journey: the necklace is whole, and the child tells a story that is kept apart from the letters of the other lands. */
+  async finale() {
+    const ctx = await withMic(); const p = await page('finale', { context: ctx }); await give(p, LANDS); await play(p, 0.5); await choose(p, 'ico_jidka'); await hit(p, 'ico_letter'); await reach(p, 'finale'); check(!(await find(p, 'ico_mic')), 'finale: recording starts before the necklace'); await play(p, 3.4); await shot(p, 'finale_necklace'); await play(p, 3.4); await shot(p, 'finale_change');
+    const until = async (icon) => { for (let i = 0; i < 160; i++) { await play(p, 0.1); if (await find(p, icon)) return; await p.waitForTimeout(60); } check(false, `finale: ${icon} did not come`); };
+    await until('ico_mic'); await play(p, 0.5); await shot(p, 'finale_ask'); await layout(p, 'finale'); check(await scene(p, '(s) => s.child.x < s.ayeeyo.x'), 'finale: they did not change places');
+    await hit(p, 'ico_mic'); await until('ico_stop'); await p.waitForTimeout(1500); await hit(p, 'ico_stop'); await until('ico_check'); await hit(p, 'ico_check'); await play(p, 1); await p.waitForTimeout(300); check((await p.evaluate(() => window.__app.files.list('letters/'))).join() === 'letters/0_jidka.wav', 'finale: the story was not saved'); await shot(p, 'finale_kept'); await layout(p, 'finale, kept'); await hit(p, 'ico_reerka'); await reach(p, 'reerka'); await p.close();
+    // In a hurry, on a small screen: a tap goes on at once.
+    const q = await page('finale, small screen', { scene: 'finale', size: [640, 480] }); await play(q, 1); await tap(q, 480, 600); await play(q, 0.3); await tap(q, 480, 600); await play(q, 0.3); let ok = false; for (let i = 0; i < 60 && !ok; i++) { await play(q, 0.1); ok = !!(await find(q, 'ico_mic')); } check(ok, 'finale: a tap does not go on'); await play(q, 0.5); await shot(q, 'finale_small'); await layout(q, 'finale, small screen'); await q.close(); return 'finale';
   },
 };
 const only = process.argv[2]; const queue = Object.entries(runs).filter(([k]) => !only || k === only); const said = [];

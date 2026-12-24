@@ -2,14 +2,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const read = (f) => JSON.parse(readFileSync(new URL(`../content/${f}`, import.meta.url)));
 const { phrases, stories, toFill, starters } = read('phrases.json'); const { levels } = read('levels.json');
-const LAND = { reerka: 'Reerka (the camp)', ceelka: 'Ceelka (the well)', suuqa: 'Suuqa (the market)', xeebta: 'Xeebta (the coast)', jidka_xiddigaha: 'Jidka Xiddigaha (the road of stars)' };
+const LAND = { reerka: 'Reerka (the camp)', ceelka: 'Ceelka (the well)', suuqa: 'Suuqa (the market)', xeebta: 'Xeebta (the coast)', jidka: 'Jidka Xiddigaha (the road of stars)' };
 /** Points where I am least sure, or where families differ. */
 const ASK = {
   istaag: 'Used for both "stop" and "stand up". Is one meaning clearer for a child?',
   aad_u_fiican: 'The game says this as praise, so it is never a question.',
   derinta_buluug: 'You did not approve this one. How would you say "spread the blue mat"? Until then it is left out of the game.',
-  dhakhso_kaalay: '"dhakhso" or "dhaqso"?', roob_daaya: 'Spelling of "da\'aya".', shiraaca_kor: 'Is this what a sailor would say?',
-  xiddigta_dhalaalka: 'Long for a child. Is there a shorter way?', aamus_dhegayso: 'Warm enough, or too strict?', ha_baqin: 'Is this how a grandmother would say it?',
 };
 const cell = (s) => String(s).replace(/\|/g, '\\|');
 let md = `# Phrases to review
@@ -27,7 +25,7 @@ for (const [land, title] of Object.entries(LAND)) {
   md += '\n';
 }
 md += '# Story challenges\n\nEach sentence is one recording and one picture. The mark in front of each title shows whether you approved it.\n\n';
-for (const s of stories) md += `## ${s.sentences.every((x) => x.reviewed) ? '✅' : '✏️'} ${LAND[s.land]}: ${s.title}\n\n| | Somali | English | French |\n|---|---|---|---|\n${s.sentences.map((x, i) => `| ${i + 1} | **${cell(x.somali)}** | ${cell(x.english)} | ${cell(x.french)} |`).join('\n')}\n\n`;
+for (const s of stories) md += `## ${s.reviewed ? '✅' : '✏️'} ${LAND[s.land]}: ${s.title}\n\n| | Somali | English | French |\n|---|---|---|---|\n${s.sentences.map((x, i) => `| ${i + 1} | **${cell(x.somali)}** | ${cell(x.english)} | ${cell(x.french)} |`).join('\n')}\n\n`;
 md += `# Spaces for you to fill\n\nI did not invent any of these. Send me the Somali, and the answer for each riddle.\n\n| Space | Where | What is needed | Your text |\n|---|---|---|---|\n${toFill.map((t) => `| \`${t.id}\` | ${LAND[t.land]} | ${t.note} | ${t.somali || '…'} |`).join('\n')}\n`;
 md += `\n# Somali menus for parents to review\n\nThe parents' area is in English and French now. These words are my proposals, and none is shown until you approve it. The longer explanations come after these.\n\n| | English | Somali | id |\n|---|---|---|---|\n${read('menu.json').words.map((w) => `| ${w.reviewed ? '✅' : '✏️'} | ${cell(w.english)} | **${cell(w.somali)}** | \`${w.id}\` |`).join('\n')}\n`;
 writeFileSync(new URL('../docs/PHRASES.md', import.meta.url), md);

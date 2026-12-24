@@ -3,12 +3,14 @@ import { approved } from '../content';
 import type { Step } from '../learn/session';
 
 /** Levels that can be played in this version, in the order of travel. */
-export const BUILT = ['reerka_1', 'reerka_2', 'reerka_3', 'reerka_4', 'reerka_5', 'reerka_6', 'ceelka_1', 'ceelka_2', 'ceelka_3', 'ceelka_4', 'ceelka_5', 'ceelka_6', 'suuqa_1', 'suuqa_2', 'suuqa_3', 'suuqa_4', 'suuqa_5', 'suuqa_6'] as const;
+export const BUILT = ['reerka_1', 'reerka_2', 'reerka_3', 'reerka_4', 'reerka_5', 'reerka_6', 'ceelka_1', 'ceelka_2', 'ceelka_3', 'ceelka_4', 'ceelka_5', 'ceelka_6', 'suuqa_1', 'suuqa_2', 'suuqa_3', 'suuqa_4', 'suuqa_5', 'suuqa_6',
+  'xeebta_1', 'xeebta_2', 'xeebta_3', 'xeebta_4', 'xeebta_5', 'xeebta_6', 'jidka_1', 'jidka_2', 'jidka_3', 'jidka_4', 'jidka_5', 'jidka_6'] as const;
 export type LevelId = (typeof BUILT)[number];
 /** One phrase, or several that she says together as a list to remember. */
 type Ask = string | string[];
 interface Script { asks: Ask[]; /** Longer lists, once the child knows every phrase here. */ later?: Ask[]; /** Weak phrases this scene can bring back. */ can: string[]; /** A story is told in order first, and nobody acts it out: that would give it away. */ story?: number; /** The lists must be done in order. */ inOrder?: true }
-const story = (land: string): Script => { const [a, b, c, d] = [1, 2, 3, 4].map((n) => `story_${land}_${n}`) as [string, string, string, string]; return { asks: [a, b, c, d, c, a, d, b], can: [], story: 4 }; };
+/** Every sentence in order, and then some of them once more in another order. */
+const story = (land: string, long = 4): Script => { const s = Array.from({ length: long }, (_, i) => `story_${land}_${i + 1}`); return { asks: [...s, s[2]!, s[0]!, s[long - 1]!, s[1]!], can: [], story: long }; };
 
 /** The order of a first visit. A phrase is acted out by the nirig the first time it comes. Phrases that are not approved yet are left out. */
 const SCRIPT: Record<LevelId, Script> = {
@@ -32,6 +34,18 @@ const SCRIPT: Record<LevelId, Script> = {
   suuqa_5: { asks: ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', ['shaah_ii_shub', 'sonkorta_iloobin'], 'rooti_soo_iibso', 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo']],
     later: [['shaah_ii_shub', 'sonkorta_iloobin', 'rooti_soo_iibso'], 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', 'rooti_soo_iibso'], 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', 'rooti_soo_iibso']], can: ['kaalay'] },
   suuqa_6: story('suuqa'),
+  xeebta_1: { asks: ['doonta_fuul', 'shiraaca_kor', 'shiraaca_deji', 'kaalay', 'doonta_fuul', 'shiraaca_deji', 'shiraaca_kor', 'fadhiiso', 'shiraaca_deji', 'doonta_fuul', 'shiraaca_kor'], can: [] },
+  xeebta_2: { asks: ['toos_u_soco', 'midig_u_leexo', 'bidix_u_leexo', 'shiraaca_kor', 'midig_u_leexo', 'toos_u_soco', 'istaag', 'bidix_u_leexo', 'midig_u_leexo', 'toos_u_soco'], can: ['kaalay'] },
+  xeebta_3: { asks: ['tartiib_u_soco', 'dhagaxa_ka_fogow', 'gadaal_u_noqo', 'midig_u_leexo', 'dhagaxa_ka_fogow', 'bidix_u_leexo', 'tartiib_u_soco', 'toos_u_soco', 'gadaal_u_noqo', 'dhagaxa_ka_fogow'], can: [] },
+  xeebta_4: { asks: ['dabayl_dhacaysa', 'roob_daaya', 'dabayl_dhacaysa', 'qorraxdu_soo_baxday', 'shiraaca_deji', 'kalluun_soo_qabo', 'roob_daaya', 'tartiib_u_soco', 'qorraxdu_soo_baxday', 'kalluun_soo_qabo'], can: [] },
+  xeebta_5: { asks: ['halkan_ku_joogso', 'dhagaxa_ka_fogow', 'dhakhso_kaalay', 'midig_u_leexo', 'halkan_ku_joogso', 'dabayl_dhacaysa', 'tartiib_u_soco', 'dhakhso_kaalay', 'xeebta_tag', 'halkan_ku_joogso', 'xeebta_tag'], can: ['bidix_u_leexo'] },
+  xeebta_6: story('xeebta'),
+  jidka_1: { asks: ['i_raac', 'geela_hoggaami', 'aamus_dhegayso', 'istaag', 'geela_hoggaami', 'i_raac', 'geela_eeg', 'aamus_dhegayso', 'toos_u_soco', 'geela_hoggaami'], can: [] },
+  jidka_2: { asks: ['dayaxa_raac', 'xiddigaha_eeg', 'xiddigtu_xaggee', 'dayaxa_raac', 'saddex_xiddigood', 'kaalay', 'xiddigaha_eeg', 'xiddigtu_xaggee', 'ilaa_toban', 'saddex_xiddigood'], can: [] },
+  jidka_3: { asks: ['xiddigta_dhalaalka', 'xiddigaha_isku_xir', 'maxaad_aragtaa', 'rida_madow', 'xiddigaha_isku_xir', 'maxaad_aragtaa', 'saddex_xiddigood', 'xiddigta_dhalaalka', 'laxda_cas', 'xiddigaha_isku_xir', 'maxaad_aragtaa'], can: [] },
+  jidka_4: { asks: ['midig_kadib_toos', 'ha_baqin', 'bidix_u_leexo', 'midig_kadib_toos', 'xiddigta_dhalaalka', 'gadaal_u_noqo', 'ha_baqin', 'i_raac', 'midig_kadib_toos'], can: ['midig_u_leexo', 'toos_u_soco'] },
+  jidka_5: { asks: ['dabka_shid', 'dabka_ag_fadhiiso', 'nirigga_dabool', 'shaah_ii_shub', 'dabka_ag_fadhiiso', 'ugu_dambayn_idaha', 'sheeko_ii_sheeg', 'biyo_ii_keen', 'nirigga_dabool', 'sheeko_ii_sheeg', 'habeen_wanaagsan'], can: [] },
+  jidka_6: story('jidka', 5),
 };
 /** Approved phrases only; a list with one phrase left is not a list. */
 const ready = (asks: Ask[]): string[][] => asks.map((a) => [a].flat().filter(approved)).filter((a) => a.length);

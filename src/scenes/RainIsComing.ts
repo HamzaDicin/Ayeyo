@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { approved } from '../content';
 import { sound } from '../audio';
-import type { Rig } from '../rig/Rig';
 import { maxScroll } from '../view';
 import { DEPTH } from './Land';
 import { type Target } from './Level';
@@ -40,13 +39,6 @@ export class RainIsComing extends Errands {
     this.secret(tortoise, 1500, 700, () => { sound.wonder(); this.tweens.add({ targets: tortoise, y: 712, angle: { from: -5, to: 5 }, duration: 170, yoyo: true, repeat: 5, onComplete: () => tortoise.setAngle(0) }); });
     this.plants([['fg_grass', 760, 0.8], ['fg_aloe', 3330, 1]]);
   }
-  /** Goes anywhere on the ground, also away from us. */
-  private stroll(r: Rig, x: number, y: number, k: number, ms: number): Promise<void> {
-    this.halt(r); r.face(x - r.x || r.facing).play('walk'); const way = r.scaleX < 0 ? -1 : 1; const from = { x: r.x, y: r.y, s: r.scaleY };
-    return new Promise((ok) => { this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (t) => { const u = t.getValue() ?? 1; r.setPosition(from.x + (x - from.x) * u, from.y + (y - from.y) * u).setDepth(DEPTH.actors + r.y); const s = from.s + (k - from.s) * u; r.setScale(way * s, s); r.emit('moved'); }, onComplete: () => { if (r.mood === 'walk') r.play('idle'); ok(); } }); });
-  }
-  private put(r: Rig, x: number, y: number, k: number): void { this.halt(r); r.setPosition(x, y).setScale(k, k).setDepth(DEPTH.actors + y).setAlpha(1).play('idle').emit('moved'); (r.getData('shadow') as Phaser.GameObjects.Image).setVisible(true); }
-  private async curtain(change: () => void): Promise<void> { this.cameras.main.fadeOut(240, 90, 92, 120); await this.wait(280); change(); this.cameras.main.fadeIn(280, 90, 92, 120); await this.wait(300); }
   private atCrossing(): void { this.put(this.child, CROSS, 714, 0.66); this.put(this.nirig, CROSS - 118, 700, 0.5); }
   private async scenery(crossing: boolean): Promise<void> {
     if (this.crossing === crossing) return;
@@ -58,19 +50,19 @@ export class RainIsComing extends Errands {
   protected async before(phrase: string): Promise<void> {
     this.setClouds(0.15 + this.session.progress * 0.75); this.gloom(0.25 + this.session.progress * 0.75); if (this.session.progress > 0.55) this.setRain(true);
     await this.scenery(isSide(phrase)); await this.comeOut();
-    if (this.crossing) { if (Math.abs(this.child.x - CROSS) > 8 || this.child.y !== 714) await this.stroll(this.child, CROSS, 714, 0.66, 800); if (Math.abs(this.nirig.x - (CROSS - 118)) > 8 || this.nirig.y !== 700) void this.stroll(this.nirig, CROSS - 118, 700, 0.5, 700); return; }
+    if (this.crossing) { if (Math.abs(this.child.x - CROSS) > 8 || this.child.y !== 714) await this.roam(this.child, CROSS, 714, 0.66, 800); if (Math.abs(this.nirig.x - (CROSS - 118)) > 8 || this.nirig.y !== 700) void this.roam(this.nirig, CROSS - 118, 700, 0.5, 700); return; }
     if (phrase === 'dabka_shid') await this.gust();
     await this.home();
   }
   protected override async lead(t: Target): Promise<void> {
     if (!isSide(t.phrase)) { await super.lead(t); return; }
-    const w = WAYS[t.phrase]; const straight = t.phrase === 'toos_u_soco'; await this.stroll(this.nirig, straight ? CROSS - 170 : CROSS + (w.x - CROSS) * 0.45, straight ? 600 : 692, straight ? 0.45 : 0.5, 800);
+    const w = WAYS[t.phrase]; const straight = t.phrase === 'toos_u_soco'; await this.roam(this.nirig, straight ? CROSS - 170 : CROSS + (w.x - CROSS) * 0.45, straight ? 600 : 692, straight ? 0.45 : 0.5, 800);
     this.nirig.face(straight ? 1 : w.x - CROSS).play('call'); sound.bell();
   }
   /** The nirig goes that way and comes back, delighted. */
   protected async demo(phrase: string): Promise<void> {
     const n = this.nirig; await this.say(phrase, false, true);
-    if (isSide(phrase)) { const w = WAYS[phrase]; await this.stroll(n, w.x + (w.x > CROSS ? -110 : 110) * (phrase === 'toos_u_soco' ? 0 : 1), w.y + 4, 0.5 * w.k, 1100); await this.show(n, 'happy', 900); await this.stroll(n, CROSS - 118, 700, 0.5, 900); n.face(1); return; }
+    if (isSide(phrase)) { const w = WAYS[phrase]; await this.roam(n, w.x + (w.x > CROSS ? -110 : 110) * (phrase === 'toos_u_soco' ? 0 : 1), w.y + 4, 0.5 * w.k, 1100); await this.show(n, 'happy', 900); await this.roam(n, CROSS - 118, 700, 0.5, 900); n.face(1); return; }
     if (phrase === 'dabka_shid') { await this.go(n, HEARTH + 190, 300); n.face(-1).play('call'); sound.wind(); await this.wait(700); this.setFire(true); await this.show(n, 'surprised', 1100); }
     else if (phrase === 'aqalka_gal') { await this.go(n, AQAL + 40, 330); n.play('happy'); await this.wait(500); this.tweens.add({ targets: n, alpha: 0, duration: 350 }); await this.wait(900); sound.bell(); this.tweens.add({ targets: n, alpha: 1, duration: 300 }); await this.show(n, 'happy', 800); }
     else if (phrase === 'geedka_cagaaran') { await this.go(n, GREEN - 90, 330); n.face(1).play('call'); this.shake(this.green); sound.rustle(); await this.wait(1300); }
@@ -81,7 +73,7 @@ export class RainIsComing extends Errands {
     const c = this.child;
     if (isSide(phrase)) {
       // Safe and dry on this way: on to the next crossing, which looks a little different.
-      const w = WAYS[phrase]; void this.wait(260).then(() => this.stroll(this.nirig, w.x - (w.x < CROSS ? -70 : 70), w.y - 4, 0.5 * w.k, 1100)); await this.stroll(c, w.x, w.y, 0.66 * w.k, 1100); await this.show(c, 'happy', 700);
+      const w = WAYS[phrase]; void this.wait(260).then(() => this.roam(this.nirig, w.x - (w.x < CROSS ? -70 : 70), w.y - 4, 0.5 * w.k, 1100)); await this.roam(c, w.x, w.y, 0.66 * w.k, 1100); await this.show(c, 'happy', 700);
       await this.curtain(() => { this.atCrossing(); for (const s of Object.values(this.stones)) s.setFlipX(Math.random() < 0.5); });
     } else if (phrase === 'dabka_shid') await this.rubFire(HEARTH);
     else if (phrase === 'aqalka_gal') { await this.goIn(); this.ayeeyo.play('happy', 1200); sound.star(4); await this.wait(900); await this.comeOut(); await this.show(c, 'happy', 700); }
@@ -97,8 +89,8 @@ export class RainIsComing extends Errands {
     if (isSide(t.phrase)) {
       // Splash! A puddle, and everybody laughs.
       const w = WAYS[t.phrase]; const x = CROSS + (w.x - CROSS) * 0.72, y = 714 + (w.y - 714) * 0.72, k = 1 - (1 - w.k) * 0.72; const p = this.prop('puddle', x, y + 16, 1, k, DEPTH.actors + y - 6).setAlpha(0); this.tweens.add({ targets: p, alpha: 1, duration: 260 });
-      await this.stroll(c, x, y, 0.66 * k, 800); sound.splash(); for (let i = 0; i < 10; i++) { const d = this.add.image(x, y - 8, 'common', 'dot').setTint(0xa8dbe6).setScale(0.25).setDepth(c.depth + 2); this.tweens.add({ targets: d, x: x + (i - 4.5) * 24, y: { value: y - 90 - (i % 3) * 25, ease: 'Quad.out' }, alpha: 0, duration: 520, onComplete: () => d.destroy() }); }
-      await Promise.all([this.show(c, 'surprised', 500).then(() => this.show(c, 'happy', 800)), this.show(this.nirig, 'happy', 1300)]); await this.stroll(c, CROSS, 714, 0.66, 700); this.tweens.add({ targets: p, alpha: 0, duration: 300, onComplete: () => p.destroy() }); return;
+      await this.roam(c, x, y, 0.66 * k, 800); sound.splash(); for (let i = 0; i < 10; i++) { const d = this.add.image(x, y - 8, 'common', 'dot').setTint(0xa8dbe6).setScale(0.25).setDepth(c.depth + 2); this.tweens.add({ targets: d, x: x + (i - 4.5) * 24, y: { value: y - 90 - (i % 3) * 25, ease: 'Quad.out' }, alpha: 0, duration: 520, onComplete: () => d.destroy() }); }
+      await Promise.all([this.show(c, 'surprised', 500).then(() => this.show(c, 'happy', 800)), this.show(this.nirig, 'happy', 1300)]); await this.roam(c, CROSS, 714, 0.66, 700); this.tweens.add({ targets: p, alpha: 0, duration: 300, onComplete: () => p.destroy() }); return;
     }
     if (t.phrase === 'aqalka_gal') { await this.goIn(); await this.wait(500); await this.comeOut(); await this.show(c, 'thinking', 700); }
     else if (t.phrase === 'kaalay') await this.come(false); else if (t.phrase === 'red_mat') await this.unroll(1);

@@ -4,6 +4,8 @@ import { moreIcons, moreProps, storyCards } from './reerka-more.mjs';
 import { campExtras, ceelka } from './ceelka.mjs';
 import { suuqa } from './suuqa.mjs';
 import { landIcons } from './icons.mjs';
+import { smallBoat, xeebtaMore } from './xeebta.mjs';
+import { jidkaMore, starString } from './jidka.mjs';
 export const W = 2560, H = 720;
 const f1 = (v) => (+v).toFixed(1);
 export const wrap = (body, filter = 'wash') => `<g filter="url(#${filter})">${body}</g>`;
@@ -82,7 +84,7 @@ function reerka() {
   ground = svg(W, H, wrap(ground), lin('g', [[0, '#A9B768'], [.18, '#D79A66'], [.5, '#CF8557'], [1, '#B86A47']]));
   const tree = svg(900, 470, wrap(acacia(rng(9), 450, 462, 400, g)));
   const fg = (seed, flower) => { const q = rng(seed); return svg(420, 260, wrap((flower ? aloe(q, 210, 262, 215, '#4E8069', '#2F5F55', '#E8583A') + aloe(q, 300, 264, 130, '#5A8C70', '#37685A', '#F0803F') : '') + [60, 110, 160, 250, 330, 370].map((x) => tuft(q, x, 262, q.range(90, 150), ['#2F5A46', '#3E6F4B', '#568551', '#7CA35A'], 11)).join(''), 'gouache')); };
-  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play(), ...moreProps({ acacia, rocks, tuft, aqal }), ...campExtras() }, story: storyCards({ acacia, tuft, rocks, aqal, xero: xero() }) };
+  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play(), ...moreProps({ acacia, rocks, tuft, aqal }), ...campExtras(), boat: svg(300, 280, wrap(smallBoat(dhowHull()), 'gouache')), stars: svg(300, 120, wrap(starString(), 'soft')) }, story: storyCards({ acacia, tuft, rocks, aqal, xero: xero() }) };
 }
 /** The aqal: bent poles, layered woven mats, ropes; carried by camel when the family moves. */
 function aqal(plain = false) {
@@ -167,7 +169,8 @@ function xeebta() {
   const sea3 = svg(W, H, wrap(water(r, 604, 'url(#w)', ['#9AD4CF', '#1F6676', '#5FB0B5'], 12, 190, '#F1FBF6')), lin('w', [[0, '#3D93A0'], [.5, '#256F80'], [1, '#174F61']]));
   const q = rng(8); let rk = ''; for (const [a, b, s] of [[90, 250, 150], [210, 255, 190], [320, 250, 130]]) rk += rocks(q, a, b, s, ['#5F6C78', '#3C4957']);
   rk += `<path d="M22,248C30,230 60,226 96,236C140,226 170,232 200,238C240,228 280,230 310,238C340,228 384,230 396,246C390,258 370,258 350,256H60C40,258 26,258 22,248Z" fill="#F4FBF7" opacity=".85" filter="url(#b2)"/>`;
-  return { layers: [['sky', 0, sky, .5], ['cliffs', .1, cliffs], ['town', .2, town], ['sea1', .32, sea1], ['sea2', .6, sea2], ['sea3', 1.1, sea3]], props: { dhow_hull: dhowHull(), dhow_sail: dhowSail(), sea_rock: svg(420, 262, wrap(rk, 'gouache')), gull: gull(), foam: svg(260, 60, `<g filter="url(#b2)" fill="#F7FDFA">${Array.from({ length: 34 }, () => `<ellipse cx="${f1(q.range(20, 240))}" cy="${f1(q.range(24, 44))}" rx="${f1(q.range(6, 20))}" ry="${f1(q.range(3, 8))}" opacity="${f1(q.range(.5, 1))}"/>`).join('')}</g>`) } };
+  const more = xeebtaMore(dhowHull());
+  return { story: more.story, layers: [['sky', 0, sky, .5], ['cliffs', .1, cliffs], ['town', .2, town], ['sea1', .32, sea1], ['sea2', .6, sea2], ['sea3', 1.1, sea3]], props: { ...more.props, dhow_hull: dhowHull(), dhow_sail: dhowSail(), sea_rock: svg(420, 262, wrap(rk, 'gouache')), gull: gull(), foam: svg(260, 60, `<g filter="url(#b2)" fill="#F7FDFA">${Array.from({ length: 34 }, () => `<ellipse cx="${f1(q.range(20, 240))}" cy="${f1(q.range(24, 44))}" rx="${f1(q.range(6, 20))}" ry="${f1(q.range(3, 8))}" opacity="${f1(q.range(.5, 1))}"/>`).join('')}</g>`) } };
 }
 function dhowHull() {
   let s = '<path d="M30,60C70,96 150,104 260,102C390,100 470,84 560,20C566,16 574,22 570,32C540,120 470,172 380,178H170C96,174 48,128 30,60Z" fill="#8B5637"/>';
@@ -217,7 +220,8 @@ function jidka() {
   const q = rng(12); const fg = svg(420, 260, wrap(aloe(q, 210, 262, 200, '#18244A', '#101A3A', '#4A3F70') + [40, 90, 150, 280, 330, 380].map((x) => tuft(q, x, 262, q.range(80, 150), ['#0F1838', '#152147', '#1C2A55'], 11)).join(''), 'gouache'));
   const moon = svg(240, 240, '<circle cx="120" cy="120" r="118" fill="url(#h)"/><path d="M134,62A58,58 0 1 0 176,146A48,48 0 1 1 134,62Z" fill="#FFF4D8"/><path d="M96,92A58,58 0 0 0 100,166A62,62 0 0 1 96,92Z" fill="#F0D6A8" opacity=".7"/>', rad('h', [[0, '#FFF0CC', .5], [.5, '#CFE0FF', .16], [1, '#CFE0FF', 0]]));
   const lantern = svg(70, 100, wrap('<path d="M22,30C22,8 48,8 48,30" stroke="#3b2a2a" stroke-width="4" fill="none"/><path d="M20,30h30l5,10h-40Z" fill="#7A4D33"/><path d="M17,40h36v40h-36Z" fill="#FFD27A"/><path d="M35,72q-11,-9 0,-26q11,17 0,26Z" fill="#FFF6D8"/><path d="M17,40v40M35,40v6M53,40v40M14,80h42l3,9h-48Z" stroke="#5F3727" stroke-width="4" fill="#7A4D33"/>', 'soft'));
-  return { layers: [['sky', 0, sky, 1], ['far', .12, far], ['dunes', .3, dunes], ['plain', .55, plain], ['ground', 1, ground]], props: { fg_night: fg, moon, lantern } };
+  const { cairn, drill, step } = moreProps({ acacia, rocks, tuft, aqal }); const more = jidkaMore(aqal(true));
+  return { story: more.story, layers: [['sky', 0, sky, 1], ['far', .12, far], ['dunes', .3, dunes], ['plain', .55, plain], ['ground', 1, ground]], props: { ...more.props, cairn, drill, step, hearth: hearth(), mat: play().mat, tent: aqal(true), fg_night: fg, moon, lantern } };
 }
 
 /* Small effects and icons shared by all lands */

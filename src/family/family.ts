@@ -6,7 +6,7 @@ import home from '../../content/home.json';
 import { usedPhrases, type Saying } from '../content';
 import { JOURNEY, LANDS, type LandId } from '../play/lands';
 import { learned, today } from '../learn/memory';
-import { letterPath, MAX_LETTER_SECONDS, messageId } from '../play/letter';
+import { letterPath, messageId, secondsFor } from '../play/letter';
 import { isOver, more } from '../play/time';
 import { suggestion } from '../play/weekly';
 import { INBOX, shareFile, shareText } from '../native';
@@ -30,6 +30,8 @@ const ORDER = USED.map((p) => p.id);
 const MAX_RECORDING_MS = 15000;
 const isMessage = (p: { id: string }): boolean => p.id.startsWith(messageId(''));
 /** Names of places, the same in every language. */
+/** A message from the family for the end of a land. */
+const MESSAGE_SECONDS = secondsFor('reerka');
 const NAME: Record<string, string> = { reerka: 'Reerka', ceelka: 'Ceelka', suuqa: 'Suuqa', xeebta: 'Xeebta', jidka: 'Jidka Xiddigaha' };
 const seconds = (wav: Uint8Array): number => (wav.length - 44) / 2 / RATE;
 const LANGUAGE: Record<Lang, string> = { en: 'English', fr: 'Français' };
@@ -132,10 +134,10 @@ export class Family {
     if (!here()) { r.cancel(); return; }
     this.recorder = r; status.textContent = t.recording;
     const draw = () => { if (!here()) return; (meter.firstChild as HTMLElement).style.transform = `scaleX(${r.level()})`; requestAnimationFrame(draw); }; draw();
-    await new Promise<void>((ok) => { stop = ok; setTimeout(ok, isMessage(p) ? MAX_LETTER_SECONDS * 1000 - 1000 : MAX_RECORDING_MS); });
+    await new Promise<void>((ok) => { stop = ok; setTimeout(ok, isMessage(p) ? MESSAGE_SECONDS * 1000 - 1000 : MAX_RECORDING_MS); });
     if (!here()) return; // Left the page: the recording was cancelled.
     status.textContent = t.working;
-    try { const wav = await prepare(await r.stop(), isMessage(p) ? MAX_LETTER_SECONDS : undefined); if (here()) { this.recorder = undefined; this.edit(p, wav); } } catch (e) { if (here()) { this.recorder = undefined; this.edit(p, undefined, why(e)); } }
+    try { const wav = await prepare(await r.stop(), isMessage(p) ? MESSAGE_SECONDS : undefined); if (here()) { this.recorder = undefined; this.edit(p, wav); } } catch (e) { if (here()) { this.recorder = undefined; this.edit(p, undefined, why(e)); } }
   }
   private async keep(p: Phrase, wav: Uint8Array, then: () => void): Promise<void> {
     try { await app.clips.put(this.voice, p.id, wav); sound.bead(); then(); } catch (e) { this.main.prepend(this.note(this.t.why[why(e)], true)); this.main.scrollTop = 0; }
@@ -153,7 +155,7 @@ export class Family {
     const next = (done?: Node) => void app.files.remove(path).catch(() => undefined).then(() => (rest.length ? this.incoming(rest) : (this.tab = 'voices', this.home(done))));
     this.show(t.shared, undefined, [el('p', '', t.working)]); const page = this.page;
     let wav: Uint8Array;
-    try { const raw = await app.files.read(path); if (!raw) throw new VoiceError('damaged'); wav = await prepare(raw, MAX_LETTER_SECONDS); } catch (e) {
+    try { const raw = await app.files.read(path); if (!raw) throw new VoiceError('damaged'); wav = await prepare(raw, MESSAGE_SECONDS); } catch (e) {
       if (this.page !== page) return;
       this.show(t.shared, undefined, [this.note(t.why[why(e)], true), el('div', 'row', button('close', t.skip, () => next(), 'main')), rest.length > 0 && el('p', '', t.left(rest.length))]); return;
     }

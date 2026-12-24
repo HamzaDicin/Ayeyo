@@ -33,7 +33,7 @@ export abstract class Errands extends Level {
   /** Turning the fire stick between the hands: smoke, a spark, a flame. */
   protected async rubFire(x: number): Promise<void> {
     await this.go(this.child, x + 92, 290); this.child.face(-1);
-    const drill = this.add.image(x, 668, 'reerka_props', 'drill').setOrigin(0.5, 1).setScale(0.8).setDepth(DEPTH.actors + 672);
+    const drill = this.add.image(x, 668, `${this.id}_props`, 'drill').setOrigin(0.5, 1).setScale(0.8).setDepth(DEPTH.actors + 672);
     await this.work(x, 610, 6, (i) => {
       sound.rustle(); this.tweens.add({ targets: drill, angle: i % 2 ? 5 : -5, duration: 120, yoyo: true });
       for (let k = 0; k < 2 + i; k++) { const s = this.add.image(x + Phaser.Math.Between(-14, 14), 640, 'common', 'dot').setTint(i > 3 ? 0xffb050 : 0xf4e6dd).setScale(i > 3 ? 0.22 : 0.9).setAlpha(0.6).setDepth(DEPTH.actors + 673); this.tweens.add({ targets: s, y: 640 - Phaser.Math.Between(50, 110), x: s.x + Phaser.Math.Between(-20, 30), alpha: 0, scale: i > 3 ? 0 : 2.2, duration: 700, onComplete: () => s.destroy() }); }
@@ -46,6 +46,14 @@ export abstract class Errands extends Level {
     for (let i = 0; i < 9; i++) { const s = this.add.image(this.cameras.main.scrollX - 80 - i * 60, 470 + (i * 53) % 220, 'common', 'dot').setTint(0xfff6e0).setScale(4, 0.12).setAlpha(0.7).setDepth(DEPTH.front); this.tweens.add({ targets: s, x: s.x + this.view.w + 700, duration: 1100, onComplete: () => s.destroy() }); }
     await this.wait(450); this.setFire(false); await this.wait(650);
   }
+  /** Goes anywhere on the ground, also away from us. */
+  protected roam(r: Rig, x: number, y: number, k: number, ms: number): Promise<void> {
+    this.halt(r); r.face(x - r.x || r.facing).play('walk'); const way = r.scaleX < 0 ? -1 : 1; const from = { x: r.x, y: r.y, s: r.scaleY };
+    return new Promise((ok) => { this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (t) => { const u = t.getValue() ?? 1; r.setPosition(from.x + (x - from.x) * u, from.y + (y - from.y) * u).setDepth(DEPTH.actors + r.y); const s = from.s + (k - from.s) * u; r.setScale(way * s, s); r.emit('moved'); }, onComplete: () => { if (r.mood === 'walk') r.play('idle'); ok(); } }); });
+  }
+  protected put(r: Rig, x: number, y: number, k: number): void { this.halt(r); r.setPosition(x, y).setScale(k, k).setDepth(DEPTH.actors + y).setAlpha(1).play('idle').emit('moved'); (r.getData('shadow') as Phaser.GameObjects.Image).setVisible(true); }
+  /** The picture goes dark for a moment while everything changes. */
+  protected async curtain(change: () => void, [r, g, b]: readonly [number, number, number] = [90, 92, 120]): Promise<void> { this.cameras.main.fadeOut(240, r, g, b); await this.wait(280); change(); this.cameras.main.fadeIn(280, r, g, b); await this.wait(300); }
   /** Taps outside a question: the thing answers with a small movement. */
   protected override poke(_t: Target): void { sound.tap(); }
 }

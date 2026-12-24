@@ -4,7 +4,7 @@ import { levels } from '../content/levels.json';
 import menu from '../content/menu.json';
 import { LANGS } from '../src/save/model';
 
-const lands = ['reerka', 'ceelka', 'suuqa', 'xeebta', 'jidka_xiddigaha'];
+const lands = ['reerka', 'ceelka', 'suuqa', 'xeebta', 'jidka'];
 const ids = new Set(content.phrases.map((p) => p.id));
 const storyIds = new Set(content.stories.map((s) => s.id));
 
@@ -70,4 +70,16 @@ describe('Somali menus', () => {
   const words = menu.words;
   it('cannot be chosen before every word is approved', () => { expect((LANGS as readonly string[]).includes('so') && words.some((w) => !w.reviewed)).toBe(false); });
   it('have a proposal for every word once', () => { expect(new Set(words.map((w) => w.id)).size).toBe(words.length); for (const w of words) expect(w.somali && w.english).toBeTruthy(); });
+});
+
+describe('riddles', () => {
+  const filled = { id: 'riddle_x', land: 'jidka', kind: 'riddle', somali: 'x', english: 'x', french: 'x', reviewed: true };
+  it('are told only when the owner has written and approved them', async () => {
+    const { ready } = await import('../src/content');
+    expect(ready([filled, { ...filled, reviewed: false }, { ...filled, somali: ' ' }, { ...filled, kind: 'proverb' }], 'riddle').map((r) => r.id)).toEqual(['riddle_x']);
+  });
+  it('are not in the game yet: all of them are still empty', async () => {
+    const { riddles, sayings } = await import('../src/content');
+    expect(riddles).toEqual([]); expect(sayings.has('riddle_1')).toBe(false);
+  });
 });

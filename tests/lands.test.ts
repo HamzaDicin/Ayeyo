@@ -5,9 +5,11 @@ import { BUILT, listLength, plan, type LevelId } from '../src/levels/plan';
 import { fresh, type Memory } from '../src/learn/memory';
 import { Session, type Step } from '../src/learn/session';
 import { free, ITEMS, offered } from '../src/play/camp';
-import { isOpen, LANDS, landOf, levelsOf, nextLand } from '../src/play/lands';
+import { afterStory, isOpen, LANDS, landOf, levelsOf, nextLand } from '../src/play/lands';
 import { emptyChild, type Child } from '../src/save/model';
 import { usedPhrases } from '../src/content';
+import { meaning, rockWay, WAYS } from '../src/levels/sea';
+import { secondsFor } from '../src/play/letter';
 
 const DAY = '2026-03-02'; const met = (strength: number): Memory => ({ ...fresh(), strength, due: DAY, seen: 3 });
 const kid = (done: string[]): Child => ({ ...emptyChild(), levels: Object.fromEntries(done.map((l) => [l, { done: 1 }])) });
@@ -19,7 +21,16 @@ describe('travelling', () => {
     // Whoever has played there may go back, whatever else the save says.
     expect(isOpen(kid(['suuqa_2']), 'suuqa')).toBe(true);
   });
-  it('knows the way from land to land', () => { expect([...LANDS]).toEqual(['reerka', 'ceelka', 'suuqa']); expect(nextLand('reerka')).toBe('ceelka'); expect(nextLand('suuqa')).toBeUndefined(); expect(landOf('ceelka_3')).toBe('ceelka'); expect(levelsOf('suuqa')).toEqual(all('suuqa')); });
+  it('knows the way from land to land', () => { expect([...LANDS]).toEqual(['reerka', 'ceelka', 'suuqa', 'xeebta', 'jidka']); expect(nextLand('reerka')).toBe('ceelka'); expect(nextLand('suuqa')).toBe('xeebta'); expect(nextLand('jidka')).toBeUndefined(); expect(landOf('jidka_3')).toBe('jidka'); expect(landOf('ceelka_3')).toBe('ceelka'); expect(levelsOf('suuqa')).toEqual(all('suuqa')); });
+});
+
+it('the last story leads to the finale, every other one to a letter', () => { for (const l of LANDS) expect(afterStory(l)).toBe(l === 'jidka' ? 'finale' : 'letter'); });
+it('the story for Ayeeyo may be longer than a letter', () => { expect(secondsFor('jidka')).toBeGreaterThan(secondsFor('reerka')); expect(secondsFor('jidka')).toBeLessThanOrEqual(180); });
+
+describe('rocks in the fog', () => {
+  it('are never on the way she names, so listening to her is always safe', () => { for (const asked of WAYS) for (let i = 0; i < 60; i++) expect(rockWay(asked)).not.toBe(asked); });
+  it('can be anywhere when she warns of them, so their place tells nothing', () => { expect(new Set(Array.from({ length: 200 }, () => rockWay('dhagaxa_ka_fogow'))).size).toBe(WAYS.length); });
+  it('make every other way right when she says: keep away', () => { for (const rock of WAYS) for (const w of WAYS) { expect(meaning(w, rock, 'dhagaxa_ka_fogow')).toBe(w === rock ? 'rock' : 'dhagaxa_ka_fogow'); expect(meaning(w, rock, 'toos_u_soco')).toBe(w === rock && w !== 'toos_u_soco' ? 'rock' : w); } });
 });
 
 describe('spoken lists', () => {
@@ -55,7 +66,7 @@ describe('spoken lists', () => {
 
 describe('counting', () => {
   it('takes the number and the thing from what she says', () => {
-    expect(COUNTS.laba_wadaan).toEqual({ kind: 'bucket', n: 2 }); expect(fits('laba_wadaan', { bucket: 2 })).toBe(true); expect(fits('laba_wadaan', { bucket: 3 })).toBe(false); expect(fits('afar_riyood', { goat: 4 })).toBe(true); expect(fits('afar_riyood', { sheep: 4 })).toBe(false); expect(fits('afar_riyood', { goat: 4, sheep: 1 })).toBe(false); expect(fits('afar_riyood', { goat: 4, sheep: 0 })).toBe(true); expect(fits('kaalay', {})).toBe(false);
+    expect(COUNTS.laba_wadaan).toEqual({ kind: 'bucket', n: 2 }); expect(fits('laba_wadaan', { bucket: 2 })).toBe(true); expect(fits('laba_wadaan', { bucket: 3 })).toBe(false); expect(fits('afar_riyood', { goat: 4 })).toBe(true); expect(fits('afar_riyood', { sheep: 4 })).toBe(false); expect(fits('afar_riyood', { goat: 4, sheep: 1 })).toBe(false); expect(fits('afar_riyood', { goat: 4, sheep: 0 })).toBe(true); expect(fits('kaalay', {})).toBe(false); expect(fits('saddex_xiddigood', { star: 3 })).toBe(true); expect(fits('saddex_xiddigood', { star: 2 })).toBe(false);
   });
   it('counts up to ten with anything, but only one kind', () => { expect(fits('ilaa_toban', { stone: 10 })).toBe(true); expect(fits('ilaa_toban', { coin: 10 })).toBe(true); expect(fits('ilaa_toban', { stone: 5, cup: 5 })).toBe(false); expect(fits('ilaa_toban', { stone: 9 })).toBe(false); });
   it('uses the same numbers as the phrases', () => { const word: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }; for (const [id, c] of Object.entries(COUNTS)) { const p = content.phrases.find((q) => q.id === id)!; expect(p.english.toLowerCase().split(/\W+/).map((w) => word[w]).find(Boolean), id).toBe(c!.n); } });
@@ -66,10 +77,11 @@ describe('counting', () => {
 describe('new things for the camp', () => {
   it('come with the lands, and there is always something left to wish for', () => {
     const first = offered(kid([])); expect(first).toHaveLength(10); const later = offered(kid([...all('reerka'), ...all('ceelka')])); expect(later.length).toBeGreaterThan(first.length);
+    const done: string[] = []; let had = first.length; for (const [i, l] of LANDS.entries()) { done.push(...all(l)); if (i === LANDS.length - 1) break; const n = offered(kid(done)).length; expect(n, `after ${l}`).toBeGreaterThan(had); had = n; }
     expect(new Set(ITEMS.map((i) => i.id)).size).toBe(ITEMS.length); expect(free({ ...kid([]), beads: 60, built: ITEMS.map((i) => i.id) })).toBeLessThan(12);
   });
 });
 
 it('the demo asks parents only for phrases that are heard in it', () => {
-  const demo = usedPhrases(true); const full = usedPhrases(false); expect(demo.length).toBeLessThan(full.length); expect(demo.some((p) => p.id === 'biyo_ii_keen')).toBe(true); expect(demo.some((p) => p.id === 'laba_wadaan')).toBe(false); expect(full.some((p) => p.id === 'story_suuqa_4')).toBe(true); expect(full.every((p) => p.reviewed)).toBe(true);
+  const demo = usedPhrases(true); const full = usedPhrases(false); expect(demo.length).toBeLessThan(full.length); expect(demo.some((p) => p.id === 'biyo_ii_keen')).toBe(true); expect(demo.some((p) => p.id === 'laba_wadaan')).toBe(false); expect(full.some((p) => p.id === 'story_suuqa_4')).toBe(true); expect(full.some((p) => p.id === 'story_jidka_5')).toBe(true); expect(full.every((p) => p.reviewed)).toBe(true);
 });
