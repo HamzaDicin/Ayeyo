@@ -1,7 +1,7 @@
 // Plays every level from start to end by tapping the screen, like a child. Usage: npm run play [name]
 import { check, goTo, openBrowser, play, report, scene, shot, slow, tap } from './browser.mjs';
 
-const { page, close } = await openBrowser(); const only = process.argv[2];
+const { page, close } = await openBrowser(); const only = process.argv.slice(2);
 const status = (p) => scene(p, '(s) => ({ ...s.status, free: s.isFree, ear: undefined })');
 /** The places that can be tapped now, as points on the screen, and whether a finger there really reaches them. */
 const targets = (p) => scene(p, `(s) => { const list = s.waitingFor; const cam = s.cameras.main.scrollX; const w = window.__game.registry.get('view').w;
@@ -9,7 +9,15 @@ const targets = (p) => scene(p, `(s) => { const list = s.waitingFor; const cam =
     // A point of this target that no other target covers.
 const top = (x, y) => s.under(x, y);
     let free = null; let n = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = box.x + (i / 9) * box.w, y = box.y + (j / 9) * box.h; if (x > 6 && x < w - 6 && top(x, y) === t) { n++; if (!free || Math.hypot(i, j) < free.d) free = { x, y, d: Math.hypot(i, j) }; } }
-    return { phrase: t.phrase, key: t.key, ...box, free, share: n / 81 }; }); }`);
+    return { phrase: t.phrase, key: t.key, tool: !!t.use, ...box, free, share: n / 81 }; }); }`);
+
+/** The hidden friend of a level: it answers a tap, is remembered, and does not lie over anything the child has to tap. */
+async function friend(p, id) {
+  const z = await scene(p, `(s) => { const z = s.children.list.find((o) => o.name === 'friend'); return z && { x: z.x - s.cameras.main.scrollX, y: z.y, w: z.width, h: z.height }; }`); check(z, `${id}: no hidden friend`); if (!z) return;
+  if (!id.endsWith('_6')) for (const t of await targets(p)) { const over = Math.max(0, Math.min(z.x + z.w / 2, t.x + t.w / 2) - Math.max(z.x - z.w / 2, t.x - t.w / 2)) * Math.max(0, Math.min(z.y + z.h / 2, t.y + t.h / 2) - Math.max(z.y - z.h / 2, t.y - t.h / 2)); check(over / (t.w * t.h) < 0.35, `${id}: the hidden friend covers ${Math.round((over / (t.w * t.h)) * 100)}% of ${t.phrase} ${t.key ?? ''}`); }
+  // A finger goes where the friend can be seen, also when its area reaches below the edge.
+  await tap(p, z.x, Math.min(z.y, 700)); await play(p, 0.5); check((await child(p)).found.includes(id), `${id}: the hidden friend was not found`); await shot(p, `${id}_friend`);
+}
 
 async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infinity, until }) {
   const asked = []; let taps = 0, helpSeen = 0;
@@ -22,14 +30,17 @@ async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infin
     const list = await targets(p);
     for (const t of list) check(t.free && t.share > 0.3 && t.w >= 112 && t.h >= 112, `${name}: ${t.phrase} ${t.key ?? ''} is hard to tap while asking ${s.phrase} (${Math.round(t.share * 100)}% free, x ${Math.round(t.x)})`);
     check(new Set(list.map((t) => t.phrase)).size >= 2, `${name}: ${s.phrase} has no wrong choices`);
-    check(list.some((t) => t.phrase === s.phrase), `${name}: no answer on screen for ${s.phrase}`);
+    const need = await scene(p, '(s) => s.need ?? null'); check(need ? list.some((t) => t.key === need.key) : list.some((t) => t.phrase === s.phrase), `${name}: no answer on screen for ${s.phrase}`);
     if (shots[asked.length]) await shot(p, shots[asked.length]);
     for (let k = misses(asked.length); k > 0; k--) {
-      const wrong = (await targets(p)).filter((t) => t.phrase !== s.phrase && t.free); const w = wrong[(taps++ * 7) % wrong.length]; await tap(p, w.free.x, w.free.y);
+      // Counting: one thing alone is a wrong number, or too few of them.
+      if (need && k % 2 === 0) { const src = (await targets(p)).find((t) => t.key === need.key); for (let i = (await scene(p, '(s) => s.need.have')); i < (need.n === 1 ? 2 : 1); i++) { await tap(p, src.free.x, src.free.y); await play(p, 0.35); } }
+      const seen = await targets(p); const wrong = need && k % 2 === 0 ? seen.filter((t) => t.key === 'ready') : seen.filter((t) => !s.asked.includes(t.phrase) && t.free && !(need && (t.tool || t.key === 'ready'))); const w = wrong[(taps++ * 7) % wrong.length]; await tap(p, w.free.x, w.free.y);
       if (await play(p, 30, `(s) => s.status.phase === 'asking' && s.waitingFor.length > 0`) < 0) { check(false, `${name}: stuck after a wrong answer (${w.phrase} for ${s.phrase})`); return asked; }
       const h = await status(p); check(h.phrase === s.phrase && h.help >= 1, `${name}: no help after a mistake`); helpSeen = Math.max(helpSeen, h.help); if (h.help > 1 && shots[`help${h.help}`]) { await shot(p, shots[`help${h.help}`]); delete shots[`help${h.help}`]; }
     }
-    const right = (await targets(p)).find((t) => t.phrase === s.phrase && t.free); check(right, `${name}: ${s.phrase} cannot be tapped`); if (!right) return asked;
+    if (need) { for (let i = 0; i < 30; i++) { const have = await scene(p, '(s) => s.need.have'); if (have === need.n) break; const all = await targets(p); const t = all.find((q) => q.key === (have > need.n ? 'mat' : need.key)); check(t?.free, `${name}: cannot count ${s.phrase} (${have} of ${need.n})`); await tap(p, t.free.x, t.free.y); await play(p, 0.35); } if (shots[`count${asked.length}`]) await shot(p, shots[`count${asked.length}`]); }
+    const right = (await targets(p)).find((t) => t.phrase === s.phrase && t.free && (!need || t.key === 'ready')); check(right, `${name}: ${s.phrase} cannot be tapped`); if (!right) return asked;
     await tap(p, right.free.x, right.free.y); await play(p, 0.3);
     check((await status(p)).phase !== 'asking' || (await status(p)).phrase !== s.phrase, `${name}: the right answer to ${s.phrase} was not accepted: ${JSON.stringify([await status(p), right])}`);
   }
@@ -37,7 +48,14 @@ async function finish(p, name, { misses = () => 0, shots = {}, stopAfter = Infin
 }
 const sorted = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x); const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const child = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__app.store.child)));
+/** A level from start to end without mistakes on a phone, or with many mistakes on a narrow screen. */
+const whole = (id, shots) => async () => { const p = await page(id, { scene: id }); const story = id.endsWith('_6'); if (!story) { await play(p, 40, '(s) => s.waitingFor?.length > 0'); await friend(p, id); } const asked = await finish(p, id, { shots }); await play(p, 1); await shot(p, `${id}_end`); if (story) await friend(p, id); const c = await child(p); check(c.levels[id].done === 1 && !c.place, `${id}: not finished`); await p.close(); return `${id}: ${asked.length} questions`; };
+const hard = (id, shots = { 2: `${id}_4x3`, help3: `${id}_help3` }) => async () => { const p = await page(`${id} with mistakes`, { scene: id, size: [640, 480] }); const asked = await finish(p, `${id} with mistakes`, { misses: (n) => (n % 2 ? 3 : 1), shots }); await p.close(); return `${id} with mistakes: ${asked.length} questions`; };
+const SHOTS = { ceelka_1: { 1: 'ceelka_1_ask', task: 'ceelka_1_rope' }, ceelka_2: { 1: 'ceelka_2_ask', count5: 'ceelka_2_count' }, ceelka_3: { 1: 'ceelka_3_ask', count4: 'ceelka_3_count' }, ceelka_4: { 1: 'ceelka_4_ask', count6: 'ceelka_4_count' }, ceelka_5: { 1: 'ceelka_5_ask', 5: 'ceelka_5_list' }, ceelka_6: { 1: 'ceelka_6_ask', 6: 'ceelka_6_mixed' }, suuqa_1: { 1: 'suuqa_1_ask', 5: 'suuqa_1_later' }, suuqa_2: { 1: 'suuqa_2_ask', 5: 'suuqa_2_list' }, suuqa_3: { 1: 'suuqa_3_ask', count3: 'suuqa_3_count', task: 'suuqa_3_fill' }, suuqa_4: { 1: 'suuqa_4_ask', count5: 'suuqa_4_count' }, suuqa_5: { 1: 'suuqa_5_ask', 9: 'suuqa_5_list' }, suuqa_6: { 1: 'suuqa_6_ask', 6: 'suuqa_6_mixed' } };
 const runs = {
+  /** The levels of Reerka have their own runs; here only their friends. */
+  async 'friends of Reerka'() { for (let i = 1; i <= 5; i++) { const id = `reerka_${i}`; const p = await page(`${id} friend`, { scene: id }); await play(p, 40, '(s) => s.waitingFor?.length > 0'); await friend(p, id); await p.close(); } return 'friends of Reerka'; },
+  ...Object.fromEntries(Object.entries(SHOTS).flatMap(([id, s]) => [[id, whole(id, s)], [`${id}_hard`, hard(id)]])),
   async level1(p0) {
     const p = await page('level 1', { scene: 'reerka_1' }); const asked = await finish(p, 'level 1', { shots: { 1: 'level1_ask', 4: 'level1_sit', 6: 'level1_praise' } }); await play(p, 1); await shot(p, 'level1_end');
     const c = await child(p); check(c.beads === 3 && c.levels.reerka_1.done === 1 && !c.place, `level 1: wrong reward ${JSON.stringify(c)}`); for (const id of ['kaalay', 'fadhiiso', 'istaag', 'aad_u_fiican']) check(c.memory[id]?.strength === 2, `level 1: ${id} has strength ${c.memory[id]?.strength}`);
@@ -77,6 +95,6 @@ const runs = {
     await goTo(q, 'reerka_2'); const again = await finish(q, 'level 2, later visit', { shots: { 3: 'level2_later' } }); check(again.includes('fadhiiso'), 'level 2, later visit: the weak phrase from level 1 did not come back'); await q.close(); return `closed and reopened, later visit: ${again.length} questions`;
   },
 };
-const queue = Object.entries(runs).filter(([k]) => !only || k === only); const said = [];
+const queue = Object.entries(runs).filter(([k]) => !only.length || only.some((o) => (o === 'first' ? !/^(ceelka|suuqa)/.test(k) : k.startsWith(o)))); const said = [];
 await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) { const [k, f] = queue.shift(); try { said.push(await f()); } catch (e) { check(false, `${k}: ${e.message}`); } } }));
 await close(); console.log(said.join('\n')); report('Every level can be finished.');

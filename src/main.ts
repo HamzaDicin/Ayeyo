@@ -1,3 +1,4 @@
+import './old-phones';
 import '@fontsource/andika/latin-700.css';
 import '@fontsource/grandstander/latin-800.css';
 import Phaser from 'phaser';
@@ -19,6 +20,16 @@ import { RainIsComing } from './scenes/RainIsComing';
 import { StoryNight } from './scenes/StoryNight';
 import { LostGoats } from './scenes/LostGoats';
 import { MorningCalls } from './scenes/MorningCalls';
+import { CountBuckets } from './scenes/CountBuckets';
+import { CupsAndStones } from './scenes/CupsAndStones';
+import { DeepWell } from './scenes/DeepWell';
+import { GoodMorningMarket } from './scenes/GoodMorningMarket';
+import { HerdArrives } from './scenes/HerdArrives';
+import { HowMuch } from './scenes/HowMuch';
+import { RipeOnes } from './scenes/RipeOnes';
+import { TeaWithFriends } from './scenes/TeaWithFriends';
+import { TwoThings } from './scenes/TwoThings';
+import { WhoDrinksFirst } from './scenes/WhoDrinksFirst';
 import { Xeebta } from './scenes/Xeebta';
 import { computeView, H } from './view';
 
@@ -45,7 +56,7 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   // Sounds are played by src/audio.ts.
   audio: { noAudio: true },
-  scene: [Boot, Opening, Camp, MorningCalls, LostGoats, MilkAndFire, HungryNirig, RainIsComing, StoryNight, Letter, ...(IS_DEMO ? [] : [Xeebta, Jidka])],
+  scene: [Boot, Opening, Camp, MorningCalls, LostGoats, MilkAndFire, HungryNirig, RainIsComing, new StoryNight('reerka_6'), Letter, ...(IS_DEMO ? [] : [DeepWell, CountBuckets, HerdArrives, CupsAndStones, WhoDrinksFirst, new StoryNight('ceelka_6'), GoodMorningMarket, TwoThings, RipeOnes, HowMuch, TeaWithFriends, new StoryNight('suuqa_6'), Xeebta, Jidka])],
   callbacks: { preBoot: (g) => { g.registry.set('view', view); g.registry.set('insets', insets()); } },
 });
 

@@ -2,7 +2,7 @@
 
 "Grandma's Voice": an Android game that teaches spoken Somali to children aged 5 to 11. Ayeeyo's voice is the map, and families can use their own grandmother's recordings.
 
-**Now: milestone 3, complete Reerka and the demo.** All six levels of the first land, the camp that children build, the daily task, voice letters, up to three children and the parents' settings.
+**Now: milestone 4, Ceelka and Suuqa.** Three lands with 18 levels: the camp, the well (numbers, order, water) and the market (food, politeness, lists to remember, counting coins). The well opens after the story of Reerka, the market after the story of the well.
 
 | Read | What it is |
 |---|---|
@@ -34,7 +34,7 @@ npm run dev      # play in a browser
 npm test         # content, characters, screen sizes
 npm run build                    # needed before the next four
 npm run shots    # look at every scene, pictures in shots/
-npm run play     # play every level like a child, with and without mistakes
+npm run play     # play every level like a child, with and without mistakes (npm run play ceelka: one land)
 npm run world    # opening, building the camp, letters, daily time, brothers and sisters
 npm run family   # recording, voice notes, bad files, full storage, backup
 VITE_EDITION=demo npm run build  # the demo

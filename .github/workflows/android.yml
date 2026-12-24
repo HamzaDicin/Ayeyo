@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { check: [shots, play, world, family, family studio] }
+      matrix: { check: [shots, play first, play ceelka, play suuqa, world, family, family studio] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,7 +78,7 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          V=0.3.${{ github.run_number }}; ASSETS=app/src/main/assets/public; mkdir -p ../out ../demo ../studio
+          V=0.4.${{ github.run_number }}; ASSETS=app/src/main/assets/public; mkdir -p ../out ../demo ../studio
           ./gradlew --no-daemon -I mirror.gradle testFullReleaseUnitTest assembleFullRelease
           if grep -rl "Codka Studio" $ASSETS; then echo "The studio must not be in the game"; exit 1; fi
           cp app/build/outputs/apk/full/release/app-full-release.apk ../out/codka-ayeeyo-$V.apk

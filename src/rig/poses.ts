@@ -124,4 +124,4 @@ export const geel: Poser = (mood, t): Pose => {
   const p = (t * 4.6) % TAU;
   return { eyes: blink(t, 'open'), mouth: 'smile', bones: { ...fourLegs(p, 0.32, 0.6), body: { y: -abs(sin(p)) * 5, a: sin(p) * 0.012 }, neck: { a: sin(p * 2 + 0.5) * 0.045 }, head: { a: -sin(p * 2) * 0.04 }, load: { a: sin(p + 0.8) * 0.015 }, tail: { a: sin(p) * 0.2 } } };
 };
-export const posers: Record<string, Poser> = { nirig, child, ayeeyo, geel, goat_white: herd, goat_black: herd, goat_spotted: herd, sheep_blackhead: herd, sheep_red: herd };
+export const posers: Record<string, Poser> = { nirig, child, ayeeyo, seller_woman: ayeeyo, seller_man: ayeeyo, guest: ayeeyo, geel, goat_white: herd, goat_black: herd, goat_spotted: herd, sheep_blackhead: herd, sheep_red: herd };

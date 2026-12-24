@@ -6,7 +6,7 @@ import { fresh, record } from '../src/learn/memory';
 import { Session } from '../src/learn/session';
 import { BUILT, goatsFor, plan } from '../src/levels/plan';
 
-it('has all 6 levels of the first land', () => expect([...BUILT]).toEqual([1, 2, 3, 4, 5, 6].map((n) => `reerka_${n}`)));
+it('has all 6 levels of the first three lands, in the order of travel', () => expect([...BUILT]).toEqual(['reerka', 'ceelka', 'suuqa'].flatMap((land) => [1, 2, 3, 4, 5, 6].map((n) => `${land}_${n}`))));
 it('leaves out the blue mat until the owner has corrected it', () => { expect(approved('derinta_buluug')).toBe(false); expect(plan('reerka_5', {}, '2026-01-01').some((s) => s.phrase === 'derinta_buluug')).toBe(false); });
 const DAY = '2026-01-01'; const none = {};
 describe.each(BUILT)('%s', (id) => {

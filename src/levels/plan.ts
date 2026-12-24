@@ -2,31 +2,56 @@ import { comeBack, pickWrong, type Memory } from '../learn/memory';
 import { approved } from '../content';
 import type { Step } from '../learn/session';
 
-/** Levels that can be played in this version. */
-export const BUILT = ['reerka_1', 'reerka_2', 'reerka_3', 'reerka_4', 'reerka_5', 'reerka_6'] as const;
+/** Levels that can be played in this version, in the order of travel. */
+export const BUILT = ['reerka_1', 'reerka_2', 'reerka_3', 'reerka_4', 'reerka_5', 'reerka_6', 'ceelka_1', 'ceelka_2', 'ceelka_3', 'ceelka_4', 'ceelka_5', 'ceelka_6', 'suuqa_1', 'suuqa_2', 'suuqa_3', 'suuqa_4', 'suuqa_5', 'suuqa_6'] as const;
 export type LevelId = (typeof BUILT)[number];
-const STORY = [1, 2, 3, 4].map((n) => `story_reerka_${n}`) as [string, string, string, string];
+/** One phrase, or several that she says together as a list to remember. */
+type Ask = string | string[];
+interface Script { asks: Ask[]; /** Longer lists, once the child knows every phrase here. */ later?: Ask[]; /** Weak phrases this scene can bring back. */ can: string[]; /** A story is told in order first, and nobody acts it out: that would give it away. */ story?: number; /** The lists must be done in order. */ inOrder?: true }
+const story = (land: string): Script => { const [a, b, c, d] = [1, 2, 3, 4].map((n) => `story_${land}_${n}`) as [string, string, string, string]; return { asks: [a, b, c, d, c, a, d, b], can: [], story: 4 }; };
 
 /** The order of a first visit. A phrase is acted out by the nirig the first time it comes. Phrases that are not approved yet are left out. */
-const SCRIPT: Record<LevelId, { asks: string[]; /** Weak phrases this scene can bring back. */ can: string[]; /** A story is told in order first, and nobody acts it out: that would give it away. */ story?: number }> = {
+const SCRIPT: Record<LevelId, Script> = {
   reerka_1: { asks: ['kaalay', 'fadhiiso', 'kaalay', 'istaag', 'fadhiiso', 'aad_u_fiican', 'istaag', 'kaalay', 'fadhiiso', 'aad_u_fiican'], can: ['kaalay', 'fadhiiso', 'istaag', 'aad_u_fiican'] },
   reerka_2: { asks: ['riyaha_raadi', 'rida_cad', 'rida_madow', 'kaalay', 'rida_cad', 'istaag', 'riyaha_raadi', 'rida_madow', 'rida_cad', 'rida_madow'], can: ['kaalay', 'istaag', 'fadhiiso'] },
   reerka_3: { asks: ['rida_lis', 'caano_ii_keen', 'dabka_shid', 'rida_cad', 'caano_ii_keen', 'rida_lis', 'fadhiiso', 'dabka_shid', 'rida_madow', 'caano_ii_keen'], can: ['kaalay'] },
   reerka_4: { asks: ['geela_eeg', 'laxda_cas', 'riyaha_raadi', 'caano_ii_keen', 'nirigga_caano', 'laxda_cas', 'biyo_ii_keen', 'geela_eeg', 'caano_ii_keen', 'nirigga_caano'], can: ['kaalay'] },
   reerka_5: { asks: ['toos_u_soco', 'midig_u_leexo', 'bidix_u_leexo', 'midig_u_leexo', 'geedka_cagaaran', 'dabka_shid', 'aqalka_gal', 'derinta_buluug', 'geedka_cagaaran', 'aqalka_gal'], can: ['kaalay'] },
-  reerka_6: { asks: [...STORY, STORY[2], STORY[0], STORY[3], STORY[1]], can: [], story: 4 },
+  reerka_6: story('reerka'),
+  ceelka_1: { asks: ['ceelka_u_soco', 'xarigga_jiid', 'ceelka_u_soco', 'biyo_ii_keen', 'xarigga_jiid', 'istaag', 'biyo_ii_keen', 'ceelka_u_soco', 'xarigga_jiid', 'biyo_ii_keen'], can: ['kaalay', 'istaag'] },
+  ceelka_2: { asks: ['hal_wadaan', 'laba_wadaan', 'hal_wadaan', 'biyo_ii_keen', 'saddex_wadaan', 'laba_wadaan', 'xarigga_jiid', 'saddex_wadaan', 'hal_wadaan', 'laba_wadaan'], can: ['kaalay'] },
+  ceelka_3: { asks: ['afar_riyood', 'shan_wadaan', 'afar_riyood', 'lix_laxood', 'laba_wadaan', 'lix_laxood', 'shan_wadaan', 'afar_riyood'], can: ['kaalay', 'saddex_wadaan', 'hal_wadaan'] },
+  ceelka_4: { asks: ['toddoba_dhagax', 'siddeed_koob', 'toddoba_dhagax', 'sagaal_haamood', 'siddeed_koob', 'ilaa_toban', 'sagaal_haamood'], can: ['kaalay', 'biyo_ii_keen'] },
+  ceelka_5: { asks: ['geela_hore', 'dabadeed_riyaha', 'ugu_dambayn_idaha', ['geela_hore', 'dabadeed_riyaha', 'ugu_dambayn_idaha'], 'geela_eeg', ['dabadeed_riyaha', 'ugu_dambayn_idaha'], 'geela_eeg', ['geela_hore', 'dabadeed_riyaha', 'ugu_dambayn_idaha']], can: ['kaalay'], inOrder: true },
+  ceelka_6: story('ceelka'),
+  suuqa_1: { asks: ['aan_suuqa_aadno', 'subax_wanaagsan', 'iska_warran', 'subax_wanaagsan', 'nabad_gelyo', 'aan_suuqa_aadno', 'iska_warran', 'nabad_gelyo', 'subax_wanaagsan', 'nabad_gelyo'], can: ['kaalay'] },
+  suuqa_2: { asks: ['timir_soo_iibso', 'rooti_soo_iibso', 'bariis_soo_iibso', ['timir_soo_iibso', 'rooti_soo_iibso'], 'mahadsanid', ['bariis_soo_iibso', 'timir_soo_iibso'], 'mahadsanid', ['rooti_soo_iibso', 'bariis_soo_iibso']],
+    later: [['timir_soo_iibso', 'bariis_soo_iibso'], 'mahadsanid', ['timir_soo_iibso', 'rooti_soo_iibso', 'bariis_soo_iibso'], 'mahadsanid', ['timir_soo_iibso', 'rooti_soo_iibso', 'bariis_soo_iibso']], can: ['kaalay'] },
+  suuqa_3: { asks: ['laba_cambe', 'muuska_jaalle', 'laba_cambe', 'dambiisha_buuxi', 'muuska_jaalle', 'timir_soo_iibso', 'dambiisha_buuxi', 'laba_cambe', 'muuska_jaalle'], can: ['kaalay'] },
+  suuqa_4: { asks: ['waa_meeqa', 'lacagta_tiri', 'mahadsanid', 'waa_meeqa', 'lacagta_tiri', 'laba_cambe', 'mahadsanid', 'waa_meeqa', 'ilaa_toban'], can: ['kaalay'] },
+  suuqa_5: { asks: ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', ['shaah_ii_shub', 'sonkorta_iloobin'], 'rooti_soo_iibso', 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo']],
+    later: [['shaah_ii_shub', 'sonkorta_iloobin', 'rooti_soo_iibso'], 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', 'rooti_soo_iibso'], 'fadhiiso', ['shaah_ii_shub', 'sonkorta_iloobin', 'fadlan_biyo', 'rooti_soo_iibso']], can: ['kaalay'] },
+  suuqa_6: story('suuqa'),
 };
+/** Approved phrases only; a list with one phrase left is not a list. */
+const ready = (asks: Ask[]): string[][] => asks.map((a) => [a].flat().filter(approved)).filter((a) => a.length);
+const phrasesOf = (level: LevelId): string[] => [...new Set(ready(SCRIPT[level].asks).flat())];
 
 export function plan(level: LevelId, memory: Record<string, Memory>, day: string, random: () => number = Math.random): Step[] {
-  const { can, story = 0 } = SCRIPT[level]; const asks = SCRIPT[level].asks.filter(approved); let order = [...asks];
+  const { can, story = 0, inOrder, later } = SCRIPT[level]; const all = phrasesOf(level); let order = ready(SCRIPT[level].asks);
   const met = (id: string) => (memory[id]?.strength ?? 0) >= 2;
   // Later visits: a new order, so the child listens instead of remembering.
-  if (asks.every(met)) order = [...asks.slice(0, story), ...shuffle(asks.slice(story), random, asks[story - 1])];
+  if (all.every(met)) { const asks = later ? ready(later) : order; order = [...asks.slice(0, story), ...shuffle(asks.slice(story), random, asks[story - 1], !inOrder)]; }
   // Weak phrases that the script leaves out come back in the second half.
-  for (const id of comeBack(memory, can.filter((c) => !asks.includes(c)), day, 2)) order.splice(Math.ceil(order.length / 2), 0, id);
+  for (const id of comeBack(memory, can.filter((c) => !all.includes(c)), day, 2)) order.splice(Math.ceil(order.length / 2), 0, [id]);
   const seen = new Set<string>();
-  return order.map((phrase) => { const first = !seen.has(phrase); seen.add(phrase); return first && !story && !memory[phrase]?.strength ? { phrase, intro: true } : { phrase }; });
+  return order.flatMap((group, i) => group.map((phrase) => {
+    const first = !seen.has(phrase); seen.add(phrase); if (group.length > 1) return { phrase, list: i, ...(inOrder ? { inOrder } : {}) };
+    return first && !story && !memory[phrase]?.strength ? { phrase, intro: true } : { phrase };
+  }));
 }
+/** The longest list of a visit. */
+export const listLength = (steps: readonly Step[]): number => Math.max(1, ...steps.filter((s) => s.list !== undefined).map((s) => steps.filter((q) => q.list === s.list).length));
 
 export interface Challenge { level: LevelId; phrases: string[] }
 /** The daily quest: three short visits to finished levels, for the phrases that need it most. The same all day. */
@@ -36,7 +61,7 @@ export function quest(memory: Record<string, Memory>, finished: readonly LevelId
   const need = Object.keys(memory).filter((id) => memory[id]!.seen > 0).map((id) => [id, (memory[id]!.due <= day ? 0 : 10) + memory[id]!.strength + random()] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   const used = new Set<string>(); const out: Challenge[] = [];
   for (let i = 0; i < mixed.length * 3 && out.length < 3; i++) {
-    const level = mixed[i % mixed.length]!; const can = need.filter((id) => !used.has(id) && approved(id) && SCRIPT[level].asks.includes(id));
+    const level = mixed[i % mixed.length]!; const can = need.filter((id) => !used.has(id) && approved(id) && phrasesOf(level).includes(id));
     // What the child knows well is only asked when nothing here needs practice.
     const due = can.filter((id) => memory[id]!.due <= day); const phrases = due.length ? due.slice(0, 2) : can.slice(0, 1);
     if (phrases.length) { phrases.forEach((id) => used.add(id)); out.push({ level, phrases }); }
@@ -48,13 +73,13 @@ function dice(text: string): () => number {
   let a = 7; for (const c of text) a = Math.imul(a ^ c.charCodeAt(0), 0x01000193);
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** A random order without the same phrase twice in a row. */
-function shuffle(list: string[], random: () => number, before?: string): string[] {
-  for (let tries = 0; tries < 60; tries++) {
-    const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
-    if (a.every((v, i) => v !== (i ? a[i - 1] : before))) return a;
+/** A random order without the same phrase twice in a row. Lists stay together; `within` also mixes what is inside them. */
+function shuffle(groups: string[][], random: () => number, before?: string[], within = true): string[][] {
+  const mix = <T>(list: T[]): T[] => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; } return a; };
+  for (let tries = 0; tries < 200; tries++) {
+    const a = mix(groups).map((g) => (within ? mix(g) : g)); if (a.every((g, i) => { const last = i ? a[i - 1] : before; return !last || g[0] !== last[last.length - 1]; })) return a;
   }
-  return list;
+  return groups;
 }
 
 /** How easily each animal is mixed up with the one she asks for. */

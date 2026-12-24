@@ -5,8 +5,10 @@ import levelFile from '../../content/levels.json';
 import { sayings } from '../content';
 import { today } from '../learn/memory';
 import { Session } from '../learn/session';
-import { BUILT, plan, type LevelId } from '../levels/plan';
+import { plan, type LevelId } from '../levels/plan';
 import { finished, stage } from '../play/companion';
+import { here } from '../play/here';
+import { landOf, levelsOf } from '../play/lands';
 import { QUEST_BEADS, questToday } from '../play/quest';
 import { isOver } from '../play/time';
 import type { Rig } from '../rig/Rig';
@@ -16,14 +18,14 @@ import { CampSet } from './CampSet';
 import { DEPTH } from './Land';
 
 /** Something the child can answer with. `at` is asked again all the time, because some of them walk about. */
-export interface Target { phrase: string; at: () => { x: number; y: number }; w: number; h: number; on?: () => boolean; key?: string }
+export interface Target { readonly phrase: string; at: () => { x: number; y: number }; w: number; h: number; on?: () => boolean; key?: string; /** A tap that is no answer yet, such as putting one more stone on the mat. True when it did something. */ use?: () => boolean }
 interface Placed extends Target { zone: Phaser.GameObjects.Zone }
 /** After this long without a tap she says it again. There is no other clock: nobody is hurried. */
 const REPEAT_MS = 11000;
 /** Used by the tests to see what is going on. */
 /** Work for the hands, such as milking. There is no wrong way to do it. */
 export interface Task { x: number; y: number; left: number }
-export interface Status { phase: 'busy' | 'asking' | 'over'; phrase?: string; help: number; progress: number }
+export interface Status { phase: 'busy' | 'asking' | 'over'; phrase?: string; /** Everything she asked for that is still to be done. */ asked: string[]; help: number; progress: number }
 
 export abstract class Level extends CampSet {
   status!: Status; task?: Task;
@@ -34,6 +36,8 @@ export abstract class Level extends CampSet {
   private targets!: Placed[]; private walks!: Map<Rig, { x: number; speed: number; done: (arrived: boolean) => void }>;
   private choose?: (t: Placed) => void; private beads!: Phaser.GameObjects.Image[]; private beadsOn!: number;
   private repeat?: Phaser.Time.TimerEvent; private hint!: Phaser.GameObjects.GameObject[]; private bubble?: Phaser.GameObjects.Container; private ear!: Phaser.GameObjects.Container; private free = false;
+  /** The list she is in the middle of, and how much of it is left after the last answer. */
+  private list?: number; protected rest = 0; private turn = 0;
   protected constructor(private readonly level: LevelId) { super(level); }
 
   init(data?: { quest?: boolean }): void { this.questing = data?.quest === true; }
@@ -47,10 +51,10 @@ export abstract class Level extends CampSet {
   protected abstract gather(): Promise<void>;
 
   override create(): void {
-    this.targets = []; this.walks = new Map(); this.hint = []; this.beads = []; this.beadsOn = 0; this.choose = undefined; this.free = false; this.task = undefined; this.held = undefined; this.rings = [];
-    this.status = { phase: 'busy', help: 0, progress: 0 };
+    this.targets = []; this.walks = new Map(); this.hint = []; this.beads = []; this.beadsOn = 0; this.choose = undefined; this.free = false; this.task = undefined; this.held = undefined; this.rings = []; this.list = undefined; this.rest = 0;
+    this.status = { phase: 'busy', asked: [], help: 0, progress: 0 };
     super.create();
-    void music.play('reerka');
+    here.land = landOf(this.level); void music.play(here.land);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { app.speaker.stop(); this.bubble = undefined; });
     const c = app.store.child; const q = this.questing ? questToday(c, today()) : undefined; const part = q?.list[q.done]; if (part?.level !== this.level) this.questing = false;
     const saved = !this.questing && c.place?.level === this.level ? Session.from(c.place.session) : undefined;
@@ -61,7 +65,7 @@ export abstract class Level extends CampSet {
   protected get passed(): number { return this.session.passed; }
   protected override buttons(): void {
     this.button(this.edgeLeft() + size.button / 2, size.edge + size.button / 2, 'ico_reerka', () => this.scene.start('reerka'));
-    this.ear = this.button(this.edgeRight() - size.button / 2, size.edge + size.button / 2, 'ico_ear', () => { if (this.status.phase === 'asking') void this.say(this.status.phrase!, false); });
+    this.ear = this.button(this.edgeRight() - size.button / 2, size.edge + size.button / 2, 'ico_ear', () => { if (this.status.phase === 'asking') void this.say(this.status.asked, false); });
     const x = this.view.w / 2, y = 62; const cord = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.ui - 2);
     cord.lineStyle(6, 0x5b2b19, 1).beginPath().moveTo(x - 150, y - 34); for (let i = 0; i <= 20; i++) { const k = i / 10 - 1; cord.lineTo(x + k * 150, y + 6 - k * k * 40); } cord.strokePath();
     this.beads = [-1, 0, 1].map((k) => this.add.image(x + k * 78, y + (k ? -6 : 8), 'common', 'bead_empty').setScale(0.72).setScrollFactor(0).setDepth(DEPTH.ui - 1));
@@ -74,40 +78,46 @@ export abstract class Level extends CampSet {
     await this.finish();
   }
   private async ask(): Promise<void> {
-    const step = this.session.current!; const phrase = step.phrase;
-    this.status = { phase: 'busy', phrase, help: 0, progress: this.session.progress };
-    await this.before(phrase);
+    const step = this.session.current!; const asked = this.session.asked; const phrase = this.session.open[0]!; const going = step.list !== undefined && step.list === this.list; this.list = step.list;
+    this.status = { phase: 'busy', phrase, asked, help: 0, progress: this.session.progress };
+    // In the middle of a list she keeps quiet: the child remembers the rest.
+    if (!going) await this.before(phrase);
     if (step.intro) { await this.demo(phrase); await this.wait(500); await this.before(phrase); }
     // The first time, she starts to speak and the child may answer at once; nobody has to wait for the end.
-    this.status.phase = 'asking'; void this.say(phrase, false);
+    this.status.phase = 'asking'; if (going) this.later(); else void this.say(asked, false);
     for (;;) {
       const t = await this.pick();
       this.status.phase = 'busy'; app.speaker.stop(); this.quiet();
       const a = this.session.answer(t.phrase);
       if (a.right) {
-        if (a.counts) app.store.answered(phrase, a.firstTry);
+        if (a.counts) app.store.answered(t.phrase, a.firstTry);
+        this.rest = step.list !== undefined && this.session.current?.list === step.list ? this.session.asked.length : 0;
         // Saved before the celebration, so closing the app now loses nothing.
         if (!this.questing) app.store.child.place = this.session.current ? { level: this.level, session: this.session.toJSON() } : undefined;
         void app.store.save();
         this.clearHints(); sound.yes(); this.sparkle(t);
-        await this.right(phrase, t); this.fill(); await this.wait(350);
+        await this.right(t.phrase, t); this.fill(); await this.wait(350);
         return;
       }
       sound.hmm();
       await this.wrong(t, phrase); await this.help(phrase);
-      this.status.phase = 'asking'; void this.say(phrase, true);
+      this.status.phase = 'asking'; void this.say(asked, true);
     }
   }
   /** Mistake 1: she repeats it slowly. 2: the nirig goes and looks at the answer. 3: the answer glows. */
   private async help(phrase: string): Promise<void> {
     const level = this.session.help; this.status.help = level; if (level < 2) return;
-    const t = this.targets.find((q) => q.phrase === phrase && (q.on?.() ?? true)); if (!t) return;
+    const t = this.answerTo(phrase); if (!t) return;
     await this.lead(t); if (level < 3) return; const at = t.at();
     this.clearHints();
     const glow = this.glow(at.x, at.y, Math.max(t.w, t.h) * 0.85, 0xffe08a, 0.95).setDepth(this.hintDepth - 3); const ring = this.add.image(at.x, at.y, 'common', 'ring').setTint(0xffe08a).setDepth(this.hintDepth);
     this.tweens.add({ targets: glow, alpha: 0.45, duration: 520, yoyo: true, repeat: -1 }); this.tweens.add({ targets: ring, scale: { from: t.w / 200, to: t.w / 90 }, alpha: { from: 1, to: 0 }, duration: 1100, repeat: -1 });
-    this.hint = [glow, ring];
+    this.hint = [glow, ring, ...this.reveal(phrase)];
   }
+  /** Where the help points to. */
+  protected answerTo(phrase: string): Target | undefined { return this.targets.find((q) => q.phrase === phrase && (q.on?.() ?? true)); }
+  /** More of the answer than a glow around it. */
+  protected reveal(_phrase: string): Phaser.GameObjects.GameObject[] { return []; }
   /** The nirig shows where to look. */
   protected async lead(t: Target): Promise<void> {
     const at = t.at(); const side = at.x > this.nirig.x ? -1 : 1;
@@ -116,7 +126,7 @@ export abstract class Level extends CampSet {
   private clearHints(): void { this.hint.forEach((h) => { this.tweens.killTweensOf(h); h.destroy(); }); this.hint = []; }
 
   private async finish(): Promise<void> {
-    this.status = { phase: 'busy', help: 0, progress: 1 };
+    this.status = { phase: 'busy', asked: [], help: 0, progress: 1 };
     const c = app.store.child; const l = levelFile.levels.find((q) => q.id === this.level)!; const first = !c.levels[this.level]?.done; const grown = stage(finished(c));
     if (this.questing) { await this.nextChallenge(); return; }
     c.levels[this.level] = { done: (c.levels[this.level]?.done ?? 0) + 1 }; c.beads += first ? l.beads : 1; c.place = undefined; void app.store.save();
@@ -127,10 +137,12 @@ export abstract class Level extends CampSet {
     await this.wait(1500); await this.thanks(n);
     if (stage(finished(c)) > grown) await this.growUp(stage(finished(c)));
     await this.after(); this.status.phase = 'over';
-    const tired = isOver(c, app.store.data.settings.limit, today()); const at = BUILT.indexOf(this.level) + 1; const next = tired ? undefined : BUILT[at]; const letter = !tired && at === BUILT.length; const x = this.view.w / 2;
+    const tired = isOver(c, app.store.data.settings.limit, today()); const land = landOf(this.level); const levels = levelsOf(land); const next = levels[levels.indexOf(this.level) + 1];
+    // After the story, the necklace at home shows the next land.
+    if (!next) here.land = undefined; const x = this.view.w / 2;
     if (tired) { this.homeOnly(x); return; }
     this.button(x - 100, 330, 'ico_again', () => this.scene.restart({}));
-    this.big(x + 70, letter ? 'ico_letter' : 'ico_play', () => this.scene.start(letter ? 'letter' : next!, {}));
+    this.big(x + 70, next ? 'ico_play' : 'ico_letter', () => this.scene.start(next ?? 'letter', { land }));
   }
   private homeOnly(x: number): void { this.big(x, 'ico_reerka', () => this.scene.start('reerka')); }
   /** The button that leads on, bigger than the others and never quite still. */
@@ -156,17 +168,25 @@ export abstract class Level extends CampSet {
 
   // ---------- Speaking ----------
   /** While nobody has recorded a phrase, a hum plays and the words are written above her. A real voice needs no words. */
-  protected async say(phrase: string, slow: boolean, alone = false): Promise<void> {
-    this.quiet(); this.repeat?.remove();
+  protected async say(what: string | readonly string[], slow: boolean, alone = false): Promise<void> {
+    this.quiet(); const turn = this.turn; const all = typeof what === 'string' ? [what] : what;
+    for (const [i, phrase] of all.entries()) {
+      if (i) { await this.wait(260); if (turn !== this.turn) return; this.bubble?.destroy(); this.bubble = undefined; }
+      await this.utter(phrase, slow); if (turn !== this.turn) return;
+    }
+    if (this.ayeeyo.mood === 'talk') this.ayeeyo.play('idle');
+    if (alone) { await this.wait(200); if (turn === this.turn) this.quiet(); }
+    else if (this.status.phase === 'asking' && all.includes(this.status.phrase!)) this.later();
+  }
+  /** She repeats what is still open after a while. */
+  private later(): void { this.repeat?.remove(); this.repeat = this.time.delayedCall(REPEAT_MS, () => { if (this.status.phase === 'asking') void this.say(this.status.asked, false); }); }
+  private async utter(phrase: string, slow: boolean): Promise<void> {
     if (app.speaker.source(phrase) === 'placeholder') this.caption(sayings.get(phrase)?.somali ?? phrase);
     if (this.ayeeyo.mood !== 'walk') this.ayeeyo.play('talk');
     this.tweens.add({ targets: this.ear, scale: 1.1, duration: 160, yoyo: true, repeat: 1 });
     await app.speaker.say(phrase, slow, (ms) => this.wait(ms));
-    if (this.ayeeyo.mood === 'talk') this.ayeeyo.play('idle');
-    if (alone) { await this.wait(200); this.quiet(); }
-    else if (this.status.phase === 'asking' && this.status.phrase === phrase) { this.repeat?.remove(); this.repeat = this.time.delayedCall(REPEAT_MS, () => { if (this.status.phase === 'asking') void this.say(phrase, false); }); }
   }
-  private quiet(): void { this.repeat?.remove(); this.bubble?.destroy(); this.bubble = undefined; }
+  private quiet(): void { this.turn++; if (this.ayeeyo.mood === 'talk') this.ayeeyo.play('idle'); this.repeat?.remove(); this.bubble?.destroy(); this.bubble = undefined; }
   /** The shape of the bubble, painted once per width. Phaser's own round corners turn ragged on phones. */
   private paper(w: number, h: number): string {
     const k = this.view.res; const key = `bubble_${Math.round(w)}_${k}`; if (this.textures.exists(key)) return key;
@@ -184,7 +204,7 @@ export abstract class Level extends CampSet {
 
   // ---------- Answering ----------
   protected target(t: Target): Placed {
-    const zone = this.add.zone(0, 0, Math.max(size.minTouch, t.w), Math.max(size.minTouch, t.h)).setInteractive(); const p: Placed = { ...t, zone };
+    const zone = this.add.zone(0, 0, Math.max(size.minTouch, t.w), Math.max(size.minTouch, t.h)).setInteractive(); const p: Placed = Object.assign(t, { zone }); // The same object, because `phrase` can be worked out anew each time.
     zone.on('pointerdown', (q: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
       const hit = this.under(q.x / this.view.res, q.y / this.view.res); if (!hit) return; e.stopPropagation();
       const at = hit.at(); this.ripple(at.x - this.cameras.main.scrollX, at.y);
@@ -202,7 +222,7 @@ export abstract class Level extends CampSet {
   /** A tap while she is not asking anything still gets a small answer. */
   protected poke(_t: Target): void { sound.tap(); }
   private place(p: Placed): void { const on = p.on?.() ?? true; const at = p.at(); p.zone.setPosition(at.x, at.y); if (p.zone.input) p.zone.input.enabled = on; }
-  private pick(): Promise<Placed> { this.targets.forEach((t) => this.place(t)); return new Promise((ok) => { this.choose = (t) => { this.choose = undefined; ok(t); }; }); }
+  private pick(): Promise<Placed> { this.targets.forEach((t) => this.place(t)); return new Promise((ok) => { this.choose = (t) => { if (t.use?.()) { if (this.repeat) this.later(); return; } this.choose = undefined; ok(t); }; }); }
   /** Lets the child tap these without a right or wrong, until each one was tapped once. */
   protected async all(list: Placed[], fn: (t: Placed) => Promise<void>): Promise<void> {
     const left = new Set(list); this.free = true;
@@ -255,7 +275,7 @@ export abstract class Level extends CampSet {
   private sparkle(t: Target): void { const at = t.at(); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; const s = this.add.image(at.x, at.y, 'common', 'star').setScale(0.36).setDepth(DEPTH.front); this.tweens.add({ targets: s, x: at.x + Math.cos(a) * 95, y: at.y + Math.sin(a) * 78, scale: 0, angle: 120, duration: 620, ease: 'Quad.out', onComplete: () => s.destroy() }); } }
   /** The hidden thing of this level. */
   protected secret(o: Phaser.GameObjects.Image | Rig, x: number, y: number, react: () => void): void {
-    const z = this.add.zone(x, y, size.minTouch, size.minTouch).setInteractive().setDepth(DEPTH.front);
+    const z = this.add.zone(x, y, size.minTouch, size.minTouch).setInteractive().setDepth(DEPTH.front).setName('friend');
     z.on('pointerdown', (_p: unknown, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.ripple(x - this.cameras.main.scrollX, y); react(); const f = app.store.child.found; if (!f.includes(this.level)) { f.push(this.level); sound.wonder(); void app.store.save(); this.sparkle({ phrase: '', at: () => ({ x, y }), w: 1, h: 1 }); } });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => o.destroy());
   }

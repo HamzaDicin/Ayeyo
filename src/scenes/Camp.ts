@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { app, IS_STUDIO } from '../app';
+import { app, IS_DEMO, IS_STUDIO } from '../app';
 import { music, sound } from '../audio';
-import levelFile from '../../content/levels.json';
 import { today } from '../learn/memory';
 import { type LevelId } from '../levels/plan';
-import { buy, canBuild, free, ITEMS, type Item } from '../play/camp';
+import { buy, canBuild, free, offered, type Item } from '../play/camp';
+import { here } from '../play/here';
+import { isOpen, LANDS, levelsOf, toldStory, type LandId } from '../play/lands';
 import { questToday } from '../play/quest';
 import { isOver } from '../play/time';
 import type { Rig } from '../rig/Rig';
@@ -13,8 +14,8 @@ import { css, font, size } from '../style/tokens';
 import { CampSet, type Sky } from './CampSet';
 import { DEPTH } from './Land';
 
-const LEVELS = levelFile.levels.filter((l) => l.land === 'reerka');
-const PICTURE: Record<LevelId, string> = { reerka_1: 'ico_ear', reerka_2: 'ico_goat', reerka_3: 'ico_fire', reerka_4: 'ico_camel', reerka_5: 'ico_rain', reerka_6: 'ico_story' };
+const PICTURE: Record<LevelId, string> = { reerka_1: 'ico_ear', reerka_2: 'ico_goat', reerka_3: 'ico_fire', reerka_4: 'ico_camel', reerka_5: 'ico_rain', reerka_6: 'ico_story',
+  ceelka_1: 'ico_bucket', ceelka_2: 'ico_three', ceelka_3: 'ico_sheep', ceelka_4: 'ico_cups', ceelka_5: 'ico_drop', ceelka_6: 'ico_story', suuqa_1: 'ico_wave', suuqa_2: 'ico_basket', suuqa_3: 'ico_mango', suuqa_4: 'ico_coin', suuqa_5: 'ico_tea', suuqa_6: 'ico_story' };
 const SKIES: readonly Sky[] = ['day', 'dusk', 'night', 'rain']; const SKY_ICON: Record<Sky, string> = { day: 'ico_sun', dusk: 'ico_moon', night: 'ico_rain', rain: 'ico_sun' };
 /** Stays as the child left it while the app is open; a new start begins in daylight. */
 let sky: Sky = 'day';
@@ -26,11 +27,11 @@ export class Camp extends CampSet {
   private things!: Map<string, Thing[]>; private signs!: Map<string, Phaser.GameObjects.Container>; private building = false; private total?: Phaser.GameObjects.Text;
   constructor() { super('reerka', 'Codka Ayeeyo'); }
   protected build(): void {
-    const c = app.store.child; this.asleep = !IS_STUDIO && isOver(c, app.store.data.settings.limit, today()); this.building = false; this.things = new Map(); this.signs = new Map(); this.total = undefined;
+    const c = app.store.child; this.titleY = 212; this.asleep = !IS_STUDIO && isOver(c, app.store.data.settings.limit, today()); this.building = false; this.things = new Map(); this.signs = new Map(); this.total = undefined;
     this.camp();
     this.ayeeyo = this.actor('ayeeyo', 850, 652, 0.92); this.grazers = [];
     this.animal('goat_black', 1690, 660, 0.9); this.animal('sheep_blackhead', 2240, 674, 0.9);
-    for (const i of ITEMS) this.things.set(i.id, this.thing(i));
+    for (const i of offered(c)) this.things.set(i.id, this.thing(i));
     this.nirig = this.actor('nirig', 1355, 684, 0.84); this.nirig.face(-1);
     this.child = this.actor('child', 1190, 692, 0.92); this.child.face(-1);
     this.goal = 1190; this.look = 1010;
@@ -57,12 +58,14 @@ export class Camp extends CampSet {
       case 'cloth': return [this.prop('cloth', i.x, i.y, 1, 0.95)];
       case 'fence': return [this.prop('xero', i.x + 20, i.y, 1, 1.05, DEPTH.actors + 555)];
       case 'lanterns': return [this.prop('lantern', 1400, 432, 1, 0.75, DEPTH.actors + 561), this.prop('lantern', 1500, 400, 1, 0.75, DEPTH.actors + 561), this.prop('lantern', 1680, 420, 1, 0.75, DEPTH.actors + 561)];
+      case 'jars': return [this.prop('jars', i.x, i.y, 1, 0.8)];
+      case 'awning': return [this.prop('awning', i.x, i.y, 1, 1.05, DEPTH.actors + 556)];
       default: return [this.actor('geel', i.x, i.y, 0.86).face(-1)];
     }
   }
   private refresh(): void {
     const c = app.store.child;
-    for (const i of ITEMS) {
+    for (const i of offered(c)) {
       const has = c.built.includes(i.id); const ghost = !has && this.building;
       for (const t of this.things.get(i.id)!) { t.setVisible(has || ghost).setAlpha(has ? 1 : 0.4); (t.getData('shadow') as Phaser.GameObjects.Image | undefined)?.setVisible(has); }
       const sign = this.signs.get(i.id); if (ghost && !sign) this.signs.set(i.id, this.sign(i)); else if (!ghost && sign) { sign.destroy(); this.signs.delete(i.id); }
@@ -95,8 +98,8 @@ export class Camp extends CampSet {
     const cord = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.ui - 2); cord.lineStyle(6, 0x5b2b19, 1).beginPath().moveTo(x0 - 40, y - 26);
     for (let i = 0; i <= 5; i++) cord.lineTo(x0 + i * gap, y); cord.lineTo(this.view.w + 30, y - 30).strokePath();
     const done = c.levels; let next = true;
-    LEVELS.forEach((l, i) => {
-      const x = x0 + i * gap; const id = l.id as LevelId; const finished = (done[id]?.done ?? 0) > 0;
+    const land = this.land(); levelsOf(land).forEach((id, i) => {
+      const x = x0 + i * gap; const finished = (done[id]?.done ?? 0) > 0;
       if (!(finished || next)) {
         const shut = this.add.image(x, y, 'common', 'bead').setScale(0.95).setTint(0xb39a8c).setScrollFactor(0).setDepth(DEPTH.ui - 1).setInteractive(new Phaser.Geom.Circle(42, 42, 60), Phaser.Geom.Circle.Contains);
         shut.on('pointerdown', () => { sound.hmm(); this.tweens.add({ targets: shut, angle: { from: -10, to: 10 }, duration: 80, yoyo: true, repeat: 2, onComplete: () => shut.setAngle(0) }); });
@@ -118,15 +121,25 @@ export class Camp extends CampSet {
       const b = this.button(right, y + 142, 'ico_quest', () => { sound.wonder(); this.scene.start(q.list[q.done]!.level, { quest: true }); }); this.tweens.add({ targets: b, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       for (let i = 0; i < q.done; i++) this.add.image(right - 26 + i * 26, y + 200, 'common', 'bead').setScale(0.36).setScrollFactor(0).setDepth(DEPTH.ui + 1);
     }
-    if (c.levels.reerka_6?.done) this.button(right, y + 274, 'ico_letter', () => this.scene.start('letter'));
-    this.faces();
+    if (toldStory(c, land)) this.button(right, y + 274, 'ico_letter', () => this.scene.start('letter', { land }));
+    this.lands(land); this.faces();
+  }
+  /** The land whose levels hang on the necklace: where the child was last, or the newest one. */
+  private land(): LandId { const c = app.store.child; const open = LANDS.filter((l) => isOpen(c, l)); return here.land && open.includes(here.land) ? here.land : open[open.length - 1]!; }
+  /** One picture for each land, as soon as there is more than one to choose from. A land that is still closed is grey. */
+  private lands(now: LandId): void {
+    const c = app.store.child; if (IS_DEMO || !isOpen(c, 'ceelka')) return; this.titleY = 372; const x = this.view.w / 2, y = size.edge + size.button * 1.5 + 30;
+    LANDS.forEach((l, i) => {
+      const at = x + (i - 1) * 136; const open = isOpen(c, l); if (l === now) this.glow(at, y, 118, this.palette.white, 0.95, 0).setDepth(DEPTH.ui - 1);
+      const b = this.button(at, y, `ico_${l}`, () => { if (!open) { sound.hmm(); return; } if (l === now) { sound.star(i); return; } here.land = l; sound.wonder(); this.scene.restart(); }).setAlpha(open ? 1 : 0.55); if (!open) b.list.forEach((o) => (o as Phaser.GameObjects.Image).setTint(0xb39a8c)); if (l === now) b.setScale(1.08);
+    });
   }
   /** With brothers and sisters: a tap on an animal and it is that child's turn. */
   private faces(): void {
     const all = app.store.data.profiles; if (all.length < 2) return;
     all.forEach((c, i) => {
       const on = i === app.store.data.active; const x = this.edgeLeft() + 58 + i * 128; if (on) this.glow(x, 640, 110, this.palette.white, 0.9, 0).setDepth(DEPTH.ui - 1);
-      this.button(x, 640, `ico_${FACES[c.face]}`, () => { if (on) { sound.bell(); return; } app.store.choose(i); void app.store.save(); sky = 'day'; this.scene.start(app.store.child.intro ? 'reerka' : 'opening'); }).setAlpha(on ? 1 : 0.75);
+      this.button(x, 640, `ico_${FACES[c.face]}`, () => { if (on) { sound.bell(); return; } app.store.choose(i); void app.store.save(); sky = 'day'; here.land = undefined; this.scene.start(app.store.child.intro ? 'reerka' : 'opening'); }).setAlpha(on ? 1 : 0.75);
     });
   }
 

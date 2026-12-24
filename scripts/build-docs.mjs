@@ -8,13 +8,6 @@ const ASK = {
   istaag: 'Used for both "stop" and "stand up". Is one meaning clearer for a child?',
   aad_u_fiican: 'The game says this as praise, so it is never a question.',
   derinta_buluug: 'You did not approve this one. How would you say "spread the blue mat"? Until then it is left out of the game.',
-  hal_wadaan: 'The game counts "kow", but uses "hal" before a thing. Right for you?',
-  xarigga_jiid: '"xarig" or "xadhig"?',
-  afar_riyood: 'Please check the plural.', lix_laxood: 'Please check the plural.', sagaal_haamood: 'Please check the plural.',
-  siddeed_koob: 'Is "koob" right, or another word for cup?',
-  geela_hore: 'Does this sound natural said aloud?', ugu_dambayn_idaha: '"ido" here, but "lax" elsewhere. Is that natural?',
-  muuska_jaalle: 'Is "jaallaha ah" natural? You wrote the colour as "jaalle".', sonkorta_iloobin: '"iloobin" or "ilaawin"?',
-  waa_meeqa: '"meeqa" or "imisa"?', iska_warran: 'Would a child say this to an older seller?',
   dhakhso_kaalay: '"dhakhso" or "dhaqso"?', roob_daaya: 'Spelling of "da\'aya".', shiraaca_kor: 'Is this what a sailor would say?',
   xiddigta_dhalaalka: 'Long for a child. Is there a shorter way?', aamus_dhegayso: 'Warm enough, or too strict?', ha_baqin: 'Is this how a grandmother would say it?',
 };
@@ -33,8 +26,8 @@ for (const [land, title] of Object.entries(LAND)) {
   for (const p of phrases.filter((x) => x.land === land)) md += `| ${p.reviewed ? '✅' : '✏️'}${starters.includes(p.id) ? '★' : ''} | **${cell(p.somali)}** | ${cell(p.english)} | ${cell(p.french)} | ${p.difficulty} | ${ASK[p.id] ?? ''} | \`${p.id}\` |\n`;
   md += '\n';
 }
-md += '# Story challenges to review ✏️\n\nEach sentence is one recording and one picture.\n\n';
-for (const s of stories) md += `## ${LAND[s.land]}: ${s.title}\n\n| | Somali | English | French |\n|---|---|---|---|\n${s.sentences.map((x, i) => `| ${i + 1} | **${cell(x.somali)}** | ${cell(x.english)} | ${cell(x.french)} |`).join('\n')}\n\n`;
+md += '# Story challenges\n\nEach sentence is one recording and one picture. The mark in front of each title shows whether you approved it.\n\n';
+for (const s of stories) md += `## ${s.sentences.every((x) => x.reviewed) ? '✅' : '✏️'} ${LAND[s.land]}: ${s.title}\n\n| | Somali | English | French |\n|---|---|---|---|\n${s.sentences.map((x, i) => `| ${i + 1} | **${cell(x.somali)}** | ${cell(x.english)} | ${cell(x.french)} |`).join('\n')}\n\n`;
 md += `# Spaces for you to fill\n\nI did not invent any of these. Send me the Somali, and the answer for each riddle.\n\n| Space | Where | What is needed | Your text |\n|---|---|---|---|\n${toFill.map((t) => `| \`${t.id}\` | ${LAND[t.land]} | ${t.note} | ${t.somali || '…'} |`).join('\n')}\n`;
 md += `\n# Somali menus for parents to review\n\nThe parents' area is in English and French now. These words are my proposals, and none is shown until you approve it. The longer explanations come after these.\n\n| | English | Somali | id |\n|---|---|---|---|\n${read('menu.json').words.map((w) => `| ${w.reviewed ? '✅' : '✏️'} | ${cell(w.english)} | **${cell(w.somali)}** | \`${w.id}\` |`).join('\n')}\n`;
 writeFileSync(new URL('../docs/PHRASES.md', import.meta.url), md);

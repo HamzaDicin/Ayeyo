@@ -1,9 +1,10 @@
 import './family.css';
-import { app, IS_STUDIO } from '../app';
+import { app, IS_DEMO, IS_STUDIO } from '../app';
 import { music, sound } from '../audio';
 import content from '../../content/phrases.json';
 import home from '../../content/home.json';
-import { phrases, sentences, type Saying } from '../content';
+import { usedPhrases, type Saying } from '../content';
+import { JOURNEY, LANDS, type LandId } from '../play/lands';
 import { learned, today } from '../learn/memory';
 import { letterPath, MAX_LETTER_SECONDS, messageId } from '../play/letter';
 import { isOver, more } from '../play/time';
@@ -23,10 +24,13 @@ import { language, TEXT, type Text } from './text';
 type Phrase = Saying;
 type Tab = 'voices' | 'progress' | 'settings';
 /** Only approved phrases. The studio lists all of them. */
-const USED: Phrase[] = [...content.starters.map((id) => phrases.find((p) => p.id === id)!), ...[...phrases, ...sentences].filter((p) => !content.starters.includes(p.id) && (p.reviewed || IS_STUDIO))];
+const USED: Phrase[] = usedPhrases(IS_DEMO, IS_STUDIO);
+const HERE: readonly LandId[] = IS_DEMO ? ['reerka'] : LANDS;
 const ORDER = USED.map((p) => p.id);
 const MAX_RECORDING_MS = 15000;
-const MESSAGE = messageId('reerka'); const isMessage = (p: { id: string }): boolean => p.id === MESSAGE;
+const isMessage = (p: { id: string }): boolean => p.id.startsWith(messageId(''));
+/** Names of places, the same in every language. */
+const NAME: Record<string, string> = { reerka: 'Reerka', ceelka: 'Ceelka', suuqa: 'Suuqa', xeebta: 'Xeebta', jidka: 'Jidka Xiddigaha' };
 const seconds = (wav: Uint8Array): number => (wav.length - 44) / 2 / RATE;
 const LANGUAGE: Record<Lang, string> = { en: 'English', fr: 'Français' };
 const why = (e: unknown): Why => (e instanceof VoiceError ? e.why : 'save');
@@ -43,8 +47,8 @@ export class Family {
   private get t(): Text { return TEXT[this.lang]; }
   private get lang(): Lang { return language(); }
   private get voice(): AnyVoice { return IS_STUDIO ? STUDIO : app.store.data.settings.voice; }
-  /** The personal message is recorded and stored like a phrase. */
-  private get message(): Phrase { const t = this.t; return { id: MESSAGE, somali: t.message, english: t.messageNote, french: t.messageNote, reviewed: true }; }
+  /** The personal messages, one for each land, are recorded and stored like phrases. */
+  private get messages(): Phrase[] { const t = this.t; return HERE.map((land) => ({ id: messageId(land), somali: t.message(NAME[land]!), english: t.messageNote, french: t.messageNote, reviewed: true, land })); }
   private who(c: Child): string { return c.name || this.t.child(app.store.data.profiles.indexOf(c) + 1); }
   private meaning(p: Phrase): string { return this.lang === 'fr' ? p.french : p.english; }
 
@@ -90,15 +94,17 @@ export class Family {
     return [
       el('h2', '', t.whose), el('div', 'row', ...choose), el('p', '', t.ready(n, goal.length)), bar, el('p', '', n === goal.length ? t.personal : DEFAULTS.length ? t.missing : t.missingNone),
       el('p', '', t.shareHow), el('div', 'row', button('send', t.share, () => void this.sendList(), 'main')),
-      el('h2', '', t.starters), el('div', 'list', ...starters.map(phrase)), rest.length ? el('h2', '', t.more) : el('span'), el('div', 'list', ...rest.map(phrase)),
-      el('h2', '', t.messages), el('p', '', t.messageHow), el('div', 'list', phrase(this.message)),
+      el('h2', '', t.starters), el('div', 'list', ...starters.map(phrase)), ...JOURNEY.map((land) => [land, rest.filter((p) => p.land === land)] as const).filter(([, l]) => l.length).map(([land, l]) => el('section', '', el('h2', '', `${t.more}: ${NAME[land]}`), el('div', 'list', ...l.map(phrase)))),
+      el('h2', '', t.messages), el('p', '', t.messageHow), el('div', 'list', ...this.messages.map(phrase)),
       el('h2', '', t.backup), el('p', '', t.backupHow), el('div', 'row', button('box', t.backupMake, () => void this.backup()), button('file', t.backupLoad, () => pick.click()), pick),
     ];
   }
   /** Only the phrases that are still missing in this voice, or all when none is. */
   private async sendList(): Promise<void> {
     const t = this.t; const open = USED.filter((p) => !app.clips.has(this.voice, p.id)); const list = open.length ? open : USED;
-    await shareText(`${t.shareText}\n\n${list.map((p, i) => `${i + 1}. ${p.somali} (${this.meaning(p)})`).join('\n')}`, t.shareTitle).catch(() => undefined);
+    // A blank line and the name of the land between the groups, so a long list can be done in parts.
+    let last = ''; const lines = list.map((p, i) => { const land = content.starters.includes(p.id) ? '' : NAME[p.land]!; const head = land !== last ? `\n${land}\n` : ''; last = land; return `${head}${i + 1}. ${p.somali} (${this.meaning(p)})`; });
+    await shareText(`${t.shareText}\n\n${lines.join('\n')}`, t.shareTitle).catch(() => undefined);
   }
 
   // ---------- One phrase ----------
@@ -152,10 +158,10 @@ export class Family {
       this.show(t.shared, undefined, [this.note(t.why[why(e)], true), el('div', 'row', button('close', t.skip, () => next(), 'main')), rest.length > 0 && el('p', '', t.left(rest.length))]); return;
     }
     if (this.page !== page) return;
-    // Longer than any phrase: then it can only be the personal message.
+    // Longer than any phrase: then it can only be a personal message.
     const long = seconds(wav) > MAX_SECONDS; if (long && IS_STUDIO) { this.show(t.shared, undefined, [this.note(t.why.long, true), el('div', 'row', button('close', t.skip, () => next(), 'main'))]); return; }
-    const offer = long ? [this.message] : IS_STUDIO ? USED : [...USED, this.message];
-    let choice = long ? MESSAGE : app.clips.next(this.voice, ORDER) ?? ORDER[0]!; const suggested = app.clips.next(this.voice, ORDER);
+    const messages = this.messages; const offer = long ? messages : IS_STUDIO ? USED : [...USED, ...messages]; const first = messages.map((m) => m.id);
+    const suggested = app.clips.next(this.voice, long ? first : ORDER); let choice = suggested ?? (long ? first : ORDER)[0]!;
     const warn = el('p', '', ''); const listen = () => { app.speaker.stop(); void app.speaker.play(new Blob([wav as BlobPart], { type: 'audio/wav' })); };
     const items = offer.map((p) => { const b = el('button', '', el('span', '', p.somali, el('small', '', this.meaning(p) + (p.id === suggested ? ` · ${t.suggested}` : ''))), app.clips.has(this.voice, p.id) && icon('check')); b.type = 'button'; b.dataset.phrase = p.id; b.onclick = () => { choice = p.id; mark(); }; return b; });
     const mark = () => { items.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.phrase === choice))); warn.textContent = app.clips.has(this.voice, choice) ? t.replaces : ''; };
@@ -191,9 +197,9 @@ export class Family {
       if (weak.length) out.push(el('h2', '', t.needs), chips(weak)); out.push(el('p', '', t.learnedNote));
     }
     out.push(el('h2', '', t.letters)); const letters = el('div', '', el('p', '', t.letterNone)); out.push(letters); const page = this.page + 1;
-    void Promise.all(app.store.data.profiles.map(async (q) => ({ q, wav: await app.files.read(letterPath(q, 'reerka')).catch(() => undefined) }))).then((all) => {
+    void Promise.all(app.store.data.profiles.map((q) => HERE.map((land) => ({ q, land }))).reduce((a, b) => a.concat(b), []).map(async ({ q, land }) => ({ q, land, wav: await app.files.read(letterPath(q, land)).catch(() => undefined) }))).then((all) => {
       const have = all.filter((a) => a.wav); if (this.page !== page || !have.length) return;
-      fill(letters, ...have.map(({ q, wav }) => el('div', '', el('p', '', t.letterHow(this.who(q))), el('div', 'row', button('play', t.play, () => { app.speaker.stop(); void app.speaker.play(new Blob([wav! as BlobPart], { type: 'audio/wav' })); }), button('send', t.letterSend, () => void this.sendLetter(wav!), 'main')))));
+      fill(letters, ...have.map(({ q, land, wav }) => el('div', '', el('p', '', t.letterHow(this.who(q), NAME[land]!)), el('div', 'row', button('play', t.play, () => { app.speaker.stop(); void app.speaker.play(new Blob([wav! as BlobPart], { type: 'audio/wav' })); }), button('send', t.letterSend, () => void this.sendLetter(wav!), 'main')))));
     });
     return out;
   }

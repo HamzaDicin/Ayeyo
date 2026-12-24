@@ -100,8 +100,9 @@ function child() {
 }
 
 /* ---------- Ayeeyo ---------- */
-const A = { skin: '#7C4A30', skinL: '#9A6344', skinD: '#5E3522', plum: '#7A2E5D', plumD: '#571E44', plumL: '#A14A7E', gold: '#F0B541', saff: '#E9A23B', saffD: '#C57A25', cream: '#F9EACB', amber: '#E8851C', grey: '#D8CFC8' };
-function ayeeyo() {
+const AYEEYO = { skin: '#7C4A30', skinL: '#9A6344', skinD: '#5E3522', plum: '#7A2E5D', plumD: '#571E44', plumL: '#A14A7E', gold: '#F0B541', saff: '#E9A23B', saffD: '#C57A25', cream: '#F9EACB', amber: '#E8851C', grey: '#D8CFC8' };
+/** Grown-ups share one drawing. `old`: wrinkles and grey hair; `man`: a cap, a beard and a shirt instead of scarf and shawl. */
+function ayeeyo(A = AYEEYO, { old = true, man = false } = {}) {
   const eye = eyes([[118, 82, 5.6], [146, 82, 5.2]], '#2A1715', false);
   const hand = (x, y, c) => E(x, y, 8.5, 9.5, c);
   const bead = (x, y, q) => E(x, y, q, q * 0.92, A.amber) + E(x - q * 0.3, y - q * 0.35, q * 0.3, q * 0.25, '#FFE2A0');
@@ -110,37 +111,42 @@ function ayeeyo() {
     parts: [
       part('footF', 'root', [146, 300], P('M136,326C134,314 140,308 148,308C160,310 168,318 168,326Z', A.skinD) + P('M134,324h36q0,5 -4,5h-30q-3,-1 -2,-5Z', '#4a2a1e')),
       part('footN', 'root', [112, 300], P('M102,326C100,314 106,308 114,308C126,310 134,318 134,326Z', A.skin) + P('M100,324h36q0,5 -4,5h-30q-3,-1 -2,-5Z', '#4a2a1e')),
-      part('armF', 'body', [164, 158], P('M154,152C166,150 176,160 178,178L182,218L166,222L154,184Z', A.plumD) + hand(174, 226, A.skinD) + L('M166,217l17,-3', A.gold, 4.5)),
+      part('armF', 'body', [164, 158], P('M154,152C166,150 176,160 178,178L182,218L166,222L154,184Z', A.plumD) + hand(174, 226, A.skinD) + L('M166,217l17,-3', man ? A.plumD : A.gold, 4.5)),
       part('body', 'root', [130, 300],
         P('M98,142C112,128 148,128 162,142C178,180 186,250 192,314C160,326 100,326 68,314C74,250 82,180 98,142Z', A.saff) +
         P('M98,142C82,180 74,250 68,314C80,319 94,322 108,323C104,262 104,196 116,136C109,137 102,138 98,142Z', A.saffD, 'opacity=".55"') +
         L('M126,190C124,232 122,280 124,322M150,190C156,232 162,276 164,320', A.saffD, 3, 'opacity=".55"') +
         L('M71,292C104,306 156,306 189,292', A.plum, 9) + L('M70,304C104,317 156,317 191,304', A.cream, 4) + L('M73,281C106,294 154,294 187,281', A.cream, 3, 'stroke-dasharray="2 9"')),
-      part('shawl', 'body', [130, 150],
+      part('shawl', 'body', [130, 150], man ? shirt(A) :
         P('M84,152C88,132 104,122 130,122C156,122 172,132 177,152C184,180 184,206 178,232C164,222 150,204 134,178C122,210 104,240 78,262C70,226 74,184 84,152Z', A.plum) +
         P('M84,152C74,184 70,226 78,262C86,256 94,249 100,241C94,212 96,168 108,126C94,130 87,138 84,152Z', A.plumD, 'opacity=".6"') +
         P('M108,140C120,150 146,150 156,138C152,160 142,172 133,180C122,170 112,158 108,140Z', A.saffD) + P('M114,128C116,144 124,150 132,150C141,150 148,143 150,128Z', A.skinD) +
         L('M80,256C104,236 122,208 134,180C148,204 162,220 177,230', A.gold, 4) +
         L('M96,160q-6,28 -6,60M160,150q10,24 11,52', A.plumL, 3, 'opacity=".7"')),
-      part('necklace', 'shawl', [133, 142], L('M106,142C110,166 122,178 134,179C146,176 155,160 158,140', '#5b2b19', 2.2) + bead(112, 160, 5.5) + bead(121, 171, 6.5) + bead(134, 178, 8.5) + bead(153, 157, 5.5)),
-      part('scarfTail', 'head', [92, 92], P('M88,72C70,92 64,118 70,150C80,158 94,154 100,144C96,124 100,104 108,90Z', A.plumD) + L('M71,146q12,8 26,-3', A.gold, 4)),
+      part('necklace', 'shawl', [133, 142], !old ? E(134, 150, 3, 3, A.gold) : L('M106,142C110,166 122,178 134,179C146,176 155,160 158,140', '#5b2b19', 2.2) + bead(112, 160, 5.5) + bead(121, 171, 6.5) + bead(134, 178, 8.5) + bead(153, 157, 5.5)),
+      part('scarfTail', 'head', [92, 92], man ? E(98, 86, 5, 8, A.skin) : P('M88,72C70,92 64,118 70,150C80,158 94,154 100,144C96,124 100,104 108,90Z', A.plumD) + L('M71,146q12,8 26,-3', A.gold, 4)),
       part('head', 'body', [130, 126], P('M118,108h26v24q-13,9 -26,0Z', A.skinD) +
         P('M96,78C96,54 110,42 132,42C154,42 166,56 166,78C166,104 152,122 133,122C112,122 97,104 96,78Z', A.skin) +
         P('M98,88C102,108 114,121 133,122C146,121 156,113 161,101C148,110 130,112 116,104C107,98 102,90 98,88Z', A.skinD, 'opacity=".45"') +
         E(110, 97, 7, 5, '#C9573F', 'opacity=".4"') + E(154, 96, 6, 4.6, '#C9573F', 'opacity=".4"') +
-        L('M106,82l-5,-2M106,86l-5,2M157,81l4,-2M157,85l4,2', A.skinD, 1.8) + L('M112,92q6,3 11,1M141,93q5,2 10,-1', A.skinD, 1.8) +
-        L('M138,86q7,5 1,9q-3,1 -5,0', A.skinD, 2.8) + L('M118,100q-3,5 -1,10M153,100q3,5 1,9', A.skinD, 2)),
-      part('scarf', 'head', [130, 60], P('M104,66C112,56 122,53 130,54C142,53 154,58 160,66L158,58C150,48 112,48 106,58Z', A.grey) +
+        (old ? L('M106,82l-5,-2M106,86l-5,2M157,81l4,-2M157,85l4,2', A.skinD, 1.8) + L('M112,92q6,3 11,1M141,93q5,2 10,-1', A.skinD, 1.8) : '') +
+        L('M138,86q7,5 1,9q-3,1 -5,0', A.skinD, 2.8) + (old ? L('M118,100q-3,5 -1,10M153,100q3,5 1,9', A.skinD, 2) : '') + (man ? P('M97,86C100,112 114,130 134,130C152,129 163,114 166,90C160,102 154,110 148,112C140,107 128,107 121,112C110,108 102,98 97,86Z', A.grey) : '')),
+      part('scarf', 'head', [130, 60], man ? cap(A) : P('M104,66C112,56 122,53 130,54C142,53 154,58 160,66L158,58C150,48 112,48 106,58Z', A.grey) +
         P('M88,82C80,46 100,20 134,18C164,18 180,42 172,78C168,64 158,56 146,53C126,50 108,58 100,76C98,86 90,90 88,82Z', A.plum) +
         P('M88,82C80,46 100,20 134,18C112,28 100,46 98,78C97,86 90,90 88,82Z', A.plumD, 'opacity=".6"') +
         L('M94,70C102,46 124,36 148,40C160,43 168,54 171,66', A.gold, 5) + L('M96,52C106,36 122,28 142,28', A.plumL, 3) + L('M100,74C108,56 126,50 146,53C158,56 167,64 171,76', A.gold, 3)),
-      part('brows', 'head', [132, 68], L('M111,71q7,-5 14,-2M140,69q6,-3 12,1', '#b9aca5', 3)),
+      part('brows', 'head', [132, 68], L('M111,71q7,-5 14,-2M140,69q6,-3 12,1', old ? '#b9aca5' : '#2A1715', 3)),
       part('eyes', 'head', [132, 82], null, { alts: eye }),
       part('mouth', 'head', [135, 105], null, { alts: mouths(135, 105, 0.82, '#4b1a18', '#D8695F') }),
-      part('armN', 'body', [98, 158], P('M110,150C98,146 86,156 82,174L72,216L90,222L106,188Z', A.plum) + P('M96,152C89,158 84,166 82,174L72,216L79,218L92,184Z', A.plumD, 'opacity=".5"') + hand(80, 226, A.skin) + L('M71,214l19,6', A.gold, 4.5) + L('M72,220l16,5', A.amber, 3)),
+      part('armN', 'body', [98, 158], P('M110,150C98,146 86,156 82,174L72,216L90,222L106,188Z', A.plum) + P('M96,152C89,158 84,166 82,174L72,216L79,218L92,184Z', A.plumD, 'opacity=".5"') + hand(80, 226, A.skin) + L('M71,214l19,6', man ? A.plumD : A.gold, 4.5) + (man ? '' : L('M72,220l16,5', A.amber, 3))),
     ],
   };
 }
+
+/** A light shirt with a shoulder cloth, over the checked macawis. */
+const shirt = (A) => P('M98,140C112,126 148,126 162,140C174,166 180,198 180,226C150,238 108,238 80,226C82,196 86,166 98,140Z', A.plum) + P('M98,140C86,166 82,196 80,226C88,230 98,232 108,234C102,200 104,164 116,134C108,135 102,137 98,140Z', A.plumD, 'opacity=".5"') + P('M112,128C116,146 124,152 132,152C142,152 150,144 152,128Z', A.skinD) + L('M132,154V206', A.plumD, 3) + [168, 184, 200].map((y) => E(136, y, 2.6, 2.6, A.gold)).join('') + P('M150,130C166,136 172,150 174,166L182,236L160,240L152,170C150,156 146,142 140,134Z', A.plumL) + L('M157,170l19,-4M160,196l19,-3M162,222l19,-3', A.gold, 4) + P('M79,250L184,250L185,261L77,261Z', A.cream, 'opacity=".45"') + [86, 112, 138, 164].map((x) => L(`M${x},232L${x - 4},318`, A.cream, 5, 'opacity=".35"')).join('');
+/** A koofiyad with stitched pattern. */
+const cap = (A) => P('M96,72C92,66 92,58 96,52C112,46 150,46 168,54C171,60 170,68 166,74C150,62 114,62 96,72Z', A.hair) + P('M94,62C94,44 96,30 102,24C120,16 146,16 160,26C168,36 170,48 169,62C150,52 114,52 94,62Z', A.cream) + P('M94,62C94,44 96,30 102,24C108,21 114,20 120,19C110,30 108,42 109,55Z', '#C9B58F', 'opacity=".6"') + L('M96,54C114,45 150,45 168,54', A.gold, 4) + L('M104,40l6,-7l7,6l7,-7l7,7l7,-7l7,7l7,-6l7,7', A.plumL, 3);
 
 /* ---------- Herd: one builder, several animals ---------- */
 function goat({ coat, shade, light, headCol = coat, fat = false, horns = true, seed, spots = '' }) {
@@ -191,6 +197,10 @@ function geel() {
 
 export const characters = {
   nirig: nirig(), child: child(), ayeeyo: ayeeyo(), geel: geel(),
+  // People of the market. The same movements, other clothes and faces.
+  seller_woman: ayeeyo({ skin: '#8A5636', skinL: '#A8714C', skinD: '#653B24', plum: '#1F6F78', plumD: '#134A54', plumL: '#4FA3A5', gold: '#F2C14E', saff: '#E0607E', saffD: '#B23F60', cream: '#FBE9D0', amber: '#F2C14E', grey: '#2A1A1B' }, { old: false }),
+  guest: ayeeyo({ skin: '#93603F', skinL: '#B07C57', skinD: '#6B4229', plum: '#C24A68', plumD: '#8C2F4B', plumL: '#E58A9E', gold: '#F6E3B4', saff: '#3F5F9E', saffD: '#2A4274', cream: '#F6EBD6', amber: '#F2C14E', grey: '#2A1A1B' }, { old: false }),
+  seller_man: ayeeyo({ skin: '#6F432B', skinL: '#8D5B3D', skinD: '#50301F', plum: '#F4EBDC', plumD: '#C9B8A0', plumL: '#3F4F9A', gold: '#E9A23B', saff: '#34508F', saffD: '#22376B', cream: '#F6EBD6', amber: '#E8851C', grey: '#3A2A28', hair: '#2A1A1B' }, { old: false, man: true }),
   goat_white: goat({ coat: '#F7F0E4', shade: '#CDBFB4', light: '#FFFFFF', seed: 2 }),
   goat_black: goat({ coat: '#3A2E31', shade: '#221A1D', light: '#6A5759', seed: 3 }),
   goat_spotted: goat({ coat: '#F3E9DB', shade: '#CBB9A8', light: '#FFFFFF', seed: 8, spots: '#3A2E31' }),

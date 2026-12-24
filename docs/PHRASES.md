@@ -32,42 +32,42 @@ Made from `content/phrases.json` by `npm run docs`. Please correct the content f
 | | Somali | English | French | Level of difficulty | Question for you | id |
 |---|---|---|---|---|---|---|
 | ✅★ | **Biyo ii keen** | Bring me water | Apporte-moi de l'eau | 1 |  | `biyo_ii_keen` |
-| ✏️ | **Ceelka u soco** | Walk to the well | Marche vers le puits | 1 |  | `ceelka_u_soco` |
-| ✏️ | **Xarigga jiid** | Pull the rope | Tire la corde | 1 | "xarig" or "xadhig"? | `xarigga_jiid` |
-| ✏️ | **Hal wadaan soo dhaami** | Draw one bucket of water | Puise un seau d'eau | 1 | The game counts "kow", but uses "hal" before a thing. Right for you? | `hal_wadaan` |
-| ✏️ | **Laba wadaan soo dhaami** | Draw two buckets of water | Puise deux seaux d'eau | 1 |  | `laba_wadaan` |
-| ✏️ | **Saddex wadaan soo dhaami** | Draw three buckets of water | Puise trois seaux d'eau | 1 |  | `saddex_wadaan` |
-| ✏️ | **Afar riyood soo kaxee** | Bring four goats along | Amène quatre chèvres | 2 | Please check the plural. | `afar_riyood` |
-| ✏️ | **Shan wadaan soo dhaami** | Draw five buckets of water | Puise cinq seaux d'eau | 2 |  | `shan_wadaan` |
-| ✏️ | **Lix laxood soo kaxee** | Bring six sheep along | Amène six brebis | 2 | Please check the plural. | `lix_laxood` |
-| ✏️ | **Toddoba dhagax tiri** | Count seven stones | Compte sept pierres | 2 |  | `toddoba_dhagax` |
-| ✏️ | **Siddeed koob buuxi** | Fill eight cups | Remplis huit gobelets | 2 | Is "koob" right, or another word for cup? | `siddeed_koob` |
-| ✏️ | **Sagaal haamood buuxi** | Fill nine water vessels | Remplis neuf récipients d'eau | 3 | Please check the plural. | `sagaal_haamood` |
-| ✏️ | **Ilaa toban tiri** | Count up to ten | Compte jusqu'à dix | 2 |  | `ilaa_toban` |
-| ✏️ | **Geela marka hore waraabi** | Water the camels first | Abreuve d'abord les chameaux | 3 | Does this sound natural said aloud? | `geela_hore` |
-| ✏️ | **Dabadeed riyaha waraabi** | Then water the goats | Ensuite, abreuve les chèvres | 3 |  | `dabadeed_riyaha` |
-| ✏️ | **Ugu dambayn idaha waraabi** | Finally, water the sheep | Enfin, abreuve les moutons | 3 | "ido" here, but "lax" elsewhere. Is that natural? | `ugu_dambayn_idaha` |
+| ✅ | **Ceelka u soco** | Walk to the well | Marche vers le puits | 1 |  | `ceelka_u_soco` |
+| ✅ | **Xarigga jiid** | Pull the rope | Tire la corde | 1 |  | `xarigga_jiid` |
+| ✅ | **Hal wadaan soo dhaami** | Draw one bucket of water | Puise un seau d'eau | 1 |  | `hal_wadaan` |
+| ✅ | **Laba wadaan soo dhaami** | Draw two buckets of water | Puise deux seaux d'eau | 1 |  | `laba_wadaan` |
+| ✅ | **Saddex wadaan soo dhaami** | Draw three buckets of water | Puise trois seaux d'eau | 1 |  | `saddex_wadaan` |
+| ✅ | **Afar riyood soo kaxee** | Bring four goats along | Amène quatre chèvres | 2 |  | `afar_riyood` |
+| ✅ | **Shan wadaan soo dhaami** | Draw five buckets of water | Puise cinq seaux d'eau | 2 |  | `shan_wadaan` |
+| ✅ | **Lix laxood soo kaxee** | Bring six sheep along | Amène six brebis | 2 |  | `lix_laxood` |
+| ✅ | **Toddoba dhagax tiri** | Count seven stones | Compte sept pierres | 2 |  | `toddoba_dhagax` |
+| ✅ | **Siddeed koob buuxi** | Fill eight cups | Remplis huit gobelets | 2 |  | `siddeed_koob` |
+| ✅ | **Sagaal haamood buuxi** | Fill nine water vessels | Remplis neuf récipients d'eau | 3 |  | `sagaal_haamood` |
+| ✅ | **Ilaa toban tiri** | Count up to ten | Compte jusqu'à dix | 2 |  | `ilaa_toban` |
+| ✅ | **Geela marka hore waraabi** | Water the camels first | Abreuve d'abord les chameaux | 3 |  | `geela_hore` |
+| ✅ | **Dabadeed riyaha waraabi** | Then water the goats | Ensuite, abreuve les chèvres | 3 |  | `dabadeed_riyaha` |
+| ✅ | **Ugu dambayn idaha waraabi** | Finally, water the sheep | Enfin, abreuve les moutons | 3 |  | `ugu_dambayn_idaha` |
 
 ## Suuqa (the market)
 
 | | Somali | English | French | Level of difficulty | Question for you | id |
 |---|---|---|---|---|---|---|
 | ✅★ | **Mahadsanid** | Thank you | Merci | 1 |  | `mahadsanid` |
-| ✏️ | **Subax wanaagsan** | Good morning | Bonjour | 1 |  | `subax_wanaagsan` |
-| ✏️ | **Iska warran?** | How are you? | Comment vas-tu ? | 1 | Would a child say this to an older seller? | `iska_warran` |
-| ✏️ | **Aan suuqa aadno** | Let's go to the market | Allons au marché | 2 |  | `aan_suuqa_aadno` |
-| ✏️ | **Timir soo iibso** | Buy dates | Achète des dattes | 1 |  | `timir_soo_iibso` |
-| ✏️ | **Rooti soo iibso** | Buy bread | Achète du pain | 1 |  | `rooti_soo_iibso` |
-| ✏️ | **Bariis soo iibso** | Buy rice | Achète du riz | 1 |  | `bariis_soo_iibso` |
-| ✏️ | **Laba cambe soo iibso** | Buy two mangoes | Achète deux mangues | 2 |  | `laba_cambe` |
-| ✏️ | **Muuska jaallaha ah dooro** | Choose the yellow bananas | Choisis les bananes jaunes | 3 | Is "jaallaha ah" natural? You wrote the colour as "jaalle". | `muuska_jaalle` |
-| ✏️ | **Shaah ii shub** | Pour me some tea | Verse-moi du thé | 2 |  | `shaah_ii_shub` |
-| ✏️ | **Sonkorta ha iloobin** | Don't forget the sugar | N'oublie pas le sucre | 3 | "iloobin" or "ilaawin"? | `sonkorta_iloobin` |
-| ✏️ | **Fadlan biyo i sii** | Please give me water | Donne-moi de l'eau, s'il te plaît | 2 |  | `fadlan_biyo` |
-| ✏️ | **Waa meeqa?** | How much is it? | C'est combien ? | 1 | "meeqa" or "imisa"? | `waa_meeqa` |
-| ✏️ | **Lacagta tiri** | Count the money | Compte l'argent | 2 |  | `lacagta_tiri` |
-| ✏️ | **Dambiisha buuxi** | Fill the basket | Remplis le panier | 2 |  | `dambiisha_buuxi` |
-| ✏️ | **Nabad gelyo** | Goodbye | Au revoir | 1 |  | `nabad_gelyo` |
+| ✅ | **Subax wanaagsan** | Good morning | Bonjour | 1 |  | `subax_wanaagsan` |
+| ✅ | **Iska warran?** | How are you? | Comment vas-tu ? | 1 |  | `iska_warran` |
+| ✅ | **Aan suuqa aadno** | Let's go to the market | Allons au marché | 2 |  | `aan_suuqa_aadno` |
+| ✅ | **Timir soo iibso** | Buy dates | Achète des dattes | 1 |  | `timir_soo_iibso` |
+| ✅ | **Rooti soo iibso** | Buy bread | Achète du pain | 1 |  | `rooti_soo_iibso` |
+| ✅ | **Bariis soo iibso** | Buy rice | Achète du riz | 1 |  | `bariis_soo_iibso` |
+| ✅ | **Laba cambe soo iibso** | Buy two mangoes | Achète deux mangues | 2 |  | `laba_cambe` |
+| ✅ | **Muuska jaallaha ah dooro** | Choose the yellow bananas | Choisis les bananes jaunes | 3 |  | `muuska_jaalle` |
+| ✅ | **Shaah ii shub** | Pour me some tea | Verse-moi du thé | 2 |  | `shaah_ii_shub` |
+| ✅ | **Sonkorta ha iloobin** | Don't forget the sugar | N'oublie pas le sucre | 3 |  | `sonkorta_iloobin` |
+| ✅ | **Fadlan biyo i sii** | Please give me water | Donne-moi de l'eau, s'il te plaît | 2 |  | `fadlan_biyo` |
+| ✅ | **Waa meeqa?** | How much is it? | C'est combien ? | 1 |  | `waa_meeqa` |
+| ✅ | **Lacagta tiri** | Count the money | Compte l'argent | 2 |  | `lacagta_tiri` |
+| ✅ | **Dambiisha buuxi** | Fill the basket | Remplis le panier | 2 |  | `dambiisha_buuxi` |
+| ✅ | **Nabad gelyo** | Goodbye | Au revoir | 1 |  | `nabad_gelyo` |
 
 ## Xeebta (the coast)
 
@@ -111,11 +111,11 @@ Made from `content/phrases.json` by `npm run docs`. Please correct the content f
 | ✏️ | **Sheeko ii sheeg** | Tell me a story | Raconte-moi une histoire | 2 |  | `sheeko_ii_sheeg` |
 | ✏️ | **Habeen wanaagsan** | Good night | Bonne nuit | 1 |  | `habeen_wanaagsan` |
 
-# Story challenges to review ✏️
+# Story challenges
 
-Each sentence is one recording and one picture.
+Each sentence is one recording and one picture. The mark in front of each title shows whether you approved it.
 
-## Reerka (the camp): The goat that got lost
+## ✏️ Reerka (the camp): The goat that got lost
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Each sentence is one recording and one picture.
 | 3 | **Geedka hoostiisa ayuu ka helay.** | He found her under the tree. | Il l'a trouvée sous l'arbre. |
 | 4 | **Aqalka ayay ku wada noqdeen.** | They went back to the house together. | Ils sont rentrés ensemble à la maison. |
 
-## Ceelka (the well): The bucket that fell in
+## ✏️ Ceelka (the well): The bucket that fell in
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Each sentence is one recording and one picture.
 | 3 | **Wadaankii ayaa biyaha ku dhacay.** | The bucket fell into the water. | Le seau est tombé dans l'eau. |
 | 4 | **Way is caawiyeen, biyihiina way cabbeen.** | They helped each other, and drank the water. | Ils se sont entraidés et ont bu l'eau. |
 
-## Suuqa (the market): Who ate the dates?
+## ✏️ Suuqa (the market): Who ate the dates?
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -142,7 +142,7 @@ Each sentence is one recording and one picture.
 | 3 | **Nirigga ayaa timirtii cunay.** | The baby camel ate the dates. | Le chamelon a mangé les dattes. |
 | 4 | **Ayeeyo way qososhay, timir kalena way soo iibsatay.** | Grandma laughed, and bought more dates. | Mamie a ri et a racheté des dattes. |
 
-## Xeebta (the coast): The voice in the fog
+## ✏️ Xeebta (the coast): The voice in the fog
 
 | | Somali | English | French |
 |---|---|---|---|
@@ -151,7 +151,7 @@ Each sentence is one recording and one picture.
 | 3 | **Kalluumaystihii wuxuu maqlay codka ayeeyo.** | The fisherman heard Grandma's voice. | Le pêcheur a entendu la voix de Mamie. |
 | 4 | **Codka ayuu raacay, xeebtana wuu yimid.** | He followed the voice, and reached the shore. | Il a suivi la voix et a rejoint le rivage. |
 
-## Jidka Xiddigaha (the road of stars): The night the moon hid
+## ✏️ Jidka Xiddigaha (the road of stars): The night the moon hid
 
 | | Somali | English | French |
 |---|---|---|---|

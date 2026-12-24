@@ -11,7 +11,7 @@ export const problems = [];
 export const slow = process.env.CI ? 4 : 1;
 export const check = (ok, what) => { if (!ok) problems.push(what); };
 /** Takes away what the web engine of an Android 10 phone without updates (Chrome 74) does not have. */
-const old = () => { for (const [o, names] of [[Element.prototype, ['replaceChildren']], [Document.prototype, ['replaceChildren']], [Blob.prototype, ['arrayBuffer', 'text', 'stream']], [Array.prototype, ['at', 'findLast', 'findLastIndex', 'toSorted', 'toReversed', 'with', 'toSpliced']], [String.prototype, ['at', 'replaceAll']], [Object, ['hasOwn']], [Promise, ['any', 'allSettled', 'withResolvers']]]) for (const n of names) delete o[n]; delete window.structuredClone; };
+const old = () => { for (const [o, names] of [[Element.prototype, ['replaceChildren']], [Document.prototype, ['replaceChildren']], [Blob.prototype, ['arrayBuffer', 'text', 'stream']], [Array.prototype, ['flat', 'flatMap', 'at', 'findLast', 'findLastIndex', 'toSorted', 'toReversed', 'with', 'toSpliced']], [String.prototype, ['at', 'replaceAll']], [Object, ['hasOwn', 'fromEntries']], [Promise, ['any', 'allSettled', 'withResolvers']]]) for (const n of names) delete o[n]; delete window.structuredClone; };
 export async function openBrowser(extra = []) {
   mkdirSync('shots', { recursive: true });
   const server = await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); const url = server.resolvedUrls.local[0];

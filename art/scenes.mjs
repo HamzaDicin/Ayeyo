@@ -1,13 +1,16 @@
 // Landscapes. Each layer is a strip as wide as the world; `f` is how fast it scrolls (0 = fixed, 1 = with the ground).
 import { rng, curve, ridge, yAt, land, lin, rad, svg } from './lib.mjs';
 import { moreIcons, moreProps, storyCards } from './reerka-more.mjs';
+import { campExtras, ceelka } from './ceelka.mjs';
+import { suuqa } from './suuqa.mjs';
+import { landIcons } from './icons.mjs';
 export const W = 2560, H = 720;
 const f1 = (v) => (+v).toFixed(1);
-const wrap = (body, filter = 'wash') => `<g filter="url(#${filter})">${body}</g>`;
-const poly = (pts, fill, x = '') => `<path d="M${pts.map((p) => p.map(f1).join(',')).join('L')}Z" fill="${fill}" ${x}/>`;
+export const wrap = (body, filter = 'wash') => `<g filter="url(#${filter})">${body}</g>`;
+export const poly = (pts, fill, x = '') => `<path d="M${pts.map((p) => p.map(f1).join(',')).join('L')}Z" fill="${fill}" ${x}/>`;
 
 /** Flat-topped escarpment with layered rock, like the Golis range. */
-function mesa(r, x, base, w, h, c) {
+export function mesa(r, x, base, w, h, c) {
   const top = [], steps = 12; let drop = 0; const cut = r.range(0.35, 0.8), side = r() < 0.5;
   for (let i = 0; i <= steps; i++) { const u = i / steps; if ((side ? u > cut : u < 1 - cut)) drop = h * 0.2; else drop = 0; top.push([x + w * (0.2 + 0.6 * u), base - h + drop + r.range(-5, 6)]); }
   const j = () => r.range(0.8, 1.2);
@@ -34,23 +37,23 @@ export function acacia(r, x, y, h, c) {
   for (const [cx, cy, cr] of crowns) for (let i = 0; i < Math.min(16, h / 9); i++) s += `<circle cx="${f1(cx + r.range(-1, 1) * cr * 0.95)}" cy="${f1(cy + r.range(-0.4, 0.22) * cr)}" r="${f1(r.range(0.8, 2.2) * h / 130)}" fill="${r.pick([c.light, c.dark, c.mid])}"/>`;
   return s;
 }
-function tuft(r, x, y, h, cols, k = 9) {
+export function tuft(r, x, y, h, cols, k = 9) {
   let s = '';
   for (let i = 0; i < k; i++) { const a = r.range(-0.7, 0.7), hh = h * r.range(0.55, 1); const tx = x + Math.sin(a) * hh * 0.8, ty = y - Math.cos(a) * hh; const w = h * 0.045 + 0.6; s += `<path d="M${f1(x + i - k / 2 - w)},${f1(y)}Q${f1(x + (tx - x) * 0.25)},${f1(y - hh * 0.6)} ${f1(tx)},${f1(ty)}Q${f1(x + (tx - x) * 0.4)},${f1(y - hh * 0.5)} ${f1(x + i - k / 2 + w)},${f1(y)}Z" fill="${r.pick(cols)}"/>`; }
   return s;
 }
 /** Aloe with a flower spike. */
-function aloe(r, x, y, h, leaf, leafD, flower) {
+export function aloe(r, x, y, h, leaf, leafD, flower) {
   let s = `<path d="M${x},${y}Q${f1(x + h * 0.05)},${f1(y - h * 0.6)} ${f1(x + h * 0.08)},${f1(y - h)}" stroke="${leafD}" stroke-width="${f1(h * 0.03)}" fill="none"/>`;
   for (let i = 0; i < 13; i++) { const q = i / 13; const yy = y - h * (0.68 + q * 0.34), xx = x + h * 0.075; for (const d of [-1, 1]) s += `<ellipse cx="${f1(xx + d * h * 0.03 * (1.2 - q))}" cy="${f1(yy)}" rx="${f1(h * 0.028 * (1.3 - q))}" ry="${f1(h * 0.05 * (1.25 - q))}" transform="rotate(${d * 28} ${f1(xx)} ${f1(yy)})" fill="${flower}"/>`; }
   for (let i = 0; i < 11; i++) { const a = (i / 10 - 0.5) * 2.5; const l = h * r.range(0.42, 0.56); const tx = x + Math.sin(a) * l, ty = y - Math.cos(a) * l * 0.85; s += `<path d="M${f1(x - h * 0.05)},${f1(y)}Q${f1(x + (tx - x) * 0.35 - h * 0.05)},${f1(y - l * 0.45)} ${f1(tx)},${f1(ty)}Q${f1(x + (tx - x) * 0.5 + h * 0.05)},${f1(y - l * 0.3)} ${f1(x + h * 0.05)},${f1(y)}Z" fill="${i % 2 ? leaf : leafD}"/>`; }
   return s;
 }
-function rocks(r, x, y, s0, c) { let s = ''; for (let i = 0; i < 3; i++) { const w = s0 * r.range(0.5, 1), h = w * r.range(0.45, 0.7), cx = x + r.range(-1, 1) * s0 * 0.7; const p = [[cx - w / 2, y], [cx - w * 0.42, y - h * 0.6], [cx - w * 0.1, y - h], [cx + w * 0.3, y - h * 0.8], [cx + w / 2, y]]; s += poly(p, c[0]) + poly([[cx - w * 0.1, y - h], [cx + w * 0.3, y - h * 0.8], [cx + w / 2, y], [cx + w * 0.06, y]], c[1]); } return s; }
+export function rocks(r, x, y, s0, c) { let s = ''; for (let i = 0; i < 3; i++) { const w = s0 * r.range(0.5, 1), h = w * r.range(0.45, 0.7), cx = x + r.range(-1, 1) * s0 * 0.7; const p = [[cx - w / 2, y], [cx - w * 0.42, y - h * 0.6], [cx - w * 0.1, y - h], [cx + w * 0.3, y - h * 0.8], [cx + w / 2, y]]; s += poly(p, c[0]) + poly([[cx - w * 0.1, y - h], [cx + w * 0.3, y - h * 0.8], [cx + w / 2, y], [cx + w * 0.06, y]], c[1]); } return s; }
 /** Tall, chimney-like termite mound. */
-const mound = (x, y, h, c) => `<path d="M${x - h * 0.24},${y}C${x - h * 0.2},${y - h * 0.4} ${x - h * 0.1},${y - h * 0.7} ${x - h * 0.05},${y - h}C${x + h * 0.02},${y - h * 1.04} ${x + h * 0.07},${y - h} ${x + h * 0.08},${y - h * 0.9}C${x + h * 0.12},${y - h * 0.5} ${x + h * 0.2},${y - h * 0.3} ${x + h * 0.26},${y}Z" fill="${c[0]}"/><path d="M${x + h * 0.02},${y - h}C${x + h * 0.07},${y - h} ${x + h * 0.08},${y - h * 0.95} ${x + h * 0.08},${y - h * 0.9}C${x + h * 0.12},${y - h * 0.5} ${x + h * 0.2},${y - h * 0.3} ${x + h * 0.26},${y}H${x + h * 0.06}C${x + h * 0.09},${y - h * 0.4} ${x + h * 0.02},${y - h * 0.7} ${x + h * 0.02},${y - h}Z" fill="${c[1]}"/>`;
-function cloud(r, x, y, w, col, op) { let s = ''; for (let i = 0; i < 9; i++) { const u = i / 8 - 0.5; s += `<ellipse cx="${f1(x + u * w)}" cy="${f1(y - r.range(0, w * 0.05) * (1 - Math.abs(u) * 1.6))}" rx="${f1(w * r.range(0.1, 0.19))}" ry="${f1(w * r.range(0.025, 0.055) * (1.4 - Math.abs(u)))}" fill="${col}"/>`; } return `<g filter="url(#b6)" opacity="${op}">${s}</g>`; }
-const speckle = (r, k, x0, x1, y0, y1, cols, a = 1, b = 3) => Array.from({ length: k }, () => { const y = r.range(y0, y1); return `<ellipse cx="${f1(r.range(x0, x1))}" cy="${f1(y)}" rx="${f1(r.range(a, b) * 1.7)}" ry="${f1(r.range(a, b) * 0.6)}" fill="${r.pick(cols)}" opacity="${f1(r.range(0.4, 0.9))}"/>`; }).join('');
+export const mound = (x, y, h, c) => `<path d="M${x - h * 0.24},${y}C${x - h * 0.2},${y - h * 0.4} ${x - h * 0.1},${y - h * 0.7} ${x - h * 0.05},${y - h}C${x + h * 0.02},${y - h * 1.04} ${x + h * 0.07},${y - h} ${x + h * 0.08},${y - h * 0.9}C${x + h * 0.12},${y - h * 0.5} ${x + h * 0.2},${y - h * 0.3} ${x + h * 0.26},${y}Z" fill="${c[0]}"/><path d="M${x + h * 0.02},${y - h}C${x + h * 0.07},${y - h} ${x + h * 0.08},${y - h * 0.95} ${x + h * 0.08},${y - h * 0.9}C${x + h * 0.12},${y - h * 0.5} ${x + h * 0.2},${y - h * 0.3} ${x + h * 0.26},${y}H${x + h * 0.06}C${x + h * 0.09},${y - h * 0.4} ${x + h * 0.02},${y - h * 0.7} ${x + h * 0.02},${y - h}Z" fill="${c[1]}"/>`;
+export function cloud(r, x, y, w, col, op) { let s = ''; for (let i = 0; i < 9; i++) { const u = i / 8 - 0.5; s += `<ellipse cx="${f1(x + u * w)}" cy="${f1(y - r.range(0, w * 0.05) * (1 - Math.abs(u) * 1.6))}" rx="${f1(w * r.range(0.1, 0.19))}" ry="${f1(w * r.range(0.025, 0.055) * (1.4 - Math.abs(u)))}" fill="${col}"/>`; } return `<g filter="url(#b6)" opacity="${op}">${s}</g>`; }
+export const speckle = (r, k, x0, x1, y0, y1, cols, a = 1, b = 3) => Array.from({ length: k }, () => { const y = r.range(y0, y1); return `<ellipse cx="${f1(r.range(x0, x1))}" cy="${f1(y)}" rx="${f1(r.range(a, b) * 1.7)}" ry="${f1(r.range(a, b) * 0.6)}" fill="${r.pick(cols)}" opacity="${f1(r.range(0.4, 0.9))}"/>`; }).join('');
 
 /* =============== REERKA: early morning, after the gu rains =============== */
 function reerka() {
@@ -79,7 +82,7 @@ function reerka() {
   ground = svg(W, H, wrap(ground), lin('g', [[0, '#A9B768'], [.18, '#D79A66'], [.5, '#CF8557'], [1, '#B86A47']]));
   const tree = svg(900, 470, wrap(acacia(rng(9), 450, 462, 400, g)));
   const fg = (seed, flower) => { const q = rng(seed); return svg(420, 260, wrap((flower ? aloe(q, 210, 262, 215, '#4E8069', '#2F5F55', '#E8583A') + aloe(q, 300, 264, 130, '#5A8C70', '#37685A', '#F0803F') : '') + [60, 110, 160, 250, 330, 370].map((x) => tuft(q, x, 262, q.range(90, 150), ['#2F5A46', '#3E6F4B', '#568551', '#7CA35A'], 11)).join(''), 'gouache')); };
-  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play(), ...moreProps({ acacia, rocks, tuft, aqal }) }, story: storyCards({ acacia, tuft, rocks, aqal, xero: xero() }) };
+  return { layers: [['sky', 0, sky, .5], ['far', .12, far], ['hills', .3, hills], ['plain', .55, plain], ['ground', 1, ground]], props: { tree_big: tree, fg_aloe: fg(3, true), fg_grass: fg(4, false), aqal: aqal(), xero: xero(), hearth: hearth(), dhiil: dhiil(), ...play(), ...moreProps({ acacia, rocks, tuft, aqal }), ...campExtras() }, story: storyCards({ acacia, tuft, rocks, aqal, xero: xero() }) };
 }
 /** The aqal: bent poles, layered woven mats, ropes; carried by camel when the family moves. */
 function aqal(plain = false) {
@@ -96,7 +99,7 @@ function aqal(plain = false) {
   for (let i = 0; i < 14; i++) s += rocks(r, 44 + r.pick([r.range(0, 110), r.range(260, 370)]), 306, 20, ['#D3B097', '#A47C69']);
   return svg(460, 320, wrap(s, 'gouache'));
 }
-function xero() { const r = rng(44); let s = ''; for (let i = 0; i < 210; i++) { const x = r.range(16, 504), y = r.range(60, 122), a = r.range(-2.6, -0.5), l = r.range(24, 58); s += `<path d="M${f1(x)},${f1(y)}q${f1(Math.cos(a) * l * .5 + r.range(-8, 8))},${f1(Math.sin(a) * l * .5)} ${f1(Math.cos(a) * l)},${f1(Math.sin(a) * l * .9)}" stroke="${r.pick(['#6B4B3E', '#8A6451', '#A98268', '#5A3D35', '#7E8F5E'])}" stroke-width="${f1(r.range(1.6, 4))}" fill="none" stroke-linecap="round"/>`; } return svg(520, 130, wrap(s, 'gouache')); }
+export function xero() { const r = rng(44); let s = ''; for (let i = 0; i < 210; i++) { const x = r.range(16, 504), y = r.range(60, 122), a = r.range(-2.6, -0.5), l = r.range(24, 58); s += `<path d="M${f1(x)},${f1(y)}q${f1(Math.cos(a) * l * .5 + r.range(-8, 8))},${f1(Math.sin(a) * l * .5)} ${f1(Math.cos(a) * l)},${f1(Math.sin(a) * l * .9)}" stroke="${r.pick(['#6B4B3E', '#8A6451', '#A98268', '#5A3D35', '#7E8F5E'])}" stroke-width="${f1(r.range(1.6, 4))}" fill="none" stroke-linecap="round"/>`; } return svg(520, 130, wrap(s, 'gouache')); }
 function hearth() { let s = '<ellipse cx="90" cy="66" rx="66" ry="15" fill="#4a2f2c" opacity=".55"/>'; for (const [x, y, a] of [[60, 60, 14], [92, 56, -12], [112, 62, 24]]) s += `<rect x="${x - 34}" y="${y - 6}" width="70" height="12" rx="6" fill="#6B4433" transform="rotate(${a} ${x} ${y})"/><circle cx="${x + 34}" cy="${y + a / 3 + 4}" r="6" fill="#D9A06B"/>`; for (const [x, y, w] of [[28, 66, 30], [58, 78, 32], [96, 82, 32], [132, 76, 32], [154, 64, 28]]) s += `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${w / 3}" fill="#A8877A"/><ellipse cx="${x - 3}" cy="${y - 3}" rx="${w / 3}" ry="${w / 5}" fill="#D2B4A2"/>`; return svg(180, 96, wrap(s, 'gouache')); }
 function dhiil() { return svg(80, 110, wrap('<path d="M22,100C8,84 10,54 24,42C28,38 28,34 28,30H52C52,34 52,38 56,42C70,54 72,84 58,100C48,106 32,106 22,100Z" fill="#8A5230"/><path d="M26,30C24,14 32,8 40,8C48,8 56,14 54,30Z" fill="#B77A48"/><path d="M14,62Q40,74 66,62M13,76Q40,88 67,76" stroke="#F3D6A2" stroke-width="4" fill="none"/><path d="M16,69l7,6l7,-4l7,6l7,-6l7,5l7,-6" stroke="#8C2F2A" stroke-width="3" fill="none"/><path d="M22,40C2,20 20,2 40,4C62,2 78,22 58,42" stroke="#4a2a1e" stroke-width="3" fill="none"/><path d="M22,48C14,62 14,84 24,96" stroke="#D9A06B" stroke-width="4" fill="none" opacity=".7"/>', 'gouache')); }
 
@@ -141,7 +144,7 @@ function water(r, y0, col, tones, amp, k, crest) {
   for (let i = 0; i < k; i++) { const x = r.range(0, W), y = r.range(y0 + 6, Math.min(H, y0 + 130)), w = r.range(20, 110) * (0.4 + (y - y0) / 130); s += `<path d="M${f1(x)},${f1(y)}q${f1(w / 2)},${f1(-r.range(2, 7))} ${f1(w)},0q${f1(-w / 2)},${f1(r.range(1, 5))} ${f1(-w)},0Z" fill="${r.pick(tones)}" opacity="${f1(r.range(.4, .9))}"/>`; }
   return s + `<path d="${curve(p)}" stroke="${crest}" stroke-width="3" fill="none" opacity=".75"/>`;
 }
-function house(r, x, y, w, h, c) {
+export function house(r, x, y, w, h, c) {
   let s = `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${c[0]}"/><rect x="${x + w * .66}" y="${y - h}" width="${w * .34}" height="${h}" fill="${c[1]}" opacity=".7"/><rect x="${x - 2}" y="${y - h - 5}" width="${w + 4}" height="7" fill="${c[0]}"/>`;
   // Flat roofs with a low wall, pots and wooden balconies, as in the old towns of the coast.
   if (r() < 0.55) s += `<rect x="${x + w * 0.2}" y="${y - h - 22}" width="${w * 0.42}" height="20" fill="${c[1]}"/><rect x="${x + w * 0.17}" y="${y - h - 25}" width="${w * 0.48}" height="5" fill="${c[0]}"/>`;
@@ -239,7 +242,7 @@ function shared() {
     ico_family: icon('<circle cx="32" cy="28" r="14" fill="#7A2E5D"/><path d="M8,86C8,58 18,46 32,46C46,46 56,58 56,86Z" fill="#7A2E5D"/><circle cx="70" cy="44" r="11" fill="#E8851C"/><path d="M52,86C52,66 60,58 70,58C81,58 90,66 90,86Z" fill="#E8851C"/>'),
     ico_mic: icon('<rect x="36" y="8" width="28" height="50" rx="14" fill="#7A2E5D"/><path d="M22,44C22,82 78,82 78,44M50,74V92M34,92H66" stroke="#7A2E5D" stroke-width="8" fill="none" stroke-linecap="round"/>'),
     ico_goat: icon('<path d="M40,24C32,8 20,4 10,8C22,12 28,22 32,32ZM52,20C50,6 40,-2 30,0C40,8 42,16 44,26Z" fill="#8a7768"/><path d="M34,34C36,18 58,14 70,26C82,36 96,48 94,60C92,72 78,74 66,70C46,66 32,52 34,34Z" fill="#F7F0E4" stroke="#7A2E5D" stroke-width="5"/><path d="M38,38C26,32 12,36 6,46C18,54 32,52 42,46Z" fill="#c98672" stroke="#7A2E5D" stroke-width="5" stroke-linejoin="round"/><circle cx="62" cy="38" r="5.5" fill="#3A1F33"/><path d="M80,60q6,1 9,-3M52,68C50,78 52,86 58,94C64,86 66,78 64,71Z" stroke="#7A2E5D" stroke-width="4" fill="#F7F0E4"/>'),
-    ...moreIcons,
+    ...moreIcons, ...landIcons,
     ico_novoice: icon('<path d="M10,38H26L46,20V80L26,62H10Z" fill="#7A2E5D"/><path d="M62,38l26,26M88,38l-26,26" stroke="#DE5239" stroke-width="9" stroke-linecap="round"/>'),
     bead: svg(56, 56, wrap('<circle cx="28" cy="29" r="23" fill="#A9500F"/><circle cx="28" cy="27" r="23" fill="#E8851C"/><path d="M6,33A23,23 0 0 0 50,33A26,21 0 0 1 6,33Z" fill="#A9500F" opacity=".6"/><ellipse cx="20" cy="17" rx="8" ry="5" fill="#FFE2A0" transform="rotate(-24 20 17)"/>', 'soft')),
     bead_white: svg(56, 56, wrap('<circle cx="28" cy="29" r="23" fill="#8C8078"/><circle cx="28" cy="27" r="23" fill="#F2EDE8"/><path d="M6,33A23,23 0 0 0 50,33A26,21 0 0 1 6,33Z" fill="#8C8078" opacity=".6"/><ellipse cx="20" cy="17" rx="8" ry="5" fill="#FFFFFF" transform="rotate(-24 20 17)"/>', 'soft')),
@@ -247,5 +250,5 @@ function shared() {
     ico_sound: icon('<path d="M14,38H32L54,18V82L32,62H14Z" fill="#7A2E5D"/><path d="M64,36Q74,50 64,64M74,24Q92,50 74,76" stroke="#7A2E5D" stroke-width="7" fill="none" stroke-linecap="round"/>'),
   };
 }
-export const scenes = { reerka: reerka(), xeebta: xeebta(), jidka: jidka() };
+export const scenes = { reerka: reerka(), ceelka: ceelka(), suuqa: suuqa(), xeebta: xeebta(), jidka: jidka() };
 export const common = shared();

@@ -2,9 +2,13 @@
 
 **In one line:** a warm gouache picture book of Somali nomad country, lit by real weather.
 
-| Reerka | Xeebta | Jidka Xiddigaha |
+| Reerka | Ceelka | Suuqa |
 |---|---|---|
-| ![Reerka](images/reerka.png) | ![Xeebta](images/xeebta.png) | ![Jidka Xiddigaha](images/jidka.png) |
+| ![Reerka](images/reerka.png) | ![Ceelka](images/ceelka.png) | ![Suuqa](images/suuqa.png) |
+
+| Xeebta | Jidka Xiddigaha |
+|---|---|
+| ![Xeebta](images/xeebta.png) | ![Jidka Xiddigaha](images/jidka.png) |
 
 ## Look
 - **Paint, not plastic.** Flat shapes with dry-brush streaks in the same colour. No black outlines, no shiny gradients.

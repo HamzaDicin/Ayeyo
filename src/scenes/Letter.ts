@@ -3,7 +3,8 @@ import { app } from '../app';
 import { sound } from '../audio';
 import { TEXT, language } from '../family/text';
 import { letterPath, MAX_LETTER_SECONDS, messageId } from '../play/letter';
-import { css, font } from '../style/tokens';
+import { nextLand, type LandId } from '../play/lands';
+import { css, font, size } from '../style/tokens';
 import { prepare } from '../voice/decode';
 import { VoiceError, type Why } from '../voice/dsp';
 import { FullError } from '../save/files';
@@ -11,11 +12,12 @@ import { Recorder } from '../voice/recorder';
 import { CampSet } from './CampSet';
 import { DEPTH } from './Land';
 
-const LAND = 'reerka';
 /** After the story: a message from the family, and a voice letter back. A parent sends it from the family area. */
 export class Letter extends CampSet {
   private shown: Phaser.GameObjects.GameObject[] = []; private rec?: Recorder; private fresh?: Uint8Array; private page = 0; private level?: Phaser.GameObjects.Image; private paper!: Phaser.GameObjects.Image;
+  private land: LandId = 'reerka';
   constructor() { super('letter'); }
+  init(data?: { land?: LandId }): void { this.land = data?.land ?? 'reerka'; }
   protected build(): void {
     this.look = 1000; this.shown = []; this.fresh = undefined; this.rec = undefined; this.level = undefined; this.page++;
     this.camp({ hearth: 1000 }); this.setSky('night');
@@ -24,8 +26,12 @@ export class Letter extends CampSet {
     this.plants([['fg_grass', 700, 0.8], ['fg_aloe', 2010, 1]]);
     this.events.once('shutdown', () => { this.page++; this.rec?.cancel(); this.rec = undefined; app.speaker.stop(); });
   }
-  protected override buttons(): void { super.buttons(); void this.start(); }
-  private async start(): Promise<void> { const page = this.page; const old = await app.files.read(letterPath(app.store.child, LAND)).catch(() => undefined); if (this.page === page) this.menu(old, !!old); }
+  protected override buttons(): void {
+    super.buttons(); void this.start();
+    // On to the next land. The letter can also be recorded another day.
+    const next = nextLand(this.land); if (next) { const b = this.button(this.edgeRight() - size.button / 2, 720 - size.edge - size.button / 2, `ico_${next}`, () => this.scene.start(`${next}_1`, {}), 1.15); this.tweens.add({ targets: b, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
+  }
+  private async start(): Promise<void> { const page = this.page; const old = await app.files.read(letterPath(app.store.child, this.land)).catch(() => undefined); if (this.page === page) this.menu(old, !!old); }
   private row(list: [string, () => void, number?][]): void {
     this.shown.forEach((o) => o.destroy()); this.shown = []; const x = this.view.w / 2;
     list.forEach(([icon, fn, big], i) => this.shown.push(this.button(x + (i - (list.length - 1) / 2) * 160, 348, icon, fn, big ?? 1.1)));
@@ -33,12 +39,12 @@ export class Letter extends CampSet {
   /** The family's message (an ear), the child's letter (play), and recording it. Icons only. */
   private menu(letter?: Uint8Array, kept = false): void {
     const items: [string, () => void, number?][] = []; const voice = app.store.data.settings.voice;
-    if (app.clips.has(voice, messageId(LAND))) items.push(['ico_ear', () => void this.hear()]);
+    if (app.clips.has(voice, messageId(this.land))) items.push(['ico_ear', () => void this.hear()]);
     if (letter) items.push(['ico_play', () => void this.listen(letter)]);
     items.push(['ico_mic', () => void this.record(), 1.3]); if (letter && !kept) items.push(['ico_check', () => void this.keep(letter)]);
     this.row(items);
   }
-  private async hear(): Promise<void> { const page = this.page; const wav = await app.clips.get(app.store.data.settings.voice, messageId(LAND)); if (!wav || page !== this.page) return; this.ayeeyo.play('talk'); app.speaker.stop(); await app.speaker.play(new Blob([wav as BlobPart], { type: 'audio/wav' })); if (page === this.page) this.ayeeyo.play('happy', 1200); }
+  private async hear(): Promise<void> { const page = this.page; const wav = await app.clips.get(app.store.data.settings.voice, messageId(this.land)); if (!wav || page !== this.page) return; this.ayeeyo.play('talk'); app.speaker.stop(); await app.speaker.play(new Blob([wav as BlobPart], { type: 'audio/wav' })); if (page === this.page) this.ayeeyo.play('happy', 1200); }
   private async listen(wav: Uint8Array): Promise<void> { const page = this.page; this.child.play('talk'); app.speaker.stop(); await app.speaker.play(new Blob([wav as BlobPart], { type: 'audio/wav' })); if (page === this.page) this.child.play('sit'); }
   private async record(): Promise<void> {
     const page = this.page; app.speaker.stop(); this.row([]); this.problem();
@@ -52,7 +58,7 @@ export class Letter extends CampSet {
   }
   private async keep(wav: Uint8Array): Promise<void> {
     const page = this.page;
-    try { await app.files.write(letterPath(app.store.child, LAND), wav); } catch (e) { if (page === this.page) { sound.hmm(); this.problem(e instanceof FullError ? 'full' : 'save'); this.menu(wav); } return; }
+    try { await app.files.write(letterPath(app.store.child, this.land), wav); } catch (e) { if (page === this.page) { sound.hmm(); this.problem(e instanceof FullError ? 'full' : 'save'); this.menu(wav); } return; }
     if (page !== this.page) return; this.fresh = undefined; this.problem(); sound.bead(); this.ayeeyo.play('happy', 1500); this.child.play('happy'); this.menu(wav, true);
     this.tweens.add({ targets: this.paper, scale: 1.7, angle: { from: -6, to: 6 }, duration: 260, yoyo: true, repeat: 1, onComplete: () => this.paper.setAngle(0) });
   }

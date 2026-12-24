@@ -44,18 +44,26 @@ export function moreProps({ acacia, rocks, tuft, aqal }) {
 }
 
 /** A whole character standing still, for pictures. */
-const still = (id, x, y, s, { eyes = 'open', mouth = 'smile', flip = false, turn = {} } = {}) => { const c = characters[id];
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s}) translate(${-c.feet[0]} ${-c.feet[1]})">${c.parts.filter((p) => !(p.name === 'load' || p.name === 'cloth')).map((p) => { const t = turn[p.name]; const a = p.alts ? p.alts[p.name === 'eyes' ? eyes : mouth] ?? Object.values(p.alts)[0] : p.art; return t ? `<g transform="rotate(${t} ${p.pivot[0]} ${p.pivot[1]})">${a}</g>` : a; }).join('')}</g>`; };
+export const still = (id, x, y, s, { eyes = 'open', mouth = 'smile', flip = false, turn = {}, joined = false } = {}) => { const c = characters[id];
+  // `joined`: a part also follows the parts it hangs on, as in the game.
+  const bend = (p, a) => { for (let q = p; q; q = joined ? c.parts.find((o) => o.name === q.parent) : undefined) if (turn[q.name]) a = `<g transform="rotate(${turn[q.name]} ${q.pivot[0]} ${q.pivot[1]})">${a}</g>`; return a; };
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s}) translate(${-c.feet[0]} ${-c.feet[1]})">${c.parts.filter((p) => !(p.name === 'load' || p.name === 'cloth')).map((p) => { const a = p.alts ? p.alts[p.name === 'eyes' ? eyes : mouth] ?? Object.values(p.alts)[0] : p.art; return bend(p, a); }).join('')}</g>`; };
+
+const inner = (s) => s.replace(/^<svg[^>]*><defs>.*?<\/defs>/s, '').replace(/<\/svg>$/, '');
+/** A finished drawing inside another one. */
+export const at = (s, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${inner(s)}</g>`;
+/** A framed picture: sky, hills, ground and whatever stands on it. */
+export function cardMaker(tuft, grass = ['#5C8650', '#86AB5C', '#A9C46B']) { const w = 360, h = 264;
+  return (sky, hill, ground, body, seed, behind = '') => { const r = rng(seed);
+    const back = P(`M0,150C50,120 90,124 140,140C190,112 260,110 ${w},142V${h}H0Z`, hill) + P(`M0,176C90,164 220,170 ${w},160V${h}H0Z`, ground) + Array.from({ length: 16 }, () => tuft(r, r.range(0, w), r.range(176, 200), r.range(8, 16), grass, 5)).join('');
+    return svg(w, h, `<clipPath id="c"><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="22"/></clipPath><rect x="2" y="4" width="${w - 4}" height="${h - 6}" rx="28" fill="#7A3A12"/><rect x="2" y="1" width="${w - 4}" height="${h - 7}" rx="28" fill="#FFF3DB"/><g clip-path="url(#c)"><rect width="${w}" height="${h}" fill="url(#k)"/>${behind}<g filter="url(#soft)">${back}${body(r)}</g></g>`, lin('k', sky)); };
+}
 
 /** The story of the goat that got lost: four pictures, and one that does not belong. */
 export function storyCards({ acacia, tuft, rocks, aqal, xero }) {
-  const w = 360, h = 264; const G = { trunk: '#6B4A3C', dark: '#3F6B4B', mid: '#5F8F57', light: '#9DBB6A' };
-  const inner = (s) => s.replace(/^<svg[^>]*><defs>.*?<\/defs>/s, '').replace(/<\/svg>$/, '');
-  const card = (sky, hill, ground, body, seed, behind = '') => { const r = rng(seed);
-    const back = P(`M0,150C50,120 90,124 140,140C190,112 260,110 ${w},142V${h}H0Z`, hill) + P(`M0,176C90,164 220,170 ${w},160V${h}H0Z`, ground) + Array.from({ length: 16 }, () => tuft(r, r.range(0, w), r.range(176, 200), r.range(8, 16), ['#5C8650', '#86AB5C', '#A9C46B'], 5)).join('');
-    return svg(w, h, `<clipPath id="c"><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="22"/></clipPath><rect x="2" y="4" width="${w - 4}" height="${h - 6}" rx="28" fill="#7A3A12"/><rect x="2" y="1" width="${w - 4}" height="${h - 7}" rx="28" fill="#FFF3DB"/><g clip-path="url(#c)"><rect width="${w}" height="${h}" fill="url(#k)"/>${behind}<g filter="url(#soft)">${back}${body(r)}</g></g>`, lin('k', sky)); };
+  const G = { trunk: '#6B4A3C', dark: '#3F6B4B', mid: '#5F8F57', light: '#9DBB6A' };
+  const card = cardMaker(tuft);
   const prints = (list, c = '#A85E3E') => list.map(([x, y]) => E(x, y, 5, 2.6, c, 'opacity=".75"') + E(x + 9, y + 6, 5, 2.6, c, 'opacity=".75"')).join('');
-  const at = (s, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${inner(s)}</g>`;
   const day = [[0, '#8FC1D4'], [.45, '#D9E6DC'], [.7, '#F8CFA9']];
   const search = (goat) => card(day, '#A7BC93', '#DB9A68', (r) => prints([[18, 226], [52, 236], [88, 228]]) + goat + Array.from({ length: 16 }, (_, i) => E(286 + Math.cos(i) * 40, 178 + Math.sin(i * 2) * 26, 24, 20, r.pick(['#3F7346', '#4E8550', '#6FA45A']))).join('') + [250, 280, 320].map((x) => tuft(r, x, 214, 26, ['#3F6F45', '#7FA95A', '#5C8650'], 6)).join('') + still('nirig', 122, 238, 0.62, { eyes: 'think', mouth: 'hm', turn: { neck: 14, legNF: -20, legFB: 16 } }), 5);
   return {

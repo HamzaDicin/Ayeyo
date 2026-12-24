@@ -193,7 +193,7 @@
    "land": "ceelka",
    "difficulty": 1,
    "image": "well",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "xarigga_jiid",
@@ -203,7 +203,7 @@
    "land": "ceelka",
    "difficulty": 1,
    "image": "rope",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "hal_wadaan",
@@ -213,7 +213,7 @@
    "land": "ceelka",
    "difficulty": 1,
    "image": "bucket_1",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "laba_wadaan",
@@ -223,7 +223,7 @@
    "land": "ceelka",
    "difficulty": 1,
    "image": "bucket_2",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "saddex_wadaan",
@@ -233,7 +233,7 @@
    "land": "ceelka",
    "difficulty": 1,
    "image": "bucket_3",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "afar_riyood",
@@ -243,7 +243,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "goats_4",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "shan_wadaan",
@@ -253,7 +253,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "bucket_5",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "lix_laxood",
@@ -263,7 +263,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "sheep_6",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "toddoba_dhagax",
@@ -273,7 +273,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "stones_7",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "siddeed_koob",
@@ -283,7 +283,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "cups_8",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "sagaal_haamood",
@@ -293,7 +293,7 @@
    "land": "ceelka",
    "difficulty": 3,
    "image": "vessels_9",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "ilaa_toban",
@@ -303,7 +303,7 @@
    "land": "ceelka",
    "difficulty": 2,
    "image": "count_10",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "geela_hore",
@@ -313,7 +313,7 @@
    "land": "ceelka",
    "difficulty": 3,
    "image": "order_camels",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dabadeed_riyaha",
@@ -323,7 +323,7 @@
    "land": "ceelka",
    "difficulty": 3,
    "image": "order_goats",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "ugu_dambayn_idaha",
@@ -333,7 +333,7 @@
    "land": "ceelka",
    "difficulty": 3,
    "image": "order_sheep",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "mahadsanid",
@@ -353,7 +353,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "morning",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "iska_warran",
@@ -363,7 +363,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "greeting",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "aan_suuqa_aadno",
@@ -373,7 +373,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "market",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "timir_soo_iibso",
@@ -383,7 +383,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "dates",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "rooti_soo_iibso",
@@ -393,7 +393,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "bread",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "bariis_soo_iibso",
@@ -403,7 +403,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "rice",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "laba_cambe",
@@ -413,7 +413,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "mango_2",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "muuska_jaalle",
@@ -423,7 +423,7 @@
    "land": "suuqa",
    "difficulty": 3,
    "image": "banana_yellow",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "shaah_ii_shub",
@@ -433,7 +433,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "tea",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "sonkorta_iloobin",
@@ -443,7 +443,7 @@
    "land": "suuqa",
    "difficulty": 3,
    "image": "sugar",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "fadlan_biyo",
@@ -453,7 +453,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "please_water",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "waa_meeqa",
@@ -463,7 +463,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "price",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "lacagta_tiri",
@@ -473,7 +473,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "money",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "dambiisha_buuxi",
@@ -483,7 +483,7 @@
    "land": "suuqa",
    "difficulty": 2,
    "image": "basket",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "nabad_gelyo",
@@ -493,7 +493,7 @@
    "land": "suuqa",
    "difficulty": 1,
    "image": "goodbye",
-   "reviewed": false
+   "reviewed": true
   },
   {
    "id": "midig_u_leexo",
@@ -857,7 +857,7 @@
    "id": "story_ceelka",
    "land": "ceelka",
    "title": "The bucket that fell in",
-   "reviewed": false,
+   "reviewed": true,
    "sentences": [
     {
      "id": "story_ceelka_1",
@@ -893,7 +893,7 @@
    "id": "story_suuqa",
    "land": "suuqa",
    "title": "Who ate the dates?",
-   "reviewed": false,
+   "reviewed": true,
    "sentences": [
     {
      "id": "story_suuqa_1",

@@ -20,6 +20,7 @@ export abstract class Land extends Phaser.Scene {
   protected clock!: number;
   protected look!: number;
   protected shade?: number;
+  protected titleY = 212;
 
   /** `id` names the pictures; several scenes can share them. */
   protected constructor(protected readonly id: string, private readonly title: string, private readonly hazeLayer?: string, key = id) { super(key); }
@@ -135,9 +136,9 @@ export abstract class Land extends Phaser.Scene {
   }
   private showTitle(): void {
     if (!this.title) return;
-    const t = this.add.text(this.view.w / 2, 232, this.title, { fontFamily: font.title, fontStyle: '800', fontSize: '92px', color: css.cream, stroke: css.ink, strokeThickness: 14, padding: { x: 20, y: 16 } })
+    const t = this.add.text(this.view.w / 2, this.titleY + 20, this.title, { fontFamily: font.title, fontStyle: '800', fontSize: '92px', color: css.cream, stroke: css.ink, strokeThickness: 14, padding: { x: 20, y: 16 } })
       .setOrigin(0.5).setResolution(this.view.res).setScrollFactor(0).setDepth(DEPTH.ui - 1).setAlpha(0);
-    this.tweens.chain({ targets: t, tweens: [{ alpha: 1, y: 212, duration: motion.titleIn, ease: 'Back.out' }, { alpha: 0, delay: motion.titleHold, duration: motion.titleIn }] });
+    this.tweens.chain({ targets: t, tweens: [{ alpha: 1, y: this.titleY, duration: motion.titleIn, ease: 'Back.out' }, { alpha: 0, delay: motion.titleHold, duration: motion.titleIn }] });
   }
   protected clampX(x: number, m = 90): number { return Phaser.Math.Clamp(x, m, WORLD - m); }
   protected particles(frame: string, cfg: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig, depth: number, factor = 1): Phaser.GameObjects.Particles.ParticleEmitter {
